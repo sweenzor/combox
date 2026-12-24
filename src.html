@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 .chip:hover{border-color:var(--mut);color:var(--hi)}
 #auto{background:var(--fill);border-color:var(--fill);color:var(--on);font-weight:600}#auto:hover{background:var(--hi);color:var(--on)}
 .gap{flex:1}
+#bars button{position:fixed;z-index:7;top:0;left:0;height:var(--bh)}#bars button:focus-visible{outline-offset:-6px}#bars button:hover{background:#fff3cf12}
 #main{flex:1;min-height:0;display:flex;gap:24px}
 #left{flex:1;display:flex;flex-direction:column}
 #list{position:relative;flex:1;min-height:0;border:1px solid var(--mut);overflow:hidden;outline:none;touch-action:pan-y;background:rgb(11 8 5/var(--lo,.82))}
@@ -64,7 +65,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #end>*{animation:slam .45s cubic-bezier(.2,1.6,.4,1) both}#end dl{animation-delay:.35s;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px;margin:36px 0}#end button{animation-delay:.6s;background:var(--on);color:var(--hi);font-weight:600;font-size:16px;height:48px;padding:0 24px;border-radius:2px}
 #end dt{font-size:14px;font-weight:500}#end dd{margin:0;font:44px/1.1 var(--pix)}
 @keyframes slam{from{transform:scale(2.6);opacity:0}}
-#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
+#sync{font-size:12px;color:var(--hi);padding:0 4px;font-variant-numeric:tabular-nums}#gmail.beat{background:var(--fill);color:var(--on)}#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
 #board{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:22px 24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--tx)}#board::backdrop{background:#0b0805b3}
 #board h2{font:400 33px/1 var(--pix);color:var(--fill);margin:0 0 14px}#board p{margin:12px 0 0;color:var(--mut)}#board table{width:100%;border-collapse:collapse;font:13px/30px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board th{font-weight:400;color:var(--mut);text-align:right;padding:0 0 0 12px}#board td{text-align:right;padding:0 0 0 12px;border-top:1px solid var(--line)}#board td:nth-child(2){color:var(--hi)}#board tr>:first-child{text-align:left;padding-left:8px}#board tr>:last-child{padding-right:8px}#board tr.now td{background:#3a270a;color:var(--hi)}
@@ -79,9 +80,10 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<div id="bars" role="group" aria-label="Focus on one account or label"></div>
 <div id="app">
-<div id="top"><span id="chips" style="display:contents"></span><span class="gap"></span>
-<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
+<div id="top"><span id="chips" style="display:contents"></span><button class="chip" id="by" type="button" title="B"><span>Bars: accounts</span></button><span class="gap"></span>
+<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button" style="display:none"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
 <div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div></div>
 <div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
@@ -91,11 +93,11 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button></div>
 <script>
 {
-// ---------- made-up mail: account | who | subject | text | label | minutes ago | unread
+// ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
 const RAW=`0|GitHub|[tugboat] PR #19: Dark theme palette|@diego requested your review on this pull request.||7|1
 0|Tom, me|Sync engine: history gaps after sleep|When the laptop sleeps for more than a week Gmail drops the history id.||12|0
 1|Platformer|The week the feeds broke|A look at what happened when three ranking changes landed at once.|Reading|22|1
-2|GitHub, me|[tugboat] PR #12: Add split inbox tabs|@priya approved these changes.|Beta|26|1
+2|GitHub, me|[tugboat] PR #12: Add split inbox tabs|@priya approved these changes.|Beta, Launch plan|26|1
 0|Nadia, Tom, me, Priya|Pricing for teams: proposal v3|Okay, v3 is in the doc. Per seat at $30 with a 3-seat minimum. Can you say yes or no by Thursday?||29|1
 1|Rachel, me|2026 estimated taxes: Q4 payment due Jan 15|Your Q4 federal estimate is $8,420 and California is $2,110.||36|1
 2|Linear|TUG-151: Space should page the thread view|Priya created TUG-151 and assigned it to you.||38|1
@@ -103,13 +105,13 @@ const RAW=`0|GitHub|[tugboat] PR #19: Dark theme palette|@diego requested your r
 0|Priya Raman|Standup notes Mon Nov 30|Shipped: split tabs, undo. In progress: search operators.||55|0
 2|Linear|TUG-142 assigned to you: Undo stack drops ops|Diego assigned TUG-142 to you.||68|0
 1|Ben, me|Climbing Sunday?|Mission Cliffs at 10? I’ll bring the new rope.||74|1
-0|Jordan, me|Trademark filing: TUGBOAT word mark|The USPTO examiner came back with a likelihood question.|Follow up|80|0
+0|Jordan, me|Trademark filing: TUGBOAT word mark|The USPTO examiner came back with a likelihood question.|Follow up, Launch plan|80|0
 2|Vercel|Deployment ready: tugboat-site (main)|Your deployment is live at tugboat.dev.||88|0
 0|Diego, me|Perf numbers from the new list renderer|Scrolling 50k threads now holds 120fps on the M3.||95|1
 1|The Pragmatic Engineer|How fast teams do code review|Survey results from 1,200 engineers on review latency.|Reading|104|1
 0|Diego, me|Font rendering on non-retina displays|Inter looks a bit thin at 1x. Trying a 0.2px stroke boost.||125|1
 0|Figma|Nadia commented on Pricing page|“Can the middle column be the loud one?”||140|1
-1|United Airlines|Your trip to Denver is coming up|Check-in opens tomorrow at 6:40. Seat 14C is still yours.|Travel|150|0
+1|United Airlines|Your trip to Denver is coming up|Check-in opens tomorrow at 6:40. Seat 14C is still yours.|Travel, Family|150|0
 0|Calendar|Updated: Launch review, Thu 14:00|Priya moved this to the big room and added two people.||163|0
 2|GitHub|[tugboat] Nightly build failed|One test timed out on the Mac runner. The rerun passed.||171|1
 1|Dad|Re: wifi printer|It prints now. I turned it off and on, which I had already done.|Family|190|1
@@ -167,7 +169,8 @@ const ALL=RAW.split('\n');{const x=[];for(const l of MORE.split('\n')){const c=l
  // and the usual robot noise
  TITLES.forEach((t,i)=>{const n=40+i*3,k=200+i*4,w=['Priya','Diego','Tom'][i%3];x.push([2,'GitHub',`[tugboat] PR #${n}: ${t}`,`${w} merged this. ${3+i*7%40} files changed.`,'',0],[0,'Linear',`TUG-${k}: ${t}`,`${w} moved this to ${['Done','In progress','In review'][i%3]}.`,'',i%2],[i%2?2:0,'CI',`${i%4?'Passed':'Failed'}: ${t.toLowerCase()}`,i%4?`All checks passed in ${4+i%5} minutes.`:'One check failed. Open the log to see why.','',i%4?0:1])});
  const N=x.length;let q=7,g=890;for(let i=0;i<N;i++){q=(q*73+41)%9973;const[a,who,sub,txt,label,un]=x.splice(q%x.length,1)[0];g+=14+q%47;ALL.push([a,who,sub,txt,label,g,un].join('|'))}}
-const ACC=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+const DEMO=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+let ACC=DEMO,source=null,live=false; // `source` holds real mail once Gmail is connected; until then the made-up inbox is dealt
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,now=()=>performance.now();
 const C={bg:'#0b0805',hi:'#ffd267',tx:'#efb044',mut:'#c98a30',faint:'#a4742d',line:'#46300f',fill:'#ffc23d',on:'#160d02',hot:'#fff3cf',ember:'#ff7a1f',alt:'#ff8a1f'};
 const calmPref=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,7 +191,7 @@ function bank(){if(!started||demo)return;load();const a=runs().filter(r=>r.id!==
 // ---------- state
 let stk=0,hexP=0,hexDir=1,hexR=0,hexV=0,tilt=0,replyId=null,sending=false,ts={n:0,last:0,t0:0,lv:0},sentTo='',cur,view,hist,combo,best,score,hits,started,slips,bestChain,topTier,multi,lastClear,hold,fuse,fuseMax,auto,composing,finale,shownScore,busy=0,round=0;
 // `mail` is indexed by id, so its order never changes: `later` is what puts postponed emails at the end of the list.
-const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.acc===view)).sort((a,b)=>a.later-b.later);
+const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.bars.includes(view))).sort((a,b)=>a.later-b.later);
 // Levels and multi-kills are shares of the inbox you start with, so a big one takes more to impress. The minimums keep a small one honest.
 const share=(f,min)=>f.map((v,i)=>Math.max(min[i],Math.round(v*mail.length)));
 let STEP,MSTEP,WIPE,PAR,wiped=false,t0=0,tEnd=0,bonus=0,arming=null;
@@ -205,12 +208,34 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 // UT2004 counts kills within 4 s of each other. Email goes faster than that, so here it is 1.5 s.
 const QUICK=1500;
 const tier=()=>{let i=6;while(i&&combo<STEP[i])i--;return i},mult=()=>[1,2,3,4,6,8,10][tier()];
+// ---------- the bars across the top: one per account, or one per label
+// An email has one account but any number of labels, so `m.bars` lists every bar it fills. Labels past the biggest few share
+// "Everything else" with unlabelled mail, or the bars get too thin to read.
+let by='acc',bars=[];
+function group(){
+ if(by==='acc'){bars=ACC;for(const m of mail)m.bars=[m.acc]}
+ else{const c={},of=m=>m.label?m.label.split(', '):[];for(const m of mail)for(const l of of(m))c[l]=(c[l]||0)+1;
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,phone?3:7);bars=[...top,phone?'The rest':'Everything else'].map(n=>({n}));
+  for(const m of mail){m.bars=of(m).map(l=>top.indexOf(l)).filter(i=>i>=0);if(!m.bars.length)m.bars=[top.length]}}
+ const done=ACC.reduce((a,b)=>a+b.pre,0)/mail.length;
+ segs=bars.map((b,i)=>{const a=mail.filter(m=>m.bars.includes(i)).length,k=n(i),pre=a||b.pre?b.pre??Math.round(a*done):1,total=a+pre;return{total,pre,landed:k,shown:pre+k,v:0,flash:0,clear:k===a,size:by==='acc'&&!live?total:Math.sqrt(total)+3,w:0,dim:0}});
+ shares().forEach((w,i)=>segs[i].w=w);
+ $('bars').innerHTML=bars.map((b,i)=>`<button type="button" data-v="${i}"></button>`).join('');
+ $('by').firstChild.textContent='Bars: '+(by==='acc'?'accounts':'labels')}
+// How much of the row each bar gets. The one in focus grows, but leaves the others room for a readable name.
+function shares(){const t=segs.reduce((a,s)=>a+s.size,0),f=view>=0?Math.max(by==='acc'?.5:.4,segs[view].size/t):0,o=view>=0?t-segs[view].size:t;return segs.map((s,i)=>i===view?f:s.size/o*(1-f))}
+function regroup(){if(busy||finale||!mail.some(m=>!m.gone))return;by=by==='acc'?'label':'acc';view=-1;
+ for(const p of P)p.home=null; // bits in flight were heading for bars that no longer exist
+ group();for(const s of segs){s.shown=0;s.flash=.6}S.arm(6);shake(.2);pluck(W/2,14,30);setView(-1)}
+// F: only the bar this email belongs to, then everything again.
+function focusBar(){if(view>=0)setView(-1);else{const m=mail.find(m=>m.id===cur&&!m.gone);if(m)setView(m.bars[0])}}
+const bit=m=>m.bars[R()*m.bars.length|0]; // each shard of an email picks one of its bars
 function reset(){
- round++;wiped=false;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
+ bank();round++;mail=source?source.map((m,i)=>({...m,id:i,sel:false,gone:false,later:0,marks:Array.from({length:Math.min(4,m.ids.length)},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0})):ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
- segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
- bank();runId=Date.now();demo=false;
- view=-1;cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0,true);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
+ view=-1;group();
+ runId=Date.now();demo=false;
+ cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0,true);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
  rowsY=0;render(true);
 }
@@ -441,7 +466,7 @@ function size(){
 }
 const laneR=()=>L.x+L.w-(phone?10:56);
 const yOf=m=>L.y+m.y-rowsY+RH/2;
-function segX(i){let x=0,t=segs.reduce((a,s)=>a+s.total,0);for(let k=0;k<i;k++)x+=segs[k].total/t*W;return[x,x+segs[i].total/t*W]}
+function segX(i){let x=0,t=segs.reduce((a,s)=>a+s.w,0);for(let k=0;k<i;k++)x+=segs[k].w/t*W;return[x,x+segs[i].w/t*W]}
 const front=i=>{const[a,b]=segX(i);return a+(b-a)*clamp(segs[i].shown/segs[i].total,0,1)};
 // ---------- the bar's lower edge is a plucked string
 const N=170,sy=new Float32Array(N),sv=new Float32Array(N);
@@ -473,17 +498,17 @@ function shatter(m,kind,q){
   const p={k:'img',img:c,sx:i*cw*d,sy:j*ch*d,sw:cw*d,sh:ch*d,w:cw,h:ch,x,y,delay:dl,vr:rnd(-.012,.012),life:rnd(700,1300)};
   if(kind==='trash')Object.assign(p,{delay:R()*70,vx:rnd(-.12,.12),vy:rnd(-.28,.02),g:.0021,life:1500});
   else if(kind==='spam')Object.assign(p,{delay:(x-L.x)*.09,vx:-rnd(1.1,2.8),vy:rnd(-.3,.3),vr:rnd(-.03,.03),life:900});
-  else{Object.assign(p,{vx:rnd(-.62,.3)*(1+q*.25),vy:rnd(-.62,.4),g:.0006});if(up<(juice?.5:1)){p.home=m.acc;p.seek=rnd(120,420);p.life=2200}}
+  else{Object.assign(p,{vx:rnd(-.62,.3)*(1+q*.25),vy:rnd(-.62,.4),g:.0006});if(up<(juice?.5:1)){p.home=bit(m);p.seek=rnd(120,420);p.life=2200}}
   add(p)}
 }
 function rockRows(m,p){for(const o of alive()){const d=(o.y-m.y)/RH,f=Math.exp(-Math.abs(d)/3.2)*SHK[juice];o.vx+=rnd(-.5,1)*p*f;o.vy+=Math.sign(d||1)*p*.8*f}}
 // ---------- what the keys do
 function clearOne(m,kind,t){
  const q=tier()>2||hold?2:1,gain=kind==='send'?3:1;
- m.gone=kind;const s=segs[m.acc],x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
+ m.gone=kind;const x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
  if(!started)started=now();hits++;
  const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(!hold&&(tier()!==tb||more()!==more(combo-gain)))tempo(tier());topTier=Math.max(topTier,tier());
- if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:m.acc,seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
+ if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:bit(m),seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
  if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='spam')fx1('roll',.125,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
  if(kind==='trash'){if(!hold||now()-lastBoom>70)S.trash();shake(.5*pw,0,16);burst(x,y,40,.6,{g:.002,p:{c:C.ember}});burst(L.x+L.w/2,y,60,.8,{g:.0022,p:{c:C.ember}});ring(x,y,150,9,C.ember)}
@@ -496,10 +521,10 @@ function clearOne(m,kind,t){
   if(kind==='send')say('head',2);
   if(tier()>tb||(more()>more(combo-gain)))levelUp();else if(kind==='send')announce('HEADSHOT','',2);else if(hits===1)announce('FIRST BLOOD','first',1);else if(left&&left<4)announce(left+' LEFT',['','one','two','three'][left],1,{s:phone?34:66,life:700});
   else if(multi>1){const i=chainLv(multi),up=i>chainLv(multi-1);announce(up?MULTI[i]:'×'+multi,up?'m'+i:'',2+multi/10,{s:(phone?26:52)+Math.min(8,multi)*(phone?1.5:6),life:900})}}
- const land=()=>{if(s.landed!==n(m.acc)){s.landed=n(m.acc);s.flash=1}},rr=round;s.land=land;setTimeout(()=>{if(rr===round)land()},juice?850:250);
+ const land=()=>{for(const i of m.bars){const s=segs[i];if(s.landed!==n(i)){s.landed=n(i);s.flash=1}}},rr=round;for(const i of m.bars)segs[i].land=land;setTimeout(()=>{if(rr===round)land()},juice?850:250);
  $('cnum').animate?.([{transform:`scale(${1+.35*SHK[juice]}) rotate(${rnd(-5,5)*SHK[juice]}deg)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,1.8,.4,1)'});
 }
-const n=i=>mail.filter(m=>m.acc===i&&m.gone).length;
+const n=i=>mail.filter(m=>m.gone&&m.bars.includes(i)).length;
 // Past the top level there is another shout every tenth of the inbox.
 const more=(c=combo)=>Math.max(0,Math.floor((c-STEP[6])/Math.max(25,mail.length/10)));
 function levelUp(){const k=tier(),y=H*.55;if(M&&ac.state==='running')crash(at(T0+Math.ceil(beat()+.1)*SPB));announce(NAMES[k]+(more()?' ×'+combo:''),SAY[k],3);shake(.45+.09*k);doFlash(.22);ring(W/2,y,W*.6,14,C.fill,700);if(k>2)ring(W/2,y,W*.8,8,C.alt,1000);pluck(W/2,16+k*3,16);chroma(60+k*50);
@@ -539,7 +564,7 @@ function act(kind,only){
  if(finale||busy)return;armAll();const list=alive();let set=only!=null?[]:list.filter(m=>m.sel);if(!set.length)set=list.filter(m=>m.id===cur);if(!set.length)return;
  touch();tEnd=now();
  const left=mail.filter(m=>!m.gone).length;wiped=set.length===left&&left>=WIPE;document.body.classList.toggle('wiped',wiped);
- hist.push({ids:set.map(m=>m.id),cur,combo,score});
+ hist.push({ids:set.map(m=>m.id),cur,combo,score});if(live)tell(set,kind);
  if(set.length>1){chain(set,kind);return}
  const m=set[0];clearOne(m,kind,'');m.sel=false;cur=nextCur(cur,list);const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
 }
@@ -551,11 +576,11 @@ function later(){if(busy||finale)return;armAll();const a=alive();let set=a.filte
  for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
 function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
  if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
- S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;const s=segs[m.acc];s.landed=n(m.acc);s.clear=false;const x=front(m.acc);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
+ if(live)tell(h.ids.map(id=>mail[id]),mail[h.ids[0]].gone,true);S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;for(const i of m.bars){const s=segs[i];s.landed=n(i);s.clear=false}const x=front(m.bars[0]);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
 // A star is not a kill: no points, no combo, no relit fuse. It adds a side to the shape behind the inbox, and each side is one more effect.
 const SHAPE=['','POINT','LINE','TRIANGLE','SQUARE','PENTAGON','HEXAGON'];
 function star(){if(busy)return;const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;const on=set.some(m=>!m.star),rr=round;
- set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
+ set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;if(live)tell([m],on?'star':'unstar');const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
   if(!on){stk=Math.max(0,stk-1);S.lost();burst(x,y,16,.4,{g:.002,p:{c:C.ember}});render();return}
   const was=stk;stk=Math.min(6,stk+1);S.star(stk);if(i<1)fx1('flange',0,4);hexP=1;hexDir*=-1;const cx=W/2,cy=H*.6;
   for(let q=num(10+stk*3);q--;)add({k:'star',x,y,vx:rnd(-.6,.6),vy:rnd(-.7,.2),to:[cx,cy],seek:rnd(120,320),life:1500,s:rnd(3,8),vr:rnd(-.01,.01),c:R()<.4?C.hot:C.fill});
@@ -566,9 +591,9 @@ function armAll(){if(arming){arming.forEach(m=>{if(!m.gone)m.sel=true});arming=n
 function selectAll(){if(busy||finale)return;touch();const a=arming=alive();a.forEach((m,i)=>setTimeout(()=>{if(arming!==a||m.gone||busy)return;m.sel=true;m.vx+=2*SHK[juice];if(i<14)S.arm(i);if(i===a.length-1)arming=null;render()},i*Math.min(18,500/a.length)))}
 function select(){const m=mail.find(m=>m.id===cur&&!m.gone);if(!m)return;m.sel=!m.sel;if(m.sel)S.arm(alive().filter(m=>m.sel).length);else S.move(-1);m.vx+=1.1*SHK[juice];burst(L.x+4,yOf(m),12,.5,{a:0});render()}
 function move(d,sel){if(busy)return;const a=alive(),i=a.findIndex(m=>m.id===cur);if(i<0)return;if(sel){a[i].sel=true}const k=clamp(i+d,0,a.length-1);if(k===i){shake(.08,0,d*5)}cur=a[k].id;if(!a[k].seen){a[k].seen=true;relight(a[k])}if(sel){a[k].sel=true;S.arm(a.filter(m=>m.sel).length)}else S.move(d);if(k!==i){a[k].vx+=.5*SHK[juice];burst(L.x+2,yOf(a[k]),juice>1?6:2,.35,{a:0,w:.9})}render()}
-function setView(v){if(busy)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
+function setView(v){if(busy||v>=segs.length)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
 function reply(on){
- if(on===composing)return;const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
+ if(on===composing)return;if(on&&live){shake(.15,8);oops='Replying to real mail isn’t built yet';sync2();return}const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
  composing=on;document.body.classList.toggle('reply',on);
  if(on){replyId=m.id;ta.readOnly=false;ta.placeholder='Type a reply';ta.value=m.draft||'';ts={n:0,last:0,t0:0,lv:0};power();ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}
  else{if(m)m.draft=ta.value;ta.blur();$('list').focus({preventScroll:true})}
@@ -587,7 +612,7 @@ function typed(e){
  burst(x,y,5+h*15,.45+h*.6,{a:-Math.PI/2,w:1.5});if(h>.4){fire(x,y,2,16+h*16);if(R()<h*.5){const r=$('read').getBoundingClientRect();bolt(x,y,R()<.5?r.left:r.right,rnd(r.top,r.bottom),1.6,120)}}
  ta.animate?.([{transform:`translate(${(rnd(-2,2)*(1+h)*J).toFixed(1)}px,${((2+h*4)*J).toFixed(1)}px) rotate(${(rnd(-.35,.35)*(1+h*2)*J).toFixed(2)}deg)`},{transform:'none'}],{duration:130,easing:'cubic-bezier(.2,1.6,.4,1)'});
  const w=/(\S+)[ \n]$/.exec(v);
- if(w&&!(ch&&ch.trim())){S.word(h);shake(.12+h*.12,0,-5);ring(x,y,50+h*60,3+h*3,C.fill,300);pluck(x,3+h*5,8);if(juice)add({k:'txt',ch:w[1].slice(0,18),x:x-w[1].length*4,y:y-10,vx:rnd(-.2,.2),vy:-.4,home:mail[replyId].acc,seek:160,life:2200,s:20+h*8,c:C.hot,vr:rnd(-.002,.002)});if(/[.!?]$/.test(w[1])){S.boom(4);shake(.35);ring(x,y,220,9,C.alt,480);burst(x,y,50,1.3);chroma(120)}}
+ if(w&&!(ch&&ch.trim())){S.word(h);shake(.12+h*.12,0,-5);ring(x,y,50+h*60,3+h*3,C.fill,300);pluck(x,3+h*5,8);if(juice)add({k:'txt',ch:w[1].slice(0,18),x:x-w[1].length*4,y:y-10,vx:rnd(-.2,.2),vy:-.4,home:bit(mail[replyId]),seek:160,life:2200,s:20+h*8,c:C.hot,vr:rnd(-.002,.002)});if(/[.!?]$/.test(w[1])){S.boom(4);shake(.35);ring(x,y,220,9,C.alt,480);burst(x,y,50,1.3);chroma(120)}}
  if(lv>ts.lv){ts.lv=lv;S.arm(lv*4+6);shake(.25);const r=$('pow').getBoundingClientRect();burst(r.left+r.width*u,r.top,40,.9,{a:-Math.PI/2,w:1.4});if(lv===4)pop('FULLY CHARGED',r.left+r.width/2,r.top-120,phone?28:33,{c:C.hot})}
  if(ts.n===40||ts.n===100){doFlash(.1);const r=$('read').getBoundingClientRect();pop(ts.n===40?'ON FIRE':'SMOKING KEYS',r.left+r.width/2,r.top-6,phone?28:44,{c:C.hot,life:1000})}
 }
@@ -613,35 +638,40 @@ function render(snap){
   m.el.className='row'+(m.un?'':' read')+(m.id===cur?' cur':'')+(m.sel?' sel':'')+(m.prime?' prime':'')+(m.star?' star':'');m.el.setAttribute('aria-selected',m.id===cur)});
  const m=mail.find(m=>m.id===cur&&!m.gone);
  const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
- if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
+ if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
- $('chips').innerHTML=[-1,0,1,2].map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'⌥'+(i+1)}"><span>${i<0?'All inboxes':ACC[i].n}</span><b>${i<0?left:mail.filter(m=>m.acc===i&&!m.gone).length}</b></button>`).join('');
+ const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
+ [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail (F)':`Focus on ${bars[i].n}`+(i<9?` (⌥${i+1})`:'')});
  showBest();
- $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?ACC[view].n+' is clear. ⌥0 shows the other inboxes.':'';
+ $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap its bar again':'Press F')+' to see the rest.':'';
  $('cur').style.display=m?'':'none';
  $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Tap All, then Done, to take the lot.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Or press ⌘A, then E, and take them all.</span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1],['f','F','Focus',1],['b','B','Bars',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
- touch();
+ const look=k==='f'||k==='b';if(!look)touch(); // choosing what to look at doesn't start the clock
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
+ if(look){k==='f'?focusBar():regroup();return true}
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
  if(board.open)return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
- if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();reset()}return}
- if(e.altKey&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
+ if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
+ if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){arming=null;mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
+ if(k==='b'||k==='f'){press(k);e.preventDefault();return}
  if('esxzrjkh#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
 $('chips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(composing)reply(false);setView(+b.dataset.v)}};
+$('bars').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;audio();if(composing)reply(false);setView(+b.dataset.v===view?-1:+b.dataset.v);if(e.detail)$('list').focus()};
+$('by').onclick=()=>{audio();if(composing)reply(false);regroup();$('list').focus()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b){audio();stopAuto();if(composing&&b.dataset.k!=='r')reply(false);press(b.dataset.k);if(!composing)$('list').focus();else $('ta').focus()}};
 let drag=null;const list=$('list');
 list.addEventListener('pointerdown',e=>{audio();const r=e.target.closest('.row');if(!r)return;const m=mail[r.dataset.id];if(busy||sending)return;stopAuto();if(composing)reply(false);if(e.shiftKey){const a=alive(),i=a.findIndex(q=>q.id===cur),j=a.indexOf(m);a.slice(Math.min(i,j),Math.max(i,j)+1).forEach(q=>q.sel=true);S.arm(a.filter(q=>q.sel).length)}cur=m.id;render();drag={m,x:e.clientX,id:e.pointerId}});
@@ -651,7 +681,7 @@ list.addEventListener('pointerup',drop);list.addEventListener('pointercancel',dr
 list.addEventListener('wheel',e=>{const a=alive();scrollTo=clamp(scrollTo+e.deltaY,0,Math.max(0,a.length*RH-L.h));free=true;e.preventDefault()},{passive:false});
 const sl=()=>$('snd').firstChild.textContent=soundOn?'Sound on':'Sound off';$('snd').onclick=()=>{audio();soundOn=!soundOn;setting('sound',soundOn);if(master)master.gain.value=soundOn?.7:0;sl()};sl();
 const jl=()=>$('juice').firstChild.textContent='Juice: '+['calm','some','max'][juice];$('juice').onclick=()=>{juice=(juice+1)%3;setting('juice',juice);jl();shake(.5)};jl();
-$('again').onclick=$('replay').onclick=()=>{audio();reset();size();render(true);say('again',2);list.focus()};
+$('again').onclick=$('replay').onclick=()=>{audio();restart()};
 // ---------- best scores
 const clock=s=>s<59.95?s.toFixed(1)+' s':(Math.round(s)/60|0)+':'+String(Math.round(s)%60).padStart(2,'0'),board=$('board');
 function showBest(){const b=toBeat(),up=!demo&&b>0&&score>b;$('best').lastChild.textContent=Math.max(b,demo?0:score).toLocaleString('en-US');$('best').classList.toggle('beat',up)}
@@ -666,16 +696,17 @@ addEventListener('pagehide',bank);document.addEventListener('visibilitychange',(
 let lastAuto=-1,script=0;const SEQ='e e e j e . . . . . . s e # s J J J J e . R e s e J J J J J J J e . s e # s e s J J J J J J J J J e'.split(' ');
 const LOOP=('e e e # e e '+'J '.repeat(13)+'e e R e s e '+'J '.repeat(24)+'e').split(' ');
 function stopAuto(){if(auto){auto=false;$('auto').firstChild.textContent='Watch it play'}}
-$('auto').onclick=()=>{audio();if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
+$('auto').onclick=()=>{if(live)return;audio(); // it must never play with real mail
+ if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
 const AUTO=['Love it. Ship it today! ','Yes. Thursday works, see you there. ','Fixed on main. Thanks for the nudge! '];let autoN=0;
 function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sending)return;
  if(composing){const x=AUTO[autoN%AUTO.length],ta=$('ta'),i=ta.value.length;if(i<x.length){ta.value+=x[i];typed({inputType:'insertText',data:x[i]});lastAuto=b+1}else{autoN++;send();lastAuto=b+8}return}
  if(!alive().length){if(view>=0)setView(-1);return}const s=SEQ[script]||(alive().length<=60&&alive().length>4&&!alive().some(m=>m.sel)?'A':alive().some(m=>m.sel)&&alive().length<=60?'e':LOOP[(script-SEQ.length)%LOOP.length]);script++;if(s==='A'){selectAll();lastAuto=b+8;return}lastAuto=b+(s==='J'?1:s==='.'?4:alive().some(m=>m.sel)?6:4);if(s==='.')return;if(s==='J')move(1,true);else if(s==='#')act('trash');else if(s==='R')reply(true);else press(s)}
 // ---------- inbox cleared, everything cleared
 function segClear(i){const s=segs[i];s.clear=true;const[a,b]=segX(i),x=(a+b)/2;S.big();shake(.95);doFlash(.35);zoom+=.03*SHK[juice];stop=juice?90:0;pluck(x,34,20);ring(x,BH/2,W*.7,20,C.hot,800);for(let k=num(260);k--;)add({x:rnd(a,b),y:BH+rnd(0,14),vx:rnd(-.5,.5),vy:rnd(.1,1.5),g:.0012,life:rnd(700,1700),s:rnd(1.5,5),c:R()<.4?C.hot:R()<.5?C.hi:C.fill,k:R()<.4?'sq':'spark',vr:rnd(-.01,.01)});
- if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold&&!wiped)announce(ACC[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
+ if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold&&!wiped)announce(bars[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
 function win(rr){if(rr===round&&(busy||wiped&&!holdOff)){holdOff=!busy;setTimeout(win,busy?400:1500,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();const old=toBeat(),sec=secs();bonus=Math.round(score*Math.max(0,1-sec/PAR)/100)*100;score+=bonus;stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;bank();
- $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':'INBOX<br>ZERO';
+ $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':rest?'ROUND<br>CLEAR':'INBOX<br>ZERO';$('replay').textContent=!live?'Fill it up and go again':rest?`Load the next ${Math.min(ROUND,rest)}`:'Check for new mail';
  $('verdict').textContent=wiped?hist[hist.length-1].ids.length+' emails. One blast. No survivors.'+(!demo&&old&&score>old?' New best score':''):(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
  $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],...(bonus?[['Speed bonus','+'+bonus.toLocaleString('en-US')]]:[]),['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  setTimeout(()=>{if(rr!==round)return;$('end').classList.add('on');if(!wiped)say(slips?'win':'flawless',9);$('replay').focus({preventScroll:true});S.big();shake(1);for(let i=num(300);i--;)add({k:'sq',x:rnd(0,W),y:-rnd(10,500),vx:rnd(-.1,.1),vy:rnd(.1,.5),g:.0006,vr:rnd(-.012,.012),life:3600,s:rnd(4,11),c:R()<.6?C.on:'#7a4d08'})},juice?1000:200)}
@@ -707,8 +738,9 @@ function frame(){
  shownScore+=(score-shownScore)*.2;$('cnum').textContent=combo;$('cx').textContent='×'+mult();$('bpm').textContent=Math.round(60000/SPB)+' BPM'+(fxName?'':' '+(wiped?'Metal':mix?'→ '+mix.deck.name:deck?.name||'Trance'));$('fxn').textContent=fxName;$('stk').textContent=stk?'★'.repeat(stk):'';$('rank').textContent=NAMES[tier()]||'Combo';$('score').textContent=Math.round(shownScore).toLocaleString('en-US');$('heat').firstChild.style.transform=`scaleX(${combo?Math.max(0,fuse/fuseMax):0})`;$('heat').firstChild.style.background=fuse<3000?C.ember:C.fill;
  drawLane(t,b,pulse,a,k);drawBg(t,pulse,k,sx,syy);
  // bar physics
- for(let i=0;i<3;i++){const s=segs[i],to=s.pre+s.landed;s.v+=((to-s.shown)*.13-s.v*.26)*h;s.shown+=s.v*h;s.flash*=Math.pow(.9,h);s.heat=(s.heat||0)*Math.pow(.93,h);if(!s.clear&&s.landed===s.total-s.pre&&Math.abs(to-s.shown)<.25)segClear(i)}
- if(ph<(b-beat(t-raw))&&juice)for(let i=0;i<3;i++)pluck(front(i),(2.2+k*1.6)*SHK[juice],7);
+ shares().forEach((w,i)=>{const s=segs[i],e=juice?1-Math.pow(.84,h):1;s.w+=(w-s.w)*e;s.dim+=((view>=0&&view!==i?.62:0)-s.dim)*e;const[a,b]=segX(i),q=$('bars').children[i],k=`${a|0}px`,z=`${b-a|0}px`;if(q.style.left!==k)q.style.left=k;if(q.style.width!==z)q.style.width=z});$('bars').hidden=!!finale;
+ for(let i=0;i<segs.length;i++){const s=segs[i],to=s.pre+s.landed;s.v+=((to-s.shown)*.13-s.v*.26)*h;s.shown+=s.v*h;s.flash*=Math.pow(.9,h);s.heat=(s.heat||0)*Math.pow(.93,h);if(!s.clear&&s.landed===s.total-s.pre&&Math.abs(to-s.shown)<.25)segClear(i)}
+ if(ph<(b-beat(t-raw))&&juice)for(let i=0;i<segs.length;i++)pluck(front(i),(2.2+k*1.6)*SHK[juice],7);
  stringStep(raw);
  if(finale&&wiped&&juice){if(R()<.5)fire(rnd(0,W),H-8,3,130);if(R()<.05)bolt(rnd(0,W),-20,rnd(0,W),H,2+R()*5,260)}
  if(finale)flood=clamp((t-finale)/(juice?950:200),0,1);
@@ -784,12 +816,17 @@ function drawBar(t,pulse,k){
  const live=M&&ac.state==='running'&&soundOn;if(live)M.an.getByteFrequencyData(eq);
  const ez=1-Math.pow(1-flood,3),F=BH+ez*(H+190-BH),ov=30,sl=phone?8:16;
  const path=(x0,x1)=>{g.beginPath();g.moveTo(x0+sl,-ov);g.lineTo(x1+sl,-ov);const bot=x=>F+edge(x)*(1+flood*1.5);g.lineTo(x1,bot(x1));for(let x=x1;x>x0;x-=8)g.lineTo(x,bot(x));g.lineTo(x0,bot(x0));g.closePath()};
- for(let i=0;i<3;i++){
-  const s=segs[i],[a0,b0]=segX(i),gp=finale?-sl*4:2,a=i?a0+gp:-60,b=i<2?b0-gp:W+60,full=s.clear||finale,fr=clamp(s.shown/s.total,0,1),xf=full?b:a0+(b0-a0)*fr;
+ for(let i=0;i<segs.length;i++){
+  const s=segs[i],[a0,b0]=segX(i),gp=finale?-sl*4:2,a=i?a0+gp:-60,b=i<segs.length-1?b0-gp:W+60,full=s.clear||finale,fr=clamp(s.shown/s.total,0,1),xf=full?b:a0+(b0-a0)*fr;
   g.save();path(a,b);g.clip();g.fillStyle='#1c1206';g.fillRect(a-20,-ov,b-a+40,F+100);
   // meter behind the empty part
   g.fillStyle='#50360f';for(let x=a0+6;x<b0;x+=12){const v=live?Math.pow(eq[Math.min(200,2+Math.pow(x/W,1.9)*190)|0]/255,1.6):Math.abs(Math.sin(x*.053+t*.0021)+Math.sin(x*.021-t*.0033))*.5,hh=live?BH*(.05+v*.8):BH*(.08+v*(.14+.4*pulse+.1*k));g.fillRect(x,F-hh+edge(x)*.6,7,hh+60)}
-  const txt=(c1,c2)=>{const big=Math.round(clamp(BH*.5,40,77)/11)*11,x=a0+(phone?12:20),y=BH-(phone?18:20)+edge(x+40)*.45,left=s.total-s.pre-n(i);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=c1;g.font=(phone?33:big)+'px Departure,monospace';const T=full?(phone?'0':'CLEAR'):String(left);g.fillText(T,x,y);const w=g.measureText(T).width;g.font=`600 ${phone?12:16}px Inter,sans-serif`;g.fillStyle=c2;if(phone)g.fillText(ACC[i].n,x,y-36);else if(full)g.fillText(ACC[i].n+', '+s.total+' done',x,y-big*.72-8);else{g.fillText(ACC[i].n,x+w+14,y-21);g.font='500 14px Inter,sans-serif';g.fillText((s.total-left)+' of '+s.total+' done',x+w+14,y-1)}};
+  const txt=(c1,c2)=>{const big=Math.round(clamp(BH*.5,40,77)/11)*11,x=a0+(phone?12:20),y=BH-(phone?18:20)+edge(x+40)*.45,left=s.total-s.pre-n(i);room=b0-x-(phone?4:10),name=`600 ${phone?12:16}px Inter,sans-serif`,done=(s.total-left)+' of '+s.total+' done';g.textBaseline='alphabetic';g.textAlign='left';
+   // number with the name beside it, or above it when the bar is narrow
+   let z=phone?33:big;const put=q=>{g.font=q+'px Departure,monospace';return g.measureText(T).width};let T=full&&!phone?'CLEAR':String(left),w=put(z);g.font=name;const side=!full&&!phone&&w+14+Math.max(g.measureText(bars[i].n).width,110)<=room;if(full&&w>room)T='0';while((w=put(z))>room&&z>22)z-=11;
+   g.fillStyle=c1;g.fillText(T,x,y);g.font=name;g.fillStyle=c2;
+   if(side){g.fillText(bars[i].n,x+w+14,y-21);g.font='500 14px Inter,sans-serif';g.fillText(done,x+w+14,y-1)}
+   else{let q=bars[i].n+(full&&!phone&&room>200?', '+s.total+' done':'');if(g.measureText(q).width>room){while(q.length>1&&g.measureText(q+'…').width>room)q=q.slice(0,-1);q=q.trim()+'…'}g.fillText(q,x,phone?y-36:y-z*.72-8)}};
   if(!finale)txt(C.hi,C.mut);
   // molten part
   const am=2+(s.heat||0)*7+pulse*2+Math.abs(s.v)*8;g.beginPath();g.moveTo(a-20,-ov);const wob=y=>full?80:Math.sin(y*.09+t*.008)*am+Math.sin(y*.21-t*.013)*am*.5+sl*(1-y/BH);for(let y=-ov;y<=F+80;y+=6)g.lineTo(xf+wob(y),y);g.lineTo(a-20,F+80);g.closePath();
@@ -797,6 +834,7 @@ function drawBar(t,pulse,k){
   if(!finale||flood<1){g.fillStyle='rgba(110,40,0,.15)';const o=(t*.045*(1+k*.6))%28;g.beginPath();for(let x=a-160+o;x<xf+100;x+=28){g.moveTo(x+90,-ov);g.lineTo(x+102,-ov);g.lineTo(x+12-F*.35,F+80);g.lineTo(x-F*.35,F+80)}if(!full||finale)g.fill()}
   g.globalAlpha=clamp(s.flash*.8+(full?pulse*.18:0),0,.85);g.fillStyle='#fff6da';g.fillRect(a-20,-ov,b-a+140,F+120);g.globalAlpha=1;
   if(!finale)txt(C.on,C.on);g.restore();
+  if(s.dim>.01&&!finale){g.globalAlpha=s.dim;g.fillStyle=C.bg;g.fillRect(a-20,-ov,b-a+140,F+120);g.globalAlpha=1}
   if(!full){g.strokeStyle='#fff3cf';g.lineWidth=3+(s.heat||0)*3;g.beginPath();for(let y=-ov;y<=F+60;y+=6)g.lineTo(xf+wob(y),y);g.stroke();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.4*(s.heat||0)+.2*pulse;g.drawImage(glow,xf-70,-30,140,BH+60);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(juice&&R()<.12+k*.2)add({x:xf,y:BH+edge(xf),vx:rnd(-.1,.1),vy:rnd(0,.2),g:.0009,life:rnd(300,900),s:rnd(1,2.4),c:R()<.5?C.hot:C.fill})}
   g.restore();
  }
@@ -827,6 +865,101 @@ function drawParticles(dt){
  for(let i=pops.length;i--;){const p=pops[i];p.l+=dt;if(p.l>p.life){pops.splice(i,1);continue}const u=p.l/p.life,s=juice?1+(p.arena?2.6:1.5)*Math.exp(-p.l/(p.arena?60:45))+(p.arena?u*.08:0):1;p.y+=p.vy*dt;g.save();g.globalAlpha=Math.min(1,(1-u)*3);g.font=p.s+'px Departure,monospace';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(p.t).width/2*1.02;g.translate(tw>W/2-16?W/2:clamp(p.x,tw+12,W-tw-12),p.y);if(tw>W/2-16){const z=(W/2-16)/tw;g.scale(z,z)}g.rotate(p.r);g.scale(s,s);g.lineJoin='round';g.lineWidth=p.s*.24;g.strokeStyle=C.bg;g.strokeText(p.t,0,0);if(p.arena){const e=p.s*.05;g.fillStyle=C.alt;for(let j=3;j;j--)g.fillText(p.t,e*j*.6,e*j);g.fillStyle=C.fill;g.fillText(p.t,e*.4,e*.5)}g.fillStyle=p.c;g.fillText(p.t,0,0);g.restore()}
  g.globalAlpha=1;
 }
+// ---------- real mail. Off until you connect Gmail. Everything happens between this browser and Google: sign-ins live in memory
+// only, no mail is stored, and there is no server of ours in between. Every change made here has an exact reverse, so Undo works.
+const CLIENT='486431078116-d1rnf40iga1q3cgk3dnjuk0nh9jpckrn.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/gmail.modify';
+const ROUND=250; // conversations per round: about what Gmail lets one person load in a minute
+// What each key adds to and removes from an email. Undo swaps the two. Later has no entry: it only reorders the list.
+const OPS={e:[[],['INBOX']],trash:[['TRASH'],['INBOX']],spam:[['SPAM'],['INBOX']],star:[['STARRED'],[]],unstar:[[],['STARRED']]};
+let accts=[],queue=[],pumping=false,loading=false,rest=0,oops='';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=h=>new DOMParser().parseFromString(h,'text/html').documentElement.textContent.replace(/[\u00ad\u034f\u200b-\u200f\u2060\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const lost=()=>accts.find(a=>!a.token);
+function sync2(t){
+ const n=queue.reduce((s,o)=>s+o.ms.length,0),l=lost();
+ $('sync').textContent=t||(l?'Google signed you out'+(n?`. ${n} not saved yet`:''):n?`Saving ${n} to Gmail`:oops||(live?'Saved to Gmail':''));
+ $('gmail').firstChild.textContent=l?'Sign in again':live?'Add account':'Connect Gmail';$('gmail').classList.toggle('beat',!!l);
+ $('gmail').disabled=loading;$('leave').style.display=live?'':'none';$('auto').style.display=live?'none':''}
+// One call to Gmail. Waits and tries again when Gmail says slow down or the network drops.
+async function api(a,path,body){
+ for(let i=0;;i++){
+  if(!a.token)throw{out:true};
+  const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+a.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  if(r?.ok)return body?null:r.json();
+  if(r?.status===401){a.token=null;throw{out:true}}
+  const why=r?(await r.json().catch(()=>({}))).error?.errors?.[0]?.reason||'':'';
+  if(r&&r.status!==429&&r.status<500&&!/ateLimit|quota/.test(why))throw{no:true,why};
+  if(i>5)throw{later:true};
+  await wait(1000*2**i+R()*500)}}
+// Changes go out one at a time and in order, so an undo can never overtake the thing it undoes.
+function tell(ms,kind,back){const op=OPS[kind];if(!op)return;const add=op[back?1:0],del=op[back?0:1],key=kind+!!back;oops='';
+ for(const a of accts){const mine=ms.filter(m=>accts[m.acc]===a);
+  for(const m of mine){const q=queue[queue.length-1];if(q&&!q.sent&&q.a===a&&q.key===key&&q.ids.length+m.ids.length<=1000){q.ids.push(...m.ids);q.ms.push(m)}else queue.push({a,key,add,del,ids:[...m.ids],ms:[m]})}}
+ sync2();pump()}
+async function pump(){
+ if(pumping)return;pumping=true;
+ while(queue.length){const o=queue[0];
+  if(!o.a.token)break;
+  await wait(120);o.sent=true; // a moment for quick keys to join the same call
+  try{for(let i=0;i<o.ids.length;i+=1000)await api(o.a,'messages/batchModify',{ids:o.ids.slice(i,i+1000),addLabelIds:o.add,removeLabelIds:o.del});queue.shift()}
+  catch(e){if(e.out)break;if(e.later){sync2('Can’t reach Gmail. Trying again');await wait(10000);continue}queue.shift();oops=`Gmail refused ${o.ms.length} change${o.ms.length>1?'s':''}`}
+  sync2();await wait(600)}
+ pumping=false;sync2()}
+const drained=async()=>{pump();while(queue.length){if(lost())return false;await wait(100)}return true};
+// Everything in the inbox, grouped into conversations, then the newest ROUND of them with sender, subject and preview.
+async function fetchInbox(a){
+ const by=new Map();let page='';
+ for(let i=0;i<10;i++){const r=await api(a,'messages?labelIds=INBOX&maxResults=500'+(page&&'&pageToken='+encodeURIComponent(page)));
+  for(const m of r.messages||[]){if(!by.has(m.threadId))by.set(m.threadId,[]);by.get(m.threadId).push(m.id)}
+  if(!(page=r.nextPageToken))break}
+ const names={};for(const l of (await api(a,'labels')).labels||[])if(l.type==='user')names[l.id]=l.name.replace(/,/g,' ');
+ return{a,names,all:[...by.values()]}}
+async function fill(box,ids,step){
+ const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
+ const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate;step();
+ return{acc:0,box,ids,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
+// Loads every account in `from` and starts a round with it. Until it succeeds, the game on screen stays as it was.
+async function loadMail(from){
+ let next=0;
+ if(loading)return;loading=true;oops='';
+ try{
+  if(!await drained())return;
+  sync2('Reading your inbox');const boxes=await Promise.all(from.map(fetchInbox)),todo=[],each=Math.ceil(ROUND/boxes.length);
+  for(const b of boxes)for(const ids of b.all.slice(0,each))todo.push([b,ids]);
+  const total=boxes.reduce((s,b)=>s+b.all.length,0);
+  if(!todo.length){oops='Your inbox is already empty';return}
+  let done=0;const out=[],step=()=>{if(++done%10===0||done===todo.length)sync2(`Loading ${done} of ${todo.length}`)};
+  await Promise.all(Array.from({length:8},async()=>{while(next<todo.length){const i=next++;try{out.push(await fill(...todo[i],step))}catch(e){if(!e.no)throw e;step()}}})); // an email deleted meanwhile is skipped
+  if(!out.length){oops='Couldn’t read your inbox';return}
+  accts=from;out.forEach(m=>{m.acc=boxes.indexOf(m.box)});out.sort((x,y)=>y.date-x.date);
+  rest=total-out.length;ACC=accts.map(a=>({n:a.email,a:a.email,pre:0}));source=out;live=true;
+  reset();size();render(true);list.focus()
+ }catch(e){next=1e9;oops=e.out?'Google signed you out. Connect again':'Couldn’t load your mail. Try again'}
+ finally{loading=false;sync2()}}
+let gis=null;const google_=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gis=null;s.remove();no()};document.head.append(s)}));
+// Opens Google's sign-in window. `again` signs an account back in after its hour is up and keeps the round going.
+async function connect(){
+ if(loading)return;const again=lost();
+ try{await google_()}catch{oops='Couldn’t reach Google';sync2();return}
+ const fail=t=>{oops=t;sync2()};
+ google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:SCOPE,
+  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Your browser blocked Google’s window':'Sign-in was closed'),
+  callback:async r=>{
+   if(r.error)return fail('Google didn’t allow the sign-in');
+   if(!(r.scope||'').split(' ').includes(SCOPE))return fail('Combox needs the Gmail box ticked');
+   const a={token:r.access_token,email:''};try{a.email=(await api(a,'profile')).emailAddress}catch{return fail('Couldn’t reach Gmail')}
+   const old=accts.find(x=>x.email===a.email);
+   if(old){old.token=a.token;oops='';sync2();pump();return}
+   if(again)return fail('That was a different account. Sign in to '+again.email);
+   loadMail([...accts,a])}
+ }).requestAccessToken(again?{prompt:'',login_hint:again.email}:{})}
+async function leave(){if(loading)return;if(!await drained()&&$('leave').firstChild.textContent!=='Leave without saving?'){$('leave').firstChild.textContent='Leave without saving?';return}
+ $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();list.focus()}
+const restart=()=>{if(live)loadMail(accts);else{reset();size();render(true);say('again',2);list.focus()}};
+// Only testers can sign in for now, so the button stays hidden until someone opens the page with #gmail once.
+if(location.origin==='https://combox.email'||location.hostname==='localhost'){if(location.hash==='#gmail')setting('gmail',true);if(mem.settings?.gmail){$('gmail').style.display='';google_().catch(()=>{})}}
+$('gmail').onclick=()=>{if(composing)reply(false);connect()};$('leave').onclick=leave;
+addEventListener('beforeunload',e=>{if(queue.length)e.preventDefault()});
 size();reset();size();render(true);curY=mail.find(m=>m.id===cur).ty;addEventListener('resize',()=>{size();render(!composing)});document.fonts?.ready.then(()=>{size();render(true)});
 list.focus();requestAnimationFrame(frame);
 }
