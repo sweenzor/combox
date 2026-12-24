@@ -100,7 +100,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><div id="tabs" hidden><button type="button" class="chip" id="mine"><span>My best scores</span></button><button type="button" class="chip" id="all"><span>Everyone’s streaks</span></button></div><table></table><p aria-live="polite"></p><form id="join" hidden><input aria-label="Your three initials" placeholder="Three initials" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="chip"><span>Join</span></button></form><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="code" hidden><span>Copy my code</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button><button type="button" id="toall" hidden></button></div>
 <dialog id="intro" aria-labelledby="introh"><h1 id="introh">COMBOX</h1><ul><li><button type="button" id="add">Add your Gmail account</button><p>Text me to be added to testers list</p></li><li><button type="button" id="play" autofocus>Play demo</button></li></ul><p id="hint" role="status"></p><a id="src" href="https://github.com/sweenzor/combox" aria-label="Code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 0h6v1h-6zM3 1h10v1h-10zM2 2h12v1h-12zM1 3h3v1h-3zM5 3h6v1h-6zM12 3h3v1h-3zM1 4h3v1h-3zM6 4h4v1h-4zM12 4h3v1h-3zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h3v1h-3zM13 6h3v1h-3zM0 7h3v1h-3zM13 7h3v1h-3zM0 8h3v1h-3zM13 8h3v1h-3zM0 9h3v1h-3zM13 9h3v1h-3zM0 10h4v1h-4zM12 10h4v1h-4zM0 11h5v1h-5zM11 11h5v1h-5zM1 12h1v1h-1zM4 12h3v1h-3zM9 12h5v1h-5zM1 13h2v1h-2zM4 13h2v1h-2zM10 13h4v1h-4zM2 14h2v1h-2zM10 14h4v1h-4zM3 15h3v1h-3zM10 15h3v1h-3z"/></svg><span aria-hidden="true">Code on GitHub</span></a></dialog>
-<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Before you connect</h2><p>Combox reads the sender, subject, preview, date and labels of email in your inbox, to show it in the game. It changes an email only when you clear, star or undo it.</p><p>Your mail goes only between your browser and Google. We never receive it. <a href="/privacy" target="_blank">Privacy policy</a></p><div><button type="button" id="back">Back</button><button type="button" id="go" autofocus>Continue to Google</button></div></dialog>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Before you connect</h2><p>Combox reads the sender, subject, preview, date and labels of email in your inbox, to show it in the game. It changes an email only when you clear, star or undo it.</p><p>This browser keeps a 30-day record of those changes so you can undo them later. It holds your address and Gmail’s IDs, never the email itself.</p><p>Your mail goes only between your browser and Google. We never receive it. <a href="/privacy" target="_blank">Privacy policy</a></p><div><button type="button" id="back">Back</button><button type="button" id="go" autofocus>Continue to Google</button></div></dialog>
 <script>
 {
 // ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
@@ -584,7 +584,7 @@ function later(){if(busy||finale)return;armAll();const a=alive();let set=a.filte
  const ci=a.findIndex(m=>m.id===cur),next=a.slice(ci).find(m=>!set.includes(m))||a.find(m=>!set.includes(m));
  hist.push({later:set.map(m=>[m.id,m.later]),cur});set.forEach(m=>{m.later=++laterN;m.sel=false});if(next){cur=next.id;next.seen=true}S.move(1);render();
  for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
-function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
+function undo(){if(busy)return;if(live&&(finale||!hist.length)){logUndo();return}if(finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
  if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
  if(live)tell(h.ids.map(id=>mail[id]),mail[h.ids[0]].gone,true);S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;for(const i of m.bars){const s=segs[i];s.landed=n(i);s.clear=false}const x=front(m.bars[0]);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
 // A star is not a kill: no points, no combo, no relit fuse. It adds a side to the shape behind the inbox, and each side is one more effect.
@@ -669,7 +669,7 @@ addEventListener('keydown',e=>{
  if(board.open||intro.open||ask.open||loading&&!live||e.target.id==='toall')return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
- if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
+ if(finale){if(live&&e.key.toLowerCase()==='z'&&!e.repeat&&!e.altKey){e.preventDefault();undo();return}if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
  if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
@@ -946,18 +946,45 @@ async function api(a,path,body){
   if(r&&r.status!==429&&r.status<500&&!/ateLimit|quota/.test(why))throw{no:true,why};
   if(i>5)throw{later:true};
   await wait(1000*2**i+R()*500)}}
+// ---------- the record: every change Combox made in Gmail, kept in this browser so Undo still works after the round and on the next visit.
+// An entry is the time, the account, the action, and Gmail's IDs for the conversations and their messages. Never a sender, a subject or any text.
+// It is never sent anywhere. It lasts 30 days, which is how long Gmail keeps Trash and Spam, and Leave Gmail deletes it.
+// `p` marks a change that was sent but not yet confirmed, `b` an undo, `u` the conversations since undone.
+const LOGKEY='combox-log',KEEP=30*864e5,WORDS={e:'Done',trash:'Trash',spam:'Spam',star:'Star',unstar:'Unstar'};
+const logOk=x=>x&&Number.isFinite(x.t)&&Number.isFinite(x.id)&&x.t>Date.now()-KEEP&&typeof x.a==='string'&&x.a.length<255&&Object.hasOwn(WORDS,x.k)&&Array.isArray(x.c)&&x.c.every(c=>Array.isArray(c)&&c.length>1&&c.every(i=>typeof i==='string'&&/^[\w-]{1,64}$/.test(i)))&&(x.u===undefined||Array.isArray(x.u));
+const logRead=()=>{try{const v=JSON.parse(localStorage.getItem(LOGKEY));return Array.isArray(v)?v.filter(logOk):[]}catch{return[]}};
+// Keeps the newest 2,000 changes and 20,000 conversations, and fewer if the browser runs out of room.
+function logWrite(a){a=a.slice(-2000);let n=0,i=a.length;while(i&&(n+=a[i-1].c.length)<=20000)i--;a=a.slice(i);
+ for(;;){try{if(a.length)localStorage.setItem(LOGKEY,JSON.stringify(a));else localStorage.removeItem(LOGKEY);break}catch{if(!a.length)break;a=a.slice(Math.ceil(a.length/2))}}}
+function logAdd(o){const a=logRead(),id=Date.now()+R();a.push({t:Date.now(),id,a:o.a.email,k:o.kind,...(o.back?{b:1}:{}),p:1,c:o.ms.map(m=>[m.tid,...m.ids])});logWrite(a);return id}
+// Gmail's answer. A refused change is taken out again. A confirmed undo is marked on the change it reversed, newest first.
+function logDone(o,ok){const a=logRead(),i=a.findIndex(x=>x.id===o.lid);if(i<0)return;
+ if(!ok)a.splice(i,1);else{delete a[i].p;
+  if(o.back)for(const m of o.ms)for(let j=i;j--;){const x=a[j],q=x.a===a[i].a&&x.k===o.kind&&!x.b&&!x.p?x.c.findIndex((c,n)=>c[0]===m.tid&&!x.u?.includes(n)):-1;if(q>=0){(x.u??=[]).push(q);break}}}
+ logWrite(a)}
+// Z with nothing left to undo in this round, or on the end screen: reverses the newest Done, Trash or Spam in the record that still stands,
+// for an account that is signed in, then loads the round again so the mail is back on screen. Stars stay as they are, as with Z in a round.
+async function logUndo(){if(loading||queue.length)return;
+ const x=logRead().reverse().find(x=>!x.b&&!x.p&&x.k!=='star'&&x.k!=='unstar'&&x.c.length>(x.u?.length||0)&&accts.some(q=>q.email===x.a&&q.token));
+ if(!x){oops='Nothing left to undo';sync2();return}
+ const a=accts.find(q=>q.email===x.a&&q.token),ms=x.c.filter((c,n)=>!x.u?.includes(n)).map(c=>({tid:c[0],ids:c.slice(1)})),[del,add]=OPS[x.k];
+ oops='';queue.push({a,key:'log',kind:x.k,back:true,add,del,ids:ms.flatMap(m=>m.ids),ms});S.undo();sync2();pump();
+ if(!await drained()||oops)return;
+ await loadMail(accts);if(live&&!oops){oops=`Undid ${WORDS[x.k]} of ${ms.length} from ${new Date(x.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;sync2()}}
+logWrite(logRead()); // drops whatever has passed 30 days
 // Changes go out one at a time and in order, so an undo can never overtake the thing it undoes.
 function tell(ms,kind,back){const op=OPS[kind];if(!op)return;const add=op[back?1:0],del=op[back?0:1],key=kind+!!back;oops='';
  for(const a of accts){const mine=ms.filter(m=>accts[m.acc]===a);
-  for(const m of mine){const q=queue[queue.length-1];if(q&&!q.sent&&q.a===a&&q.key===key&&q.ids.length+m.ids.length<=1000){q.ids.push(...m.ids);q.ms.push(m)}else queue.push({a,key,add,del,ids:[...m.ids],ms:[m]})}}
+  for(const m of mine){const q=queue[queue.length-1];if(q&&!q.sent&&q.a===a&&q.key===key&&q.ids.length+m.ids.length<=1000){q.ids.push(...m.ids);q.ms.push(m)}else queue.push({a,key,kind,back:!!back,add,del,ids:[...m.ids],ms:[m]})}}
  sync2();pump()}
 async function pump(){
  if(pumping)return;pumping=true;
  while(queue.length){const o=queue[0];
   if(!o.a.token)break;
   await wait(120);o.sent=true; // a moment for quick keys to join the same call
-  try{for(let i=0;i<o.ids.length;i+=1000)await api(o.a,'messages/batchModify',{ids:o.ids.slice(i,i+1000),addLabelIds:o.add,removeLabelIds:o.del});queue.shift()}
-  catch(e){if(e.out)break;if(e.later){sync2('Can’t reach Gmail. Trying again');await wait(10000);continue}queue.shift();oops=`Gmail refused ${o.ms.length} change${o.ms.length>1?'s':''}`}
+  o.lid??=logAdd(o); // written down before it is sent, then confirmed or taken out again
+  try{for(let i=0;i<o.ids.length;i+=1000)await api(o.a,'messages/batchModify',{ids:o.ids.slice(i,i+1000),addLabelIds:o.add,removeLabelIds:o.del});queue.shift();logDone(o,true)}
+  catch(e){if(e.out)break;if(e.later){sync2('Can’t reach Gmail. Trying again');await wait(10000);continue}queue.shift();logDone(o,false);oops=`Gmail refused ${o.ms.length} change${o.ms.length>1?'s':''}`}
   sync2();await wait(600)}
  pumping=false;sync2()}
 const drained=async()=>{pump();while(queue.length){if(lost())return false;await wait(100)}return true};
@@ -968,11 +995,11 @@ async function fetchInbox(a){
   for(const m of r.messages||[]){if(!by.has(m.threadId))by.set(m.threadId,[]);by.get(m.threadId).push(m.id)}
   if(!(page=r.nextPageToken))break}
  const names={};for(const l of (await api(a,'labels')).labels||[])if(l.type==='user')names[l.id]=l.name.replace(/,/g,' ');
- return{a,names,all:[...by.values()]}}
+ return{a,names,all:[...by].map(([t,ids])=>Object.assign(ids,{tid:t}))}}
 async function fill(box,ids,step){
  const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
  const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate;step();
- return{acc:0,box,ids,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
+ return{acc:0,box,ids,tid:ids.tid,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
 // Loads every account in `from` and starts a round with it. Until it succeeds, the game on screen stays as it was.
 async function loadMail(from){
  let next=0;
@@ -1010,7 +1037,7 @@ async function connect(){
    loadMail([...accts,a])}
  }).requestAccessToken(again?{prompt:'',login_hint:again.email}:{})}
 async function leave(){if(loading)return;if(!await drained()&&$('leave').firstChild.textContent!=='Leave without saving?'){$('leave').firstChild.textContent='Leave without saving?';return}
- $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();showIntro($('play'))}
+ $('leave').firstChild.textContent='Leave Gmail';logWrite([]);queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();showIntro($('play'))}
 const restart=()=>{if(live)loadMail(accts);else{reset();size();render(true);say('again',2);list.focus()}};
 // ---------- the tab icon: the envelope shatters and rebuilds itself on every clear, and now and then on the first screen.
 // The amber squares come from the icon itself (tools/make_icon.py). Browsers that ignore icon changes keep the still one.
