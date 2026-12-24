@@ -51,7 +51,6 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects. Six make a hexagon. Try a seventh |
 | `Z` | Undo |
 | `J` `K` | Move |
-| `F` | Focus on this email's label, or its account if none of its labels has a bar. Again to see everything |
 
 ## Rules
 
@@ -87,7 +86,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 - Every account has a bar, and so does every label with more than 10 emails when the round starts. Label names have a box around them, like the tags on the emails.
 - An email fills its account's bar and one bar for each of its labels. If two accounts use the same label name, they share that bar.
 - Smaller labels get no bar, but their mail still counts in its account. The row holds nine bars, or five on a phone, so if more labels qualify, the biggest win.
-- Click a bar, or press `Option+1` to `Option+9`, to focus on it: the list shows only that mail and the bar grows. Click it again, or press `F` or `Option+0`, to go back.
+- Click a bar to focus on it: the list shows only that mail and the bar grows. Click it again, or **All mail**, to go back.
 - Focusing never touches the combo, the score or the fuse.
 
 ## Change it

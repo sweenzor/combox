@@ -234,8 +234,6 @@ function group(){
  $('bars').innerHTML=bars.map((b,i)=>`<button type="button" data-v="${i}"></button>`).join('')}
 // How much of the row each bar gets. The one in focus grows, but leaves the others room for a readable name.
 function shares(){const t=segs.reduce((a,s)=>a+s.size,0),f=view>=0?Math.max(.4,segs[view].size/t):0,o=view>=0?t-segs[view].size:t;return segs.map((s,i)=>i===view?f:s.size/o*(1-f))}
-// F: only the mail with this email's label, or from its account if it has none, then everything again.
-function focusBar(){if(view>=0)setView(-1);else{const m=mail.find(m=>m.id===cur&&!m.gone);if(m)setView(m.bars[1]??m.bars[0])}}
 const bit=m=>m.bars[R()*m.bars.length|0]; // each shard of an email picks one of its bars
 function reset(){
  bank();round++;mail=source?source.map((m,i)=>({...m,id:i,sel:false,gone:false,later:0,marks:Array.from({length:Math.min(4,m.ids.length)},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0})):ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
@@ -648,18 +646,17 @@ function render(snap){
  const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
  if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
- const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
- [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].tag?'Label':'Account'} ${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail (F)':`Focus on ${bars[i].n}`+(i<9?` (⌥${i+1})`:'')});
+ const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
+ [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].tag?'Label':'Account'} ${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail':`Focus on ${bars[i].n}`});
  showBest();
- $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap its bar again':'Press F')+' to see the rest.':'';
+ $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap':'Click')+' its bar again to see the rest.':'';
  $('cur').style.display=m?'':'none';
  $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Tap All, then Done, to take the lot.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Or press ⌘A, then E, and take them all.</span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1],['f','F','Focus',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
- if(k!=='f')touch(); // choosing what to look at doesn't start the clock
+ touch();
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
- if(k==='f'){focusBar();return true}
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
@@ -667,13 +664,11 @@ addEventListener('keydown',e=>{
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if(live&&e.key.toLowerCase()==='z'&&!e.repeat&&!e.altKey){e.preventDefault();undo();return}if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
- if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){arming=null;mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
- if(k==='f'){press(k);e.preventDefault();return}
  if('esxzrjkh#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
