@@ -624,8 +624,8 @@ function frame(){
  requestAnimationFrame(frame);const t=now(),raw=Math.min(50,t-last);last=t;avg+=(raw-avg)*.02;if(avg>30&&!slow&&t>5000){slow=true;size()}
  if(auto)autoplay();
  let dt=raw;if(stop>0){stop-=raw;dt=raw*.08}
- // above 170 BPM the picture pulses on every other beat, to stay under three flashes a second
- const b=beat(t),pb=SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
+ // the picture pulses on every beat; with juice on calm it skips every other one above 170 BPM
+ const b=beat(t),pb=!juice&&SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
  if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
   if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
