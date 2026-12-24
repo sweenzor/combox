@@ -63,8 +63,13 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #end>*{animation:slam .45s cubic-bezier(.2,1.6,.4,1) both}#end dl{animation-delay:.35s;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px;margin:36px 0}#end button{animation-delay:.6s;background:var(--on);color:var(--hi);font-weight:600;font-size:16px;height:48px;padding:0 24px;border-radius:2px}
 #end dt{font-size:14px;font-weight:500}#end dd{margin:0;font:44px/1.1 var(--pix)}
 @keyframes slam{from{transform:scale(2.6);opacity:0}}
+#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
+#board{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:22px 24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--tx)}#board::backdrop{background:#0b0805b3}
+#board h2{font:400 33px/1 var(--pix);color:var(--fill);margin:0 0 14px}#board p{margin:12px 0 0;color:var(--mut)}#board table{width:100%;border-collapse:collapse;font:13px/30px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#board th{font-weight:400;color:var(--mut);text-align:right;padding:0 0 0 12px}#board td{text-align:right;padding:0 0 0 12px;border-top:1px solid var(--line)}#board td:nth-child(2){color:var(--hi)}#board tr>:first-child{text-align:left;padding-left:8px}#board tr>:last-child{padding-right:8px}#board tr.now td{background:#3a270a;color:var(--hi)}
+#board div{display:flex;justify-content:space-between;gap:8px;margin-top:18px}#board .chip{height:34px;line-height:32px}
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
-@media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
+@media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
 #wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:52px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
 #combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}}
@@ -75,12 +80,13 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
 <div id="app">
 <div id="top"><span id="chips" style="display:contents"></span><span class="gap"></span>
-<button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
+<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
 <div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div></div>
 <div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
 <div id="combo"><div id="cn"><span id="cnum">0</span><span id="cx">×1</span></div><div id="cl"><span id="rank">Combo</span><span>Score <b id="score">0</b></span></div><div id="heat"><i></i></div><div id="deck"><b id="bpm"></b><span id="fxn"></span><span id="stk"></span></div></div></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><table></table><p></p><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button></div>
 <script>
 {
@@ -165,6 +171,19 @@ const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp
 const C={bg:'#0b0805',hi:'#ffd267',tx:'#efb044',mut:'#c98a30',faint:'#a4742d',line:'#46300f',fill:'#ffc23d',on:'#160d02',hot:'#fff3cf',ember:'#ff7a1f',alt:'#ff8a1f'};
 const calmPref=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let juice=calmPref?0:2;const SHK=[0,.55,1],PRT=[.12,.6,1];
+// ---------- what the browser remembers: settings, and the ten best runs under each set of scoring rules
+// Raise RULES whenever a change makes new scores unfair to compare with old ones. The board starts fresh and the old runs stay stored.
+const RULES=1,KEY='combox';let mem={},runId=0,demo=false;
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')mem=v}catch{}return mem};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}}; // no storage: remembered until the page closes
+const runs=()=>{const a=mem.runs?.[RULES];return Array.isArray(a)?a.filter(r=>r&&['id','score','cleared','total','sec','combo'].every(k=>Number.isFinite(r[k]))):[]};
+const setRuns=a=>{mem.runs={...mem.runs,[RULES]:a.sort((x,y)=>y.score-x.score).slice(0,10)};keep()};
+const setting=(k,v)=>{load();mem.settings={...mem.settings,[k]:v};keep()};
+const toBeat=()=>runs().reduce((b,r)=>r.id===runId?b:Math.max(b,r.score),0);
+// Saves the run so far. Safe to call again: a run only ever has one line on the board.
+function bank(){if(!started||demo)return;load();const a=runs().filter(r=>r.id!==runId);
+ if(hits>0)a.push({id:runId,score,cleared:hits,total:mail.length,sec:Math.round(((finale||now())-started)/1000),combo:best,done:!!finale});setRuns(a)}
+{const c=load().settings||{};if([0,1,2].includes(c.juice))juice=c.juice}
 // ---------- state
 let stk=0,hexP=0,hexDir=1,hexR=0,hexV=0,tilt=0,replyId=null,sending=false,ts={n:0,last:0,t0:0,lv:0},sentTo='',cur,view,hist,combo,best,score,hits,started,slips,bestChain,topTier,multi,lastClear,hold,fuse,fuseMax,auto,composing,finale,shownScore,busy=0,round=0;
 const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.acc===view));
@@ -175,6 +194,7 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 const QUICK=1500;
 const tier=()=>Math.min(6,combo/5|0),mult=()=>[1,2,3,4,6,8,10][tier()];
 function reset(){
+ bank();runId=Date.now();demo=false;
  round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
  view=-1;cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
@@ -200,7 +220,7 @@ function recolour(t,f){const k=finale?0:tier(),h=t*.06%360,kk=stk>4&&!finale?6:k
  const key=kk<3?'0':kk<6?''+kk:'h'+(h/40|0);if(key!==glowKey){glowKey=key;glow=glows[key]??=makeGlow(kk<3?[255,181,45]:kk<6?PAL[kk][0]:hsl((h/40|0)*40+20,.62))}}
 // ---------- sound
 const VOICE=__VOICE__;
-let vox={},voxEnd=0,voxQ=null,ac,master,soundOn=true,step=0,noise,echo,M=null,eq=new Uint8Array(256);
+let vox={},voxEnd=0,voxQ=null,ac,master,soundOn=mem.settings?.sound!==false,step=0,noise,echo,M=null,eq=new Uint8Array(256);
 // Music graph: drums and synths meet in `mix`, then pass a DJ-style effects chain. Every effect starts on the next sixteenth.
 function audio(){
  if(ac){if(ac.state==='suspended')ac.resume();return}
@@ -486,6 +506,7 @@ function render(snap){
  if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
  $('chips').innerHTML=[-1,0,1,2].map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'⌥'+(i+1)}"><span>${i<0?'All inboxes':ACC[i].n}</span><b>${i<0?left:mail.filter(m=>m.acc===i&&!m.gone).length}</b></button>`).join('');
+ showBest();
  $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?ACC[view].n+' is clear. ⌥0 shows the other inboxes.':'';
  $('cur').style.display=m?'':'none';
  $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Select a few, then Done, for a chain reaction.':started?`<span><b>${left}</b> left</span>${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Select several with ⇧J for a chain reaction.</span>';
@@ -496,6 +517,7 @@ function press(k,shift){
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='s')star();else if(k==='x')select();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
+ if(board.open)return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();reset()}return}
@@ -516,14 +538,24 @@ list.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){const d=
 const drop=e=>{if(!drag)return;const{m,on}=drag;drag=null;if(on&&e.type==='pointerup'&&Math.abs(m.x)>70)act(m.x>0?'e':'trash')};
 list.addEventListener('pointerup',drop);list.addEventListener('pointercancel',drop);
 list.addEventListener('wheel',e=>{const a=alive();scrollTo=clamp(scrollTo+e.deltaY,0,Math.max(0,a.length*RH-L.h));free=true;e.preventDefault()},{passive:false});
-$('snd').onclick=()=>{audio();soundOn=!soundOn;if(master)master.gain.value=soundOn?.7:0;$('snd').firstChild.textContent=soundOn?'Sound on':'Sound off'};
-const jl=()=>$('juice').firstChild.textContent='Juice: '+['calm','some','max'][juice];$('juice').onclick=()=>{juice=(juice+1)%3;jl();shake(.5)};jl();
+const sl=()=>$('snd').firstChild.textContent=soundOn?'Sound on':'Sound off';$('snd').onclick=()=>{audio();soundOn=!soundOn;setting('sound',soundOn);if(master)master.gain.value=soundOn?.7:0;sl()};sl();
+const jl=()=>$('juice').firstChild.textContent='Juice: '+['calm','some','max'][juice];$('juice').onclick=()=>{juice=(juice+1)%3;setting('juice',juice);jl();shake(.5)};jl();
 $('again').onclick=$('replay').onclick=()=>{audio();reset();size();render(true);say('again',2);list.focus()};
+// ---------- best scores
+const clock=s=>(s/60|0)+':'+String(s%60).padStart(2,'0'),board=$('board');
+function showBest(){const b=toBeat(),up=!demo&&b>0&&score>b;$('best').lastChild.textContent=Math.max(b,demo?0:score).toLocaleString('en-US');$('best').classList.toggle('beat',up)}
+function drawBoard(){const a=runs();
+ board.querySelector('table').innerHTML=a.length?'<tr><th>#</th><th>Score</th><th>Cleared</th><th class="wide">Best combo</th><th>Time</th><th class="wide">Date</th></tr>'+a.map((r,i)=>`<tr${r.id===runId?' class="now"':''}><td>${i+1}</td><td>${r.score.toLocaleString('en-US')}</td><td>${r.done?'All '+r.cleared:r.cleared+' of '+r.total}</td><td class="wide">${r.combo}</td><td>${clock(r.sec)}</td><td class="wide">${new Date(r.id).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td></tr>`).join(''):'';
+ board.querySelector('p').textContent=a.length?'Saved in this browser only. Points scored by Watch it play don’t count.':'No scores yet. Clear an email to get on the board.';$('wipe').style.visibility=a.length?'':'hidden';$('wipe').firstChild.textContent='Clear scores'}
+$('best').onclick=()=>{audio();if(composing)reply(false);bank();load();drawBoard();board.showModal()};
+$('shut').onclick=()=>board.close();board.onclick=e=>{if(e.target===board)board.close()};board.onclose=()=>{showBest();list.focus()};
+$('wipe').onclick=()=>{const b=$('wipe').firstChild;if(b.textContent==='Clear scores'){b.textContent='Really clear them?';return}load();setRuns([]);drawBoard();showBest()};
+addEventListener('pagehide',bank);document.addEventListener('visibilitychange',()=>{if(document.hidden)bank()});
 // ---------- autoplay
 let lastAuto=-1,script=0;const SEQ='e e e j e . . . . . . s e # s J J J J e . R e s e J J J J J J J e . s e # s e s J J J J J J J J J e'.split(' ');
 const LOOP=('e e e # e e '+'J '.repeat(13)+'e e R e s e '+'J '.repeat(24)+'e').split(' ');
 function stopAuto(){if(auto){auto=false;$('auto').firstChild.textContent='Watch it play'}}
-$('auto').onclick=()=>{audio();if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
+$('auto').onclick=()=>{audio();if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
 const AUTO=['Love it. Ship it today! ','Yes. Thursday works, see you there. ','Fixed on main. Thanks for the nudge! '];let autoN=0;
 function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sending)return;
  if(composing){const x=AUTO[autoN%AUTO.length],ta=$('ta'),i=ta.value.length;if(i<x.length){ta.value+=x[i];typed({inputType:'insertText',data:x[i]});lastAuto=b+1}else{autoN++;send();lastAuto=b+8}return}
@@ -531,9 +563,9 @@ function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sendin
 // ---------- inbox cleared, everything cleared
 function segClear(i){const s=segs[i];s.clear=true;const[a,b]=segX(i),x=(a+b)/2;S.big();shake(.95);doFlash(.35);zoom+=.03*SHK[juice];stop=juice?90:0;pluck(x,34,20);ring(x,BH/2,W*.7,20,C.hot,800);for(let k=num(260);k--;)add({x:rnd(a,b),y:BH+rnd(0,14),vx:rnd(-.5,.5),vy:rnd(.1,1.5),g:.0012,life:rnd(700,1700),s:rnd(1.5,5),c:R()<.4?C.hot:R()<.5?C.hi:C.fill,k:R()<.4?'sq':'spark',vr:rnd(-.01,.01)});
  if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold)announce(ACC[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
-function win(rr){if(rr===round&&busy){setTimeout(win,400,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;const sec=Math.round((now()-started)/1000);
- $('verdict').textContent=(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'');
- $('stats').innerHTML=[['Cleared',hits],['Time',(sec/60|0)+':'+String(sec%60).padStart(2,'0')],['Best combo',best],['Best multi-kill',bestChain],['Score',score.toLocaleString('en-US')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+function win(rr){if(rr===round&&busy){setTimeout(win,400,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;const sec=Math.round((finale-started)/1000),old=toBeat();bank();
+ $('verdict').textContent=(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
+ $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  setTimeout(()=>{if(rr!==round)return;$('end').classList.add('on');say(slips?'win':'flawless',9);$('replay').focus({preventScroll:true});S.big();shake(1);for(let i=num(300);i--;)add({k:'sq',x:rnd(0,W),y:-rnd(10,500),vx:rnd(-.1,.1),vy:rnd(.1,.5),g:.0006,vr:rnd(-.012,.012),life:3600,s:rnd(4,11),c:R()<.6?C.on:'#7a4d08'})},juice?1000:200)}
 // ---------- frame
 let last=now(),scrollTo=0,free=false,seenCur=null,avg=16,curY=0,curV=0,plinks=0,lastPlink=0;
@@ -544,7 +576,7 @@ function frame(){
  let dt=raw;if(stop>0){stop-=raw;dt=raw*.08}
  const b=beat(t),ph=b-Math.floor(b),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
- if(combo&&!finale&&!busy){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
+ if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
   if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
  trauma=Math.max(0,trauma-raw*.0019);kx*=Math.pow(.86,raw/16.7);ky*=Math.pow(.86,raw/16.7);zoom*=Math.pow(.88,raw/16.7);flash*=Math.pow(.84,raw/16.7);
  const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(.82-(juice?stk*.055:0)).toFixed(3));

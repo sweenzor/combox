@@ -22,6 +22,14 @@ Open `index.html` in a browser. It is one self-contained page: no server, no acc
 - A combo level comes every 5 emails: Killing Spree, Rampage, Dominating, Unstoppable, Godlike, Wicked Sick.
 - Emails cleared within 1.5 seconds of each other are a multi-kill: Double, Multi, Mega, Ultra, Monster, Ludicrous, Holy Shit at 8 or more.
 
+## Scores and settings
+
+- The **Best** button in the top bar opens your ten best runs. A run is saved when you finish it, start over or leave the page, so unfinished runs count too.
+- Once **Watch it play** takes over, the rest of that run stops counting.
+- The fuse waits while the scores are open.
+- Scores, sound and juice are kept in this browser only (`localStorage`, key `combox`).
+- If you change the scoring, raise `RULES` in `src.html`. The board starts fresh, and the old scores stay stored under the old number.
+
 ## Change it
 
 Edit `src.html`, then run `python3 build.py` (Python standard library only) to rebuild `index.html`.
