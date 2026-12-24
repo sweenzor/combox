@@ -2,6 +2,9 @@
   // Cloudflare Workers: serves the built page, and runs hosting/worker.js for the streak board at /api/.
   "$schema": "https://www.unpkg.com/wrangler/config-schema.json",
   "name": "combox",
+  // The game lives at combox.email only, which is attached to this Worker in the Cloudflare dashboard.
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-12-20",
   "build": { "command": "mkdir -p dist && cp index.html hosting/_headers dist/" },
   "main": "hosting/worker.js",

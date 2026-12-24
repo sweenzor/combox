@@ -10,7 +10,7 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 
 ## Real Gmail
 
-Only accounts listed as testers in the Combox Google project can sign in. Open `https://combox.email/#gmail` once to show the **Connect Gmail** button.
+The first screen offers **Add your Gmail account** or **Play the demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email or a local `npx wrangler dev`.
 
 - **Private:** your browser talks straight to Google. Sign-ins stay in memory and are gone when the tab closes, and no mail is stored or sent anywhere else.
 - **Rounds:** a round is your newest 250 inbox conversations. The next round loads the ones after that.
