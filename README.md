@@ -2,7 +2,7 @@
 
 An arcade game about clearing email. Made-up mail, real keyboard flow, and music that gets faster and harder with your combo.
 
-Open `index.html` in a browser. It is one self-contained page with a made-up inbox, and it needs no account. On the website, the only thing it contacts is the public streak board. You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
+Open `index.html` in a browser. It is one self-contained page with a made-up inbox, and it needs no account. On the website, it contacts only the public streak board and [Cloudflare’s visit counter](#analytics). You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
 
 ## Hosting
 
@@ -14,7 +14,7 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 
 ## Real Gmail
 
-The first screen offers **Add your Gmail account** or **Play the demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email or a local `npx wrangler dev`.
+The first screen offers **Add your Gmail account** or **Play demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email or a local `npx wrangler dev`. The screen tells everyone else to text for an invite.
 
 - **Private:** your browser talks straight to Google. Sign-ins stay in memory and are gone when the tab closes, and no mail is stored or sent anywhere else.
 - **Undo after the round:** the browser keeps a record of every change made in Gmail (`localStorage`, key `combox-log`): the account, the action, the time, and Gmail's IDs for the conversations and messages. It never holds a sender, subject or any text. `Z` on the end screen, or with nothing left to undo in the round, reverses the newest change in it and loads the round again. Entries last 30 days, which is how long Gmail keeps Trash and Spam, and **Leave Gmail** deletes the record. If you change what it stores, update `hosting/privacy.html`.
@@ -90,6 +90,7 @@ The first screen offers **Add your Gmail account** or **Play the demo**. Only ac
 Edit `src.html`, then run `python3 build.py` (Python standard library only) to rebuild `index.html`.
 
 - `voice/`: announcer clips, generated with the Kokoro text-to-speech model. `tools/make_voice.py` makes them again.
+- `hosting/favicon.svg`: the tab icon. `tools/make_icon.py` draws it again, with the other sizes. In the game it shatters and rebuilds itself on every clear. Browsers that ignore icon changes, such as Safari, show it still.
 - `fonts/`: Departure Mono, Inter and Geist Mono, each with its license.
 
 The combo names come from Unreal Tournament 2004. The sounds and voices are our own; nothing is copied from that game or from Super Hexagon.
@@ -99,11 +100,15 @@ The stars are a homage to [Super Hexagon](https://superhexagon.com) by Terry Cav
 ## Everyone's streaks
 
 - The public board ranks days in a row at inbox zero. How you get there doesn't matter: select all and Done counts in full. **Watch it play** and real Gmail inboxes don't count.
-- Reach zero, then join with three initials. There is no login. Nothing is sent before you join.
+- Reach zero, then join with three initials. There is no login. Nothing is sent to the board before you join.
 - The board stores your initials, your current and longest streak, the last day you reached zero, when you joined, and a scrambled key. The key itself stays in your browser. **Copy my code** moves it to another one.
 - A day is your own calendar day. Miss one and the streak starts again at 1.
 - `hosting/worker.js` is the server and `hosting/streak.js` its rules. Test the rules with `node --test hosting/*.mjs`.
 - To remove someone, open the `combox` Worker's Durable Object in the Cloudflare dashboard, choose Data Studio, open the object named `board`, and run `DELETE FROM players WHERE initials = 'ABC'`. That removes everyone with those initials, so check with a `SELECT` first.
+
+## Analytics
+
+Cloudflare Web Analytics counts visits. Cloudflare adds its script to the live pages itself, so there is nothing for it in this repo except the permission in `hosting/_headers`. It uses no cookies, and it must never be sent anything from Gmail. The numbers are in the Cloudflare dashboard under Web Analytics.
 
 ## License
 

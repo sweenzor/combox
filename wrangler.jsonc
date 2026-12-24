@@ -6,7 +6,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "compatibility_date": "2026-12-20",
-  "build": { "command": "mkdir -p dist && cp index.html hosting/about.html hosting/privacy.html hosting/_headers dist/" },
+  "build": { "command": "mkdir -p dist && cp index.html hosting/about.html hosting/privacy.html hosting/favicon.svg hosting/favicon.ico hosting/apple-touch-icon.png hosting/_headers dist/" },
   "main": "hosting/worker.js",
   // Only /api/ runs code. Everything else is a static file, which is free and has no daily limit.
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
