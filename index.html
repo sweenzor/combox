@@ -218,13 +218,14 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 // UT2004 counts kills within 4 s of each other. Email goes faster than that, so here it is 1.5 s.
 const QUICK=1500;
 const tier=()=>{let i=6;while(i&&combo<STEP[i])i--;return i},mult=()=>[1,2,3,4,6,8,10][tier()];
-// ---------- the bars across the top: every account, then the biggest labels, side by side
+// ---------- the bars across the top: every account, then every label with more than 10 emails, side by side
 // An email fills its account's bar and one for each of its labels, so `m.bars` lists them all, account first.
-// Labels past the biggest few get no bar of their own, or the row gets too thin to read. Their mail still fills its account.
-let bars=[];
+// Smaller labels get no bar; their mail still fills its account. If too many labels qualify to be readable, the biggest win.
+// Counted when the round starts, so a bar never vanishes while you clear it.
+const BIG=10;let bars=[];
 function group(){
  const c={},of=m=>m.label?[...new Set(m.label.split(', '))]:[];for(const m of mail)for(const l of of(m))c[l]=(c[l]||0)+1;
- const top=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).slice(0,Math.max(2,(phone?5:9)-ACC.length)),at=new Map(top.map((l,i)=>[l,ACC.length+i]));
+ const top=Object.keys(c).filter(l=>c[l]>BIG).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).slice(0,Math.max(2,(phone?5:9)-ACC.length)),at=new Map(top.map((l,i)=>[l,ACC.length+i]));
  bars=[...ACC,...top.map(n=>({n,tag:true}))];
  for(const m of mail)m.bars=[m.acc,...of(m).map(l=>at.get(l)).filter(i=>i)];
  const done=ACC.reduce((a,b)=>a+b.pre,0)/mail.length;
