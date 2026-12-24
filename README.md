@@ -8,6 +8,10 @@ Open `index.html` in a browser. It is one self-contained page with a made-up inb
 
 Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally, streak board included. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
 
+## Public pages
+
+`hosting/about.html` and `hosting/privacy.html` are served at `/about` and `/privacy`. Google's review of the Gmail permission relies on both, so update them whenever the game reads, stores or sends something new.
+
 ## Real Gmail
 
 The first screen offers **Add your Gmail account** or **Play the demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email or a local `npx wrangler dev`.
