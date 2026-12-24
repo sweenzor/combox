@@ -14,6 +14,8 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 | --- | --- |
 | `E` | Done. Adds to the combo and relights the fuse |
 | `#` | Trash |
+| `!` | Spam. Scores the same as Done |
+| `H` | Later. Moves it to the end of the list: no points, no combo, and the fuse keeps burning |
 | `X`, `Shift+J`, `Cmd+A` | Select. `E` on a selection sets off a chain reaction |
 | `R` | Reply. `Cmd+Enter` or the Send button sends it; counts triple |
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects |
