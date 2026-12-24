@@ -34,7 +34,7 @@ ARENA = {'first': 'First blood!',
  'three': 'Three!',
  'two': 'Two!',
  'one': 'One!'}
-SHAPES = {"s1": "Point.", "s2": "Line.", "s3": "Triangle.", "s4": "Square.", "s5": "Pentagon.", "s6": "Hexagon!", "again": "Again!"}
+SHAPES = {"s1": "Point.", "s2": "Line.", "s3": "Triangle.", "s4": "Square.", "s5": "Pentagon.", "s6": "Hexagon!", "s7": "Super hexagon!", "again": "Again!"}
 
 model, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)

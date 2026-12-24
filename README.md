@@ -18,7 +18,7 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 | `H` | Later. Moves it to the end of the list: no points, no combo, and the fuse keeps burning |
 | `X`, `Shift+J`, `Cmd+A` | Select. `E` on a selection sets off a chain reaction |
 | `R` | Reply. `Cmd+Enter` or the Send button sends it; counts triple |
-| `S` | Star. Not a kill: each star adds a side to the shape and stacks effects |
+| `S` | Star. Not a kill: each star adds a side to the shape and stacks effects. Six make a hexagon. Try a seventh |
 | `Z` | Undo |
 | `J` `K` | Move |
 
@@ -55,7 +55,9 @@ Edit `src.html`, then run `python3 build.py` (Python standard library only) to r
 - `voice/`: announcer clips, generated with the Kokoro text-to-speech model. `tools/make_voice.py` makes them again.
 - `fonts/`: Departure Mono, Inter and Geist Mono, each with its license.
 
-The combo names come from Unreal Tournament 2004 and the shape names from Super Hexagon. The sounds and voices are our own; nothing is copied from either game.
+The combo names come from Unreal Tournament 2004. The sounds and voices are our own; nothing is copied from that game or from Super Hexagon.
+
+The stars are a homage to [Super Hexagon](https://superhexagon.com) by Terry Cavanagh: the shape names, the walls closing in, the little triangle that always finds the gap, and a "Super Hexagon mode" flag while any star is lit. Go and play it.
 
 ## License
 
