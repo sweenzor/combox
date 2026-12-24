@@ -73,11 +73,15 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #board div{display:flex;justify-content:space-between;gap:8px;margin-top:18px}#board .chip{height:34px;line-height:32px}#board #tabs{justify-content:flex-start;margin:0 0 14px}#board [hidden]{display:none}#board tr.now td:nth-child(2){color:var(--hi)}
 #join{display:flex;gap:8px;margin-top:14px}#join input{width:190px;height:34px;padding:0 10px;background:#160f06;border:1px solid var(--fill);border-radius:2px;color:var(--hi);font:14px var(--mono);text-transform:uppercase;-webkit-user-select:text;user-select:text}#join input::placeholder{color:var(--faint);text-transform:none}
 #end #toall{margin-top:12px;background:none;color:var(--on);border:2px solid var(--on)}#end #toall[hidden]{display:none}
+#intro{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:8px;border:0;background:none;color:var(--tx);text-align:center}#intro::backdrop{background:#0b0805f0}
+#intro h1{font:400 clamp(64px,15vw,143px)/.8 var(--pix);color:var(--fill);margin:0 0 26px}#intro>p{margin:0;font-size:16px;color:var(--hi)}#intro ul{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:36px 0 24px;padding:0;list-style:none}
+#intro button{width:100%;text-align:center;justify-content:center;height:56px;border:2px solid var(--fill);border-radius:2px;color:var(--fill);font-weight:600;font-size:16px;background:#0b0805}#intro #add{background:var(--fill);color:var(--on)}#intro button:hover{border-color:var(--hi)}#intro button:focus-visible{outline:2px solid var(--hi);outline-offset:3px}#intro button:disabled{opacity:.45}
+#intro li p{margin:10px 0 0;font-size:14px;line-height:20px;color:var(--mut)}#intro #hint{min-height:24px;font:14px/24px var(--mono)}
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
 #wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:44px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
-#combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}.hexm #foot{margin-right:0}#flag{bottom:42px}}
+#intro ul{grid-template-columns:1fr;gap:22px}#combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}.hexm #foot{margin-right:0}#flag{bottom:42px}}
 @media(max-height:740px) and (min-width:761px){#cnum{font-size:55px}#read{min-height:150px}#side{gap:10px}}
 @media(prefers-reduced-motion:reduce){#end>*{animation:none}kbd{transition:none}}
 </style></head><body>
@@ -86,7 +90,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="bars" role="group" aria-label="Focus on one account or label"></div>
 <div id="app">
 <div id="top"><span id="chips" style="display:contents"></span><button class="chip" id="by" type="button" title="B"><span>Bars: accounts</span></button><span class="gap"></span>
-<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button" style="display:none"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
+<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
 <div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div><div id="flag">Super Hexagon mode</div></div>
 <div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
@@ -94,6 +98,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <canvas id="fx" aria-hidden="true"></canvas>
 <dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><div id="tabs" hidden><button type="button" class="chip" id="mine"><span>My best scores</span></button><button type="button" class="chip" id="all"><span>Everyone’s streaks</span></button></div><table></table><p aria-live="polite"></p><form id="join" hidden><input aria-label="Your three initials" placeholder="Three initials" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="chip"><span>Join</span></button></form><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="code" hidden><span>Copy my code</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button><button type="button" id="toall" hidden></button></div>
+<dialog id="intro" aria-labelledby="introh"><h1 id="introh">COMBOX</h1><p>An arcade game about clearing email.</p><ul><li><button type="button" id="add">Add your Gmail account</button><p>Clears your real inbox, and Undo works.<br>Invite-only for now.</p></li><li><button type="button" id="play" autofocus>Play the demo</button><p>A made-up inbox.<br>No account needed.</p></li></ul><p id="hint" role="status"></p></dialog>
 <script>
 {
 // ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
@@ -659,7 +664,7 @@ function press(k,shift){
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
- if(board.open||e.target.id==='toall')return;
+ if(board.open||intro.open||loading&&!live||e.target.id==='toall')return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
@@ -925,9 +930,9 @@ const plain=h=>new DOMParser().parseFromString(h,'text/html').documentElement.te
 const lost=()=>accts.find(a=>!a.token);
 function sync2(t){
  const n=queue.reduce((s,o)=>s+o.ms.length,0),l=lost();
- $('sync').textContent=t||(l?'Google signed you out'+(n?`. ${n} not saved yet`:''):n?`Saving ${n} to Gmail`:oops||(live?'Saved to Gmail':''));
+ $('sync').textContent=$('hint').textContent=t||(l?'Google signed you out'+(n?`. ${n} not saved yet`:''):n?`Saving ${n} to Gmail`:oops||(live?'Saved to Gmail':''));
  $('gmail').firstChild.textContent=l?'Sign in again':live?'Add account':'Connect Gmail';$('gmail').classList.toggle('beat',!!l);
- $('gmail').disabled=loading;$('leave').style.display=live?'':'none';$('auto').style.display=live?'none':''}
+ $('gmail').disabled=$('add').disabled=$('play').disabled=loading;$('leave').style.display=live?'':'none';$('auto').style.display=live?'none':''}
 // One call to Gmail. Waits and tries again when Gmail says slow down or the network drops.
 async function api(a,path,body){
  for(let i=0;;i++){
@@ -981,17 +986,18 @@ async function loadMail(from){
   if(!out.length){oops='Couldn’t read your inbox';return}
   accts=from;out.forEach(m=>{m.acc=boxes.indexOf(m.box)});out.sort((x,y)=>y.date-x.date);
   rest=total-out.length;ACC=accts.map(a=>({n:a.email,a:a.email,pre:0}));source=out;live=true;
-  reset();size();render(true);list.focus()
+  reset();size();render(true);intro.close();list.focus()
  }catch(e){next=1e9;oops=e.out?'Google signed you out. Connect again':'Couldn’t load your mail. Try again'}
  finally{loading=false;sync2()}}
 let gis=null;const google_=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gis=null;s.remove();no()};document.head.append(s)}));
 // Opens Google's sign-in window. `again` signs an account back in after its hour is up and keeps the round going.
 async function connect(){
- if(loading)return;const again=lost();
+ if(loading)return;const again=lost();oops='';sync2();
+ if(!GMAIL){oops='Gmail only works at combox.email';sync2();return}
  try{await google_()}catch{oops='Couldn’t reach Google';sync2();return}
  const fail=t=>{oops=t;sync2()};
  google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:SCOPE,
-  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Your browser blocked Google’s window':'Sign-in was closed'),
+  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Your browser blocked Google’s window':intro.open?'Sign-in was closed. No invite yet? Play the demo':'Sign-in was closed'),
   callback:async r=>{
    if(r.error)return fail('Google didn’t allow the sign-in');
    if(!(r.scope||'').split(' ').includes(SCOPE))return fail('Combox needs the Gmail box ticked');
@@ -1002,13 +1008,18 @@ async function connect(){
    loadMail([...accts,a])}
  }).requestAccessToken(again?{prompt:'',login_hint:again.email}:{})}
 async function leave(){if(loading)return;if(!await drained()&&$('leave').firstChild.textContent!=='Leave without saving?'){$('leave').firstChild.textContent='Leave without saving?';return}
- $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();list.focus()}
+ $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();showIntro($('play'))}
 const restart=()=>{if(live)loadMail(accts);else{reset();size();render(true);say('again',2);list.focus()}};
-// Only testers can sign in for now, so the button stays hidden until someone opens the page with #gmail once.
-if(location.origin==='https://combox.email'||location.hostname==='localhost'){if(location.hash==='#gmail')setting('gmail',true);if(mem.settings?.gmail){$('gmail').style.display='';google_().catch(()=>{})}}
-$('gmail').onclick=()=>{if(composing)reply(false);connect()};$('leave').onclick=leave;
+// ---------- the first screen: your own mail or the made-up inbox. Only testers can sign in for now, so it says so.
+// Google allows sign-ins from these addresses only. Its script loads when someone reaches for the button, not for every visitor.
+const GMAIL=location.origin==='https://combox.email'||location.hostname==='localhost',intro=$('intro');
+function showIntro(b){intro.showModal();b.focus()}
+for(const b of[$('add'),$('gmail')])b.onpointerenter=b.onfocus=()=>{if(GMAIL)google_().catch(()=>{})};
+$('add').onclick=()=>{audio();connect()};$('play').onclick=()=>{audio();intro.close()};
+intro.oncancel=e=>{if(loading)e.preventDefault()};intro.onclose=()=>{if(!live){oops='';sync2()}list.focus({preventScroll:true})};
+$('gmail').onclick=()=>{if(composing)reply(false);if(live)connect();else{stopAuto();showIntro($('add'))}};$('leave').onclick=leave;
 addEventListener('beforeunload',e=>{if(queue.length)e.preventDefault()});
 size();reset();size();render(true);curY=mail.find(m=>m.id===cur).ty;addEventListener('resize',()=>{size();render(!composing)});document.fonts?.ready.then(()=>{size();render(true)});
-list.focus();requestAnimationFrame(frame);
+showIntro($('play'));requestAnimationFrame(frame);
 }
 </script></body></html>
