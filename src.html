@@ -77,6 +77,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #intro h1{font:400 clamp(64px,15vw,143px)/.8 var(--pix);color:var(--fill);margin:0 0 26px}#intro>p{margin:0;color:var(--hi)}#intro ul{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:36px 0 24px;padding:0;list-style:none}
 #intro button{width:100%;text-align:center;justify-content:center;height:56px;border:2px solid var(--fill);border-radius:2px;color:var(--fill);font-weight:600;font-size:16px;background:#0b0805}#intro #add{background:var(--fill);color:var(--on)}#intro button:hover{border-color:var(--hi)}#intro button:focus-visible{outline:2px solid var(--hi);outline-offset:3px}#intro button:disabled{opacity:.45}
 #intro li p{margin:10px 0 0;font-size:14px;line-height:20px;color:var(--mut)}#intro #hint{min-height:24px;font:14px/24px var(--mono)}#src{position:relative;display:block;width:52px;margin:0 auto 28px;padding:10px;color:var(--tx)}#src:hover,#src:focus-visible{color:var(--hi)}#src:focus-visible{outline:2px solid var(--hi)}#src svg{display:block;width:32px;height:32px;fill:currentColor;shape-rendering:crispEdges}#src span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:14px;line-height:24px;white-space:nowrap;opacity:0}#src:hover span,#src:focus-visible span{opacity:1}
+#ask{width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--read);font-size:16px;line-height:24px}#ask::backdrop{background:#0b0805cc}#ask h2{margin:0 0 14px;font:400 28px/1.1 var(--pix);color:var(--fill)}#ask p{margin:0 0 12px}#ask a{color:var(--hi)}#ask div{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}#ask button{flex:1 1 150px;height:48px;border:2px solid var(--fill);border-radius:2px;color:var(--fill);font-weight:600;text-align:center}#ask #go{background:var(--fill);color:var(--on)}#ask button:hover{border-color:var(--hi)}#ask button:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
@@ -99,6 +100,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><div id="tabs" hidden><button type="button" class="chip" id="mine"><span>My best scores</span></button><button type="button" class="chip" id="all"><span>Everyone’s streaks</span></button></div><table></table><p aria-live="polite"></p><form id="join" hidden><input aria-label="Your three initials" placeholder="Three initials" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="chip"><span>Join</span></button></form><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="code" hidden><span>Copy my code</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button><button type="button" id="toall" hidden></button></div>
 <dialog id="intro" aria-labelledby="introh"><h1 id="introh">COMBOX</h1><ul><li><button type="button" id="add">Add your Gmail account</button><p>Text me to be added to testers list</p></li><li><button type="button" id="play" autofocus>Play demo</button></li></ul><p id="hint" role="status"></p><a id="src" href="https://github.com/sweenzor/combox" aria-label="Code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 0h6v1h-6zM3 1h10v1h-10zM2 2h12v1h-12zM1 3h3v1h-3zM5 3h6v1h-6zM12 3h3v1h-3zM1 4h3v1h-3zM6 4h4v1h-4zM12 4h3v1h-3zM0 5h4v1h-4zM12 5h4v1h-4zM0 6h3v1h-3zM13 6h3v1h-3zM0 7h3v1h-3zM13 7h3v1h-3zM0 8h3v1h-3zM13 8h3v1h-3zM0 9h3v1h-3zM13 9h3v1h-3zM0 10h4v1h-4zM12 10h4v1h-4zM0 11h5v1h-5zM11 11h5v1h-5zM1 12h1v1h-1zM4 12h3v1h-3zM9 12h5v1h-5zM1 13h2v1h-2zM4 13h2v1h-2zM10 13h4v1h-4zM2 14h2v1h-2zM10 14h4v1h-4zM3 15h3v1h-3zM10 15h3v1h-3z"/></svg><span aria-hidden="true">Code on GitHub</span></a></dialog>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Before you connect</h2><p>Combox reads the sender, subject, preview, date and labels of email in your inbox, to show it in the game. It changes an email only when you clear, star or undo it.</p><p>Your mail goes only between your browser and Google. We never receive it. <a href="/privacy" target="_blank">Privacy policy</a></p><div><button type="button" id="back">Back</button><button type="button" id="go" autofocus>Continue to Google</button></div></dialog>
 <script>
 {
 // ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
@@ -664,7 +666,7 @@ function press(k,shift){
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
- if(board.open||intro.open||loading&&!live||e.target.id==='toall')return;
+ if(board.open||intro.open||ask.open||loading&&!live||e.target.id==='toall')return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
@@ -765,7 +767,7 @@ function frame(){
  // the picture pulses on every beat; with juice on calm it skips every other one above 170 BPM
  const b=beat(t),pb=!juice&&SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
- if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
+ if(combo&&!finale&&!busy&&!board.open&&!ask.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
   if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;sup=false;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
  trauma=Math.max(0,trauma-raw*.0019);kx*=Math.pow(.86,raw/16.7);ky*=Math.pow(.86,raw/16.7);zoom*=Math.pow(.88,raw/16.7);flash*=Math.pow(.84,raw/16.7);
  const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(juice?Math.max(.45,.82-stk*.055-tier()*.035):.82).toFixed(3));
@@ -1023,12 +1025,15 @@ function tabIcon(){if(puff||calmPref||!juice||document.hidden)return;puffs||=puf
 setInterval(()=>{if(intro.open)tabIcon()},5000);
 // ---------- the first screen: your own mail or the made-up inbox. Only testers can sign in for now, so it says so.
 // Google allows sign-ins from these addresses only. Its script loads when someone reaches for the button, not for every visitor.
-const GMAIL=location.origin==='https://combox.email'||location.hostname==='localhost',intro=$('intro');
+const GMAIL=location.origin==='https://combox.email'||location.hostname==='localhost',intro=$('intro'),ask=$('ask');
+// Google wants people told what is read and why right before its own window asks. Signing back in skips this.
+function askFirst(){if(loading)return;if(!GMAIL)return connect();google_().catch(()=>{});ask.showModal()}
+$('back').onclick=()=>ask.close();$('go').onclick=()=>{ask.close();connect()};
 function showIntro(b){intro.showModal();b.focus()}
 for(const b of[$('add'),$('gmail')])b.onpointerenter=b.onfocus=()=>{if(GMAIL)google_().catch(()=>{})};
-$('add').onclick=()=>{audio();connect()};$('play').onclick=()=>{audio();intro.close()};
+$('add').onclick=()=>{audio();askFirst()};$('play').onclick=()=>{audio();intro.close()};
 intro.oncancel=e=>{if(loading)e.preventDefault()};intro.onclose=()=>{if(!live){oops='';sync2()}list.focus({preventScroll:true})};
-$('gmail').onclick=()=>{if(composing)reply(false);if(live)connect();else{stopAuto();showIntro($('add'))}};$('leave').onclick=leave;
+$('gmail').onclick=()=>{if(composing)reply(false);if(lost())connect();else if(live)askFirst();else{stopAuto();showIntro($('add'))}};$('leave').onclick=leave;
 addEventListener('beforeunload',e=>{if(queue.length)e.preventDefault()});
 size();reset();size();render(true);curY=mail.find(m=>m.id===cur).ty;addEventListener('resize',()=>{size();render(!composing)});document.fonts?.ready.then(()=>{size();render(true)});
 showIntro($('play'));requestAnimationFrame(frame);
