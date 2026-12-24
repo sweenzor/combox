@@ -66,7 +66,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
-#wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:52px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
+#wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(4,1fr);gap:6px}#keys button{height:44px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
 #combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}}
 @media(max-height:740px) and (min-width:761px){#cnum{font-size:55px}#read{min-height:150px}#side{gap:10px}}
 @media(prefers-reduced-motion:reduce){#end>*{animation:none}kbd{transition:none}}
@@ -167,7 +167,8 @@ const calmPref=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let juice=calmPref?0:2;const SHK=[0,.55,1],PRT=[.12,.6,1];
 // ---------- state
 let stk=0,hexP=0,hexDir=1,hexR=0,hexV=0,tilt=0,replyId=null,sending=false,ts={n:0,last:0,t0:0,lv:0},sentTo='',cur,view,hist,combo,best,score,hits,started,slips,bestChain,topTier,multi,lastClear,hold,fuse,fuseMax,auto,composing,finale,shownScore,busy=0,round=0;
-const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.acc===view));
+// `mail` is indexed by id, so its order never changes: `later` is what puts postponed emails at the end of the list.
+const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.acc===view)).sort((a,b)=>a.later-b.later);
 // Spree levels, one every five emails. MULTI names a chain by how many emails it took.
 const STEP=[0,5,10,15,20,25,30],NAMES=['','KILLING SPREE','RAMPAGE','DOMINATING','UNSTOPPABLE','GODLIKE','WICKED SICK'],SAY=['','spree','rampage','dom','unstop','god','wicked'];
 const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER KILL','LUDICROUS KILL','HOLY SHIT'];
@@ -175,7 +176,7 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 const QUICK=1500;
 const tier=()=>Math.min(6,combo/5|0),mult=()=>[1,2,3,4,6,8,10][tier()];
 function reset(){
- round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
+ round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
  view=-1;cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
@@ -300,6 +301,7 @@ const S={
  go:f=>{if(ac&&ac.state==='running'&&soundOn)f(ac.currentTime)},
  clear:(q,n)=>S.go(t=>{const g=at(T0+Math.ceil(beat()*4+.1)/4*SPB),V=VO[barNow()],k=V[n%3]+12+12*(Math.floor(n/3)%3);saw(g,k,.34,.34,{f:12000,fTo:1500,bus:M.mix,echo:true,hall:true});if(q>1)saw(g,k+12,.26,.16,{f:14000,fTo:3000,bus:M.mix,echo:true});hiss(t,.2,.3,900,{type:'bandpass',to:6500});tone(t,190,.16,'sine',.55,{to:46})}),
  trash:()=>S.go(t=>{tone(t,170,.55,'sine',.9,{to:28});hiss(t,.4,.5,2600,{type:'lowpass',to:120});tone(t,90,.2,'sawtooth',.16,{to:35})}),
+ spam:()=>S.go(t=>{tone(t,1900,.22,'square',.13,{to:90});tone(t+.03,2600,.3,'sawtooth',.12,{to:55,echo:true});tone(t,140,.4,'sine',.85,{to:30});hiss(t,.3,.45,7000,{type:'bandpass',to:300,q:2})}),
  star:n=>S.go(t=>{const V=VO[barNow()];for(let i=0;i<=n+1;i++)tone(t+i*SPB/8000,hz(V[i%3]+24+12*(i/3|0)),.3,'square',.075,{echo:true});tone(t,110+n*30,.3,'triangle',.4,{to:55})}),
  key:(i,h)=>S.go(t=>{const V=VO[barNow()],z=i%16,u=z<8?z:16-z;tone(t,hz(V[u%3]+12+12*(u/3|0)),.13,'square',.06+.05*h,{echo:i%4===0,lp:1800+h*7000,lpTo:500});hiss(t,.018,.22,3200);tone(t,150+h*60,.05,'sine',.4,{to:60})}),
  word:h=>S.go(t=>{const V=VO[barNow()];for(const n of V)saw(t,n+12,.3,.1+.07*h,{f:9000,fTo:900,bus:M.mix,echo:true});tone(t,170,.16,'sine',.7,{to:42});hiss(t,.12,.25,1500,{type:'bandpass'})}),
@@ -353,13 +355,14 @@ function burst(x,y,n,sp,o={}){for(let i=num(n);i--;){const a=o.a!=null?o.a+rnd(-
 function ring(x,y,r,w=5,c=C.hi,life=420){if(juice)rings.push({x,y,r,w,c,t:0,life})}
 function pop(t,x,y,s,o={}){if(x===W/2)for(let i=pops.length;i--;)if(pops[i].x===x)pops.splice(i,1);pops.push({t,x,y,s,r:juice?rnd(-.07,.07):0,l:0,life:720,c:C.hi,vy:-.05,...o});if(pops.length>14)pops.shift()}
 function sprite(m,on){const c=document.createElement('canvas'),d=Math.min(D,2);c.width=L.w*d;c.height=RH*d;const q=c.getContext('2d');q.scale(d,d);q.fillStyle=on?C.fill:'#2a1c08';q.fillRect(0,0,L.w,RH);q.fillStyle=on?C.on:C.hi;q.font='500 13px Inter,sans-serif';q.textBaseline='middle';const ww=phone?84:W<=1000?120:150;q.save();q.beginPath();q.rect(14,0,ww,RH);q.clip();q.fillText(m.who,14,RH/2);q.restore();q.save();q.beginPath();q.rect(ww+26,0,L.w-LW-ww-90,RH);q.clip();q.fillText(m.sub,ww+26,RH/2);q.restore();q.fillRect(L.w-(phone?14:60),0,4,RH);return[c,d]}
-// kinds: 'e' blows it up into the bar, 'trash' drops it, 'send' launches it
+// kinds: 'e' blows it up into the bar, 'trash' drops it, 'spam' blasts it out of the window, 'send' launches it
 function shatter(m,kind,q){
  const[c,d]=sprite(m,hold||m.id===cur),y0=yOf(m)-RH/2,hx=laneR(),cols=Math.round(Math.max(5,(phone?16:46)*[.3,.7,1][juice]*Math.sqrt(dens))),nr=juice?3:1,cw=L.w/cols,ch=RH/nr;
  for(let i=0;i<cols;i++)for(let j=0;j<nr;j++){
   const x=L.x+(i+.5)*cw,y=y0+(j+.5)*ch,dist=Math.abs(hx-x),dl=dist*.16,up=R();
   const p={k:'img',img:c,sx:i*cw*d,sy:j*ch*d,sw:cw*d,sh:ch*d,w:cw,h:ch,x,y,delay:dl,vr:rnd(-.012,.012),life:rnd(700,1300)};
   if(kind==='trash')Object.assign(p,{delay:R()*70,vx:rnd(-.12,.12),vy:rnd(-.28,.02),g:.0021,life:1500});
+  else if(kind==='spam')Object.assign(p,{delay:(x-L.x)*.09,vx:-rnd(1.1,2.8),vy:rnd(-.3,.3),vr:rnd(-.03,.03),life:900});
   else{Object.assign(p,{vx:rnd(-.62,.3)*(1+q*.25),vy:rnd(-.62,.4),g:.0006});if(up<(juice?.5:1)){p.home=m.acc;p.seek=rnd(120,420);p.life=2200}}
   add(p)}
 }
@@ -371,9 +374,10 @@ function clearOne(m,kind,t){
  if(!started)started=now();hits++;
  const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain;if(tier()!==tb&&!hold)tempo(tier());topTier=Math.max(topTier,tier());
  if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:m.acc,seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
- if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
+ if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='spam')fx1('roll',.125,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
  if(kind==='trash'){if(!hold||now()-lastBoom>70)S.trash();shake(.5*pw,0,16);burst(x,y,40,.6,{g:.002,p:{c:C.ember}});burst(L.x+L.w/2,y,60,.8,{g:.0022,p:{c:C.ember}});ring(x,y,150,9,C.ember)}
+ else if(kind==='spam'){if(!hold||now()-lastBoom>70)S.spam();shake(.45*pw,-26,0);burst(x,y,70,1.5,{a:Math.PI,w:.5,g:.0002,p:{c:C.alt}});if(juice)rings.push({beam:1,x,y,x2:-40,y2:y,w:16,c:C.alt,t:0,life:380});bolt(x,y,L.x,y,3,220);ring(x,y,110,6,C.alt)}
  else{if(kind==='send')S.send();if(!hold||now()-lastBoom>70)S.clear(q,combo);shake(.34*pw,-10-q*6,-3);burst(x,y,46+q*44,.75+q*.35);ring(x,y,90+q*70,3+q*3);if(q===2){ring(x,y,300,2,C.fill,650);stop=juice?46:0;for(let i=num(34);i--;)add({x,y,vx:-rnd(.6,2.6),vy:rnd(-.14,.14),drag:.97,life:rnd(200,520),s:rnd(1,2.6),c:C.hot})}}
  if(stk&&(!hold||R()<dens)){hexP=1;for(let i=num(stk*3);i--;)add({k:'star',x:W/2+rnd(-60,60),y:H*.6+rnd(-60,60),vx:rnd(-.5,.5),vy:rnd(-.5,.5),to:[x,y],seek:rnd(0,90),life:700,s:rnd(3,7),vr:.01,c:R()<.5?C.hot:C.alt});if(stk>2&&juice)rings.push({x,y,r:80+stk*45,w:6,c:C.alt,t:0,life:560,n:stk});if(stk>5)burst(W-x,y,40,1.2)}
  zoom+=.006*pw*SHK[juice];if(q===2)doFlash(.1+tier()*.04);
@@ -423,7 +427,15 @@ function act(kind,only){
  if(set.length>1){chain(set,kind);return}
  const m=set[0];clearOne(m,kind,'');m.sel=false;cur=nextCur(cur,list);const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
 }
-function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;const s=segs[m.acc];s.landed=n(m.acc);s.clear=false;const x=front(m.acc);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
+// Later is not a kill either: the email goes to the end of the list and still has to be dealt with. No points, no combo, no effects, and the fuse keeps burning.
+let laterN=0;
+function later(){if(busy||finale)return;const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;
+ const ci=a.findIndex(m=>m.id===cur),next=a.slice(ci).find(m=>!set.includes(m))||a.find(m=>!set.includes(m));
+ hist.push({later:set.map(m=>[m.id,m.later]),cur});set.forEach(m=>{m.later=++laterN;m.sel=false});if(next){cur=next.id;next.seen=true}S.move(1);render();
+ for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
+function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;
+ if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
+ S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;const s=segs[m.acc];s.landed=n(m.acc);s.clear=false;const x=front(m.acc);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
 // A star is not a kill: no points, no combo, no relit fuse. It adds a side to the shape behind the inbox, and each side is one more effect.
 const SHAPE=['','POINT','LINE','TRIANGLE','SQUARE','PENTAGON','HEXAGON'];
 function star(){if(busy)return;const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;const on=set.some(m=>!m.star),rr=round;
@@ -482,18 +494,18 @@ function render(snap){
   if(snap)m.y=m.ty;
   m.el.className='row'+(m.un?'':' read')+(m.id===cur?' cur':'')+(m.sel?' sel':'')+(m.prime?' prime':'')+(m.star?' star':'');m.el.setAttribute('aria-selected',m.id===cur)});
  const m=mail.find(m=>m.id===cur&&!m.gone);
- const ns=a.filter(m=>m.sel).length;
+ const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
  if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
  $('chips').innerHTML=[-1,0,1,2].map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'⌥'+(i+1)}"><span>${i<0?'All inboxes':ACC[i].n}</span><b>${i<0?left:mail.filter(m=>m.acc===i&&!m.gone).length}</b></button>`).join('');
  $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?ACC[view].n+' is clear. ⌥0 shows the other inboxes.':'';
  $('cur').style.display=m?'':'none';
- $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Select a few, then Done, for a chain reaction.':started?`<span><b>${left}</b> left</span>${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Select several with ⇧J for a chain reaction.</span>';
+ $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Select a few, then Done, for a chain reaction.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Select several with ⇧J for a chain reaction.</span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['x','X','Select'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo',1],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['l','L','Later'],['x','X','Select'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
- if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='s')star();else if(k==='x')select();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
+ if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='l')later();else if(k==='s')star();else if(k==='x')select();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
  audio();
@@ -505,7 +517,7 @@ addEventListener('keydown',e=>{
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
- if('esxzrjk#'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
+ if('esxzrjkl#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
 $('chips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(composing)reply(false);setView(+b.dataset.v)}};
