@@ -4,6 +4,10 @@ An arcade game about clearing email. Made-up mail, real keyboard flow, a trance 
 
 Open `index.html` in a browser. It is one self-contained page: no server, no account, no network. It never touches real mail.
 
+## Hosting
+
+Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
+
 ## Keys
 
 | Key | What it does |
