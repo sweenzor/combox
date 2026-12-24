@@ -25,8 +25,20 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 ## Rules
 
 - The fuse burns for 5 seconds plus the email's reading time. If it burns out, you drop one combo level and one star.
-- A combo level comes every 5 emails: Killing Spree, Rampage, Dominating, Unstoppable, Godlike, Wicked Sick.
-- Emails cleared within 1.5 seconds of each other are a multi-kill: Double, Multi, Mega, Ultra, Monster, Ludicrous, Holy Shit at 8 or more.
+- Levels and multi-kills are shares of the inbox you start with, with minimums so a tiny inbox can't max them out.
+
+| Combo level | Share of the inbox | Minimum emails |
+| --- | --- | --- |
+| Killing Spree | 2% | 5 |
+| Rampage | 6% | 10 |
+| Dominating | 12% | 15 |
+| Unstoppable | 20% | 20 |
+| Godlike | 32% | 25 |
+| Wicked Sick | 50% | 30 |
+
+- Emails cleared in one blast, or within 1.5 seconds of each other, are a multi-kill. Double starts at 2 emails. Holy Shit takes 25% of the inbox, or 8 emails if that is more.
+- **Total wipeout:** select everything that is left (`Cmd+A`) and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
+- **Speed bonus:** reaching inbox zero adds up to double your points. It shrinks with time and is gone at 2 seconds per email (at least 40 seconds). The clock runs from your first key to your last one, so explosions are free.
 
 ## Scores and settings
 
