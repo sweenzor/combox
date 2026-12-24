@@ -70,7 +70,9 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #board{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:22px 24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--tx)}#board::backdrop{background:#0b0805b3}
 #board h2{font:400 33px/1 var(--pix);color:var(--fill);margin:0 0 14px}#board p{margin:12px 0 0;color:var(--mut)}#board table{width:100%;border-collapse:collapse;font:13px/30px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board th{font-weight:400;color:var(--mut);text-align:right;padding:0 0 0 12px}#board td{text-align:right;padding:0 0 0 12px;border-top:1px solid var(--line)}#board td:nth-child(2){color:var(--hi)}#board tr>:first-child{text-align:left;padding-left:8px}#board tr>:last-child{padding-right:8px}#board tr.now td{background:#3a270a;color:var(--hi)}
-#board div{display:flex;justify-content:space-between;gap:8px;margin-top:18px}#board .chip{height:34px;line-height:32px}
+#board div{display:flex;justify-content:space-between;gap:8px;margin-top:18px}#board .chip{height:34px;line-height:32px}#board #tabs{justify-content:flex-start;margin:0 0 14px}#board [hidden]{display:none}#board tr.now td:nth-child(2){color:var(--hi)}
+#join{display:flex;gap:8px;margin-top:14px}#join input{width:190px;height:34px;padding:0 10px;background:#160f06;border:1px solid var(--fill);border-radius:2px;color:var(--hi);font:14px var(--mono);text-transform:uppercase;-webkit-user-select:text;user-select:text}#join input::placeholder{color:var(--faint);text-transform:none}
+#end #toall{margin-top:12px;background:none;color:var(--on);border:2px solid var(--on)}#end #toall[hidden]{display:none}
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
@@ -90,8 +92,8 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="keys"></div>
 <div id="combo"><div id="cn"><span id="cnum">0</span><span id="cx">×1</span></div><div id="cl"><span id="rank">Combo</span><span>Score <b id="score">0</b></span></div><div id="heat"><i></i></div><div id="deck"><b id="bpm"></b><span id="fxn"></span><span id="stk"></span></div></div></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><table></table><p></p><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
-<div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button></div>
+<dialog id="board" aria-labelledby="boardh"><h2 id="boardh">Best scores</h2><div id="tabs" hidden><button type="button" class="chip" id="mine"><span>My best scores</span></button><button type="button" class="chip" id="all"><span>Everyone’s streaks</span></button></div><table></table><p aria-live="polite"></p><form id="join" hidden><input aria-label="Your three initials" placeholder="Three initials" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="chip"><span>Join</span></button></form><div><button type="button" class="chip" id="wipe"><span>Clear scores</span></button><button type="button" class="chip" id="code" hidden><span>Copy my code</span></button><button type="button" class="chip" id="shut" autofocus><span>Close</span></button></div></dialog>
+<div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button><button type="button" id="toall" hidden></button></div>
 <script>
 {
 // ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
@@ -657,7 +659,7 @@ function press(k,shift){
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
- if(board.open)return;
+ if(board.open||e.target.id==='toall')return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
@@ -688,12 +690,47 @@ $('again').onclick=$('replay').onclick=()=>{audio();restart()};
 const clock=s=>s<59.95?s.toFixed(1)+' s':(Math.round(s)/60|0)+':'+String(Math.round(s)%60).padStart(2,'0'),board=$('board');
 function showBest(){const b=toBeat(),up=!demo&&b>0&&score>b;$('best').lastChild.textContent=Math.max(b,demo?0:score).toLocaleString('en-US');$('best').classList.toggle('beat',up)}
 function drawBoard(){const a=runs();
+ view2(false);
  board.querySelector('table').innerHTML=a.length?'<tr><th>#</th><th>Score</th><th>Cleared</th><th class="wide">Best combo</th><th>Time</th><th class="wide">Date</th></tr>'+a.map((r,i)=>`<tr${r.id===runId?' class="now"':''}><td>${i+1}</td><td>${r.score.toLocaleString('en-US')}</td><td>${r.done?'All '+r.cleared:r.cleared+' of '+r.total}</td><td class="wide">${r.combo}</td><td>${clock(r.sec)}</td><td class="wide">${new Date(r.id).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</td></tr>`).join(''):'';
  board.querySelector('p').textContent=a.length?'Saved in this browser only. Points scored by Watch it play don’t count.':'No scores yet. Clear an email to get on the board.';$('wipe').style.visibility=a.length?'':'hidden';$('wipe').firstChild.textContent='Clear scores'}
 $('best').onclick=()=>{audio();if(composing)reply(false);bank();load();drawBoard();board.showModal()};
-$('shut').onclick=()=>board.close();board.onclick=e=>{if(e.target===board)board.close()};board.onclose=()=>{showBest();list.focus()};
-$('wipe').onclick=()=>{const b=$('wipe').firstChild;if(b.textContent==='Clear scores'){b.textContent='Really clear them?';return}load();setRuns([]);drawBoard();showBest()};
+$('shut').onclick=()=>board.close();board.onclick=e=>{if(e.target===board)board.close()};board.onclose=()=>{showBest();(finale?$('replay'):list).focus({preventScroll:true})};
+$('wipe').onclick=()=>{if(everyone)return leaveBoard();const b=$('wipe').firstChild;if(b.textContent==='Clear scores'){b.textContent='Really clear them?';return}load();setRuns([]);drawBoard();showBest()};
 addEventListener('pagehide',bank);document.addEventListener('visibilitychange',()=>{if(document.hidden)bank()});
+// ---------- everyone's streaks: days in a row at inbox zero, on a public board
+// Nothing is sent until the player joins. After that, only the date of each day they reach zero. Real inboxes never count.
+let everyone=false,asked=0,lastMe=null;const online=/^https?:$/.test(location.protocol),boardSay=t=>board.querySelector('p').textContent=t,days=n=>n+(n===1?' day':' days');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const streak=()=>{const s=load().streak;return s&&typeof s==='object'?s:{}},setStreak=o=>{const s={...streak(),...o};mem.streak=s;keep()};
+async function boardApi(path,method='GET',body,key=streak().key){const r=await fetch('/api/streaks'+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+ let data=null;try{data=await r.json()}catch{}if(!data)throw Error('no board here');return{status:r.status,...data}}
+// Sends today's zero if the board doesn't have it yet. If that fails, it is tried again when the page or the board is next opened.
+async function syncDay(){const{key,zero,sent}=streak();if(!online||!key||!zero||zero===sent)return;
+ try{const r=await boardApi('/day','POST',{day:zero});if(r.status===200){setStreak({sent:zero});lastMe=r.me}else if(r.status===400)setStreak({sent:zero});else if(r.status===401)setStreak({key:undefined,sent:undefined})}catch{}}
+const endButton=()=>{const b=$('toall'),{key}=streak();b.hidden=!online||demo||live;b.textContent=key?(lastMe?.streak?days(lastMe.streak)+' in a row. See the board':'See everyone’s streaks'):'Join the streak board'};
+function hitZero(){lastMe=null;if(!demo&&!live){setStreak({zero:today()});syncDay().then(endButton)}endButton()}
+function view2(all){everyone=all;asked++;$('tabs').hidden=!online;$('mine').setAttribute('aria-pressed',!all);$('all').setAttribute('aria-pressed',all);$('boardh').textContent=all?'Everyone’s streaks':'Best scores';$('join').hidden=$('code').hidden=true;$('code').firstChild.textContent='Copy my code';$('wipe').style.visibility='hidden'}
+async function drawAll(note){view2(true);const mine=asked,table=board.querySelector('table');table.textContent='';boardSay('Loading…');await syncDay();let r;
+ try{r=await boardApi('');if(!Array.isArray(r.top))throw 0}catch{if(mine===asked)boardSay('Can’t reach the board right now. Your own scores are safe.');return}
+ if(mine!==asked)return;const s=streak();lastMe=r.me;if(s.key&&!r.me)setStreak({key:undefined,sent:undefined});
+ const row=(place,q,you)=>`<tr${you?' class="now"':''}><td>${place?+place:'–'}</td><td>${String(q.initials).replace(/[^A-Z]/g,'')}</td><td>${days(+q.streak)}</td><td>${days(+q.longest)}</td></tr>`;
+ table.innerHTML=r.top.length||r.me?'<tr><th>#</th><th>Player</th><th>In a row</th><th>Longest</th></tr>'+r.top.map(q=>row(q.place,q,q.you)).join('')+(r.me&&!r.top.some(q=>q.you)?row(r.me.place,r.me,true):''):'';
+ const zero=s.zero===today();$('join').hidden=!!r.me;$('join').firstChild.placeholder=zero?'Three initials':'Your code';$('join').lastChild.firstChild.textContent=zero?'Join':'Use code';$('code').hidden=!r.me;$('wipe').style.visibility=r.me?'':'hidden';$('wipe').firstChild.textContent='Leave the board';
+ boardSay(note||(r.me?(r.me.last===today()?'Today counts. Come back tomorrow to keep it going.':'Reach inbox zero today to add a day.')+' To play in another browser, copy your code and paste it there.':
+  zero?'You reached inbox zero today. Join with three initials. The board gets those and the date of each day you reach zero, nothing else.':'Days in a row at inbox zero, any way you like. Reach zero today to join, or paste the code from your other browser.'));if(zero&&!r.me)$('join').firstChild.focus()}
+$('mine').onclick=()=>drawBoard();$('all').onclick=()=>drawAll();
+$('toall').onclick=()=>{drawAll();board.showModal()};
+$('join').onsubmit=async e=>{e.preventDefault();const f=$('join').firstChild,v=f.value.trim(),s=streak(),mine=asked;
+ try{if(/^[0-9a-f]{32}$/i.test(v)){const key=v.toLowerCase(),r=await boardApi('','GET',null,key);if(r.me){f.value='';setStreak({key,sent:undefined});if(mine===asked)drawAll()}else if(mine===asked)boardSay('That code isn’t on the board.');return}
+  if(s.zero!==today()){boardSay('Reach inbox zero today to join.');return}
+  const b=$('join').lastChild;b.disabled=true;let r;try{r=await boardApi('/join','POST',{initials:v,day:s.zero},null)}finally{b.disabled=false}
+  if(r.key){f.value='';setStreak({key:r.key,sent:s.zero});lastMe=r.me;endButton();if(mine===asked)drawAll()}
+  else if(mine===asked)boardSay(r.status===422?'Use three letters, A to Z. A few combinations aren’t allowed.':r.status===429?'Too many people joined from your network. Try again in an hour.':'That didn’t work. Try again.')}
+ catch{if(mine===asked)boardSay('Can’t reach the board right now. Try again in a moment.')}};
+$('code').onclick=async()=>{const k=streak().key,b=$('code').firstChild;try{await navigator.clipboard.writeText(k);b.textContent='Copied'}catch{boardSay('Your code: '+k)}};
+async function leaveBoard(){const b=$('wipe').firstChild;if(b.textContent==='Leave the board'){b.textContent='Really leave?';return}
+ try{const r=await boardApi('','DELETE');if(r.status!==200)throw 0;setStreak({key:undefined,sent:undefined});lastMe=null;endButton();drawAll('You’re off the board, and your line is deleted.')}catch{boardSay('Can’t reach the board right now. You’re still on it.')}}
+syncDay();
 // ---------- autoplay
 let lastAuto=-1,script=0;const SEQ='e e e j e . . . . . . s e # s J J J J e . R e s e J J J J J J J e . s e # s e s J J J J J J J J J e'.split(' ');
 const LOOP=('e e e # e e '+'J '.repeat(13)+'e e R e s e '+'J '.repeat(24)+'e').split(' ');
@@ -711,6 +748,7 @@ function win(rr){if(rr===round&&(busy||wiped&&!holdOff)){holdOff=!busy;setTimeou
  $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':rest?'ROUND<br>CLEAR':'INBOX<br>ZERO';$('replay').textContent=!live?'Fill it up and go again':rest?`Load the next ${Math.min(ROUND,rest)}`:'Check for new mail';
  $('verdict').textContent=wiped?hist[hist.length-1].ids.length+' emails. One blast. No survivors.'+(!demo&&old&&score>old?' New best score':''):(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
  $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],...(bonus?[['Speed bonus','+'+bonus.toLocaleString('en-US')]]:[]),['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ hitZero();
  setTimeout(()=>{if(rr!==round)return;$('end').classList.add('on');if(!wiped)say(slips?'win':'flawless',9);$('replay').focus({preventScroll:true});S.big();shake(1);for(let i=num(300);i--;)add({k:'sq',x:rnd(0,W),y:-rnd(10,500),vx:rnd(-.1,.1),vy:rnd(.1,.5),g:.0006,vr:rnd(-.012,.012),life:3600,s:rnd(4,11),c:R()<.6?C.on:'#7a4d08'})},juice?1000:200)}
 // ---------- frame
 let holdOff=false,last=now(),scrollTo=0,free=false,seenCur=null,avg=16,curY=0,curV=0,plinks=0,lastPlink=0;

@@ -2,11 +2,11 @@
 
 An arcade game about clearing email. Made-up mail, real keyboard flow, and music that gets faster and harder with your combo.
 
-Open `index.html` in a browser. It is one self-contained page with a made-up inbox: no server, no account, no network. You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
+Open `index.html` in a browser. It is one self-contained page with a made-up inbox, and it needs no account. On the website, the only thing it contacts is the public streak board. You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
 
 ## Hosting
 
-Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
+Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally, streak board included. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
 
 ## Real Gmail
 
@@ -90,6 +90,15 @@ Edit `src.html`, then run `python3 build.py` (Python standard library only) to r
 The combo names come from Unreal Tournament 2004. The sounds and voices are our own; nothing is copied from that game or from Super Hexagon.
 
 The stars are a homage to [Super Hexagon](https://superhexagon.com) by Terry Cavanagh: the shape names, the walls closing in, the little triangle that always finds the gap, and a "Super Hexagon mode" flag while any star is lit. Go and play it.
+
+## Everyone's streaks
+
+- The public board ranks days in a row at inbox zero. How you get there doesn't matter: select all and Done counts in full. **Watch it play** and real Gmail inboxes don't count.
+- Reach zero, then join with three initials. There is no login. Nothing is sent before you join.
+- The board stores your initials, your current and longest streak, the last day you reached zero, when you joined, and a scrambled key. The key itself stays in your browser. **Copy my code** moves it to another one.
+- A day is your own calendar day. Miss one and the streak starts again at 1.
+- `hosting/worker.js` is the server and `hosting/streak.js` its rules. Test the rules with `node --test hosting/*.mjs`.
+- To remove someone, open the `combox` Worker's Durable Object in the Cloudflare dashboard, choose Data Studio, open the object named `board`, and run `DELETE FROM players WHERE initials = 'ABC'`. That removes everyone with those initials, so check with a `SELECT` first.
 
 ## License
 
