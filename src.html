@@ -42,6 +42,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 #side{width:292px;flex:none;display:flex;flex-direction:column;gap:14px;min-height:0}
 #read{position:relative;padding:14px 16px;min-height:176px;flex:0 1 auto;overflow:hidden;--c:var(--hi);background:linear-gradient(var(--c),var(--c)) 0 0/12px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 12px,linear-gradient(var(--c),var(--c)) 100% 0/12px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 12px,linear-gradient(var(--c),var(--c)) 0 100%/12px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 12px,linear-gradient(var(--c),var(--c)) 100% 100%/12px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 12px;background-repeat:no-repeat}
 #read dl{margin:0;display:grid;grid-template-columns:52px 1fr;font-size:12px;line-height:20px}#read dt{color:var(--faint)}#read dd{margin:0;color:var(--hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#end small{display:block;font:500 16px/1.4 Inter,sans-serif;margin-top:12px}
+#rn{display:flex;gap:2px;height:20px}#rn i{position:relative;align-self:flex-end;width:12px;height:3px;background:var(--fill)}
 #read p{margin:10px 0 0;font-size:14px;line-height:21px;color:var(--read)}
 .reply #side{width:clamp(320px,38vw,470px)}
 #ta{display:none;width:100%;height:190px;margin-top:10px;background:#160f06;border:1px solid var(--fill);color:var(--hi);caret-color:var(--fill);font:500 18px/27px Inter,sans-serif;padding:10px;resize:none;border-radius:2px;outline:none}#ta::placeholder{color:var(--faint)}
@@ -88,7 +90,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="top"><span id="chips" style="display:contents"></span><button class="chip" id="by" type="button" title="B"><span>Bars: accounts</span></button><span class="gap"></span>
 <button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button" style="display:none"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
 <div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div><div id="flag">Super Hexagon mode</div></div>
-<div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
+<div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd><dt>Tune</dt><dd id="rn"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
 <div id="combo"><div id="cn"><span id="cnum">0</span><span id="cx">×1</span></div><div id="cl"><span id="rank">Combo</span><span>Score <b id="score">0</b></span></div><div id="heat"><i></i></div><div id="deck"><b id="bpm"></b><span id="fxn"></span><span id="stk"></span></div></div></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -236,7 +238,7 @@ const bit=m=>m.bars[R()*m.bars.length|0]; // each shard of an email picks one of
 function reset(){
  bank();round++;mail=source?source.map((m,i)=>({...m,id:i,sel:false,gone:false,later:0,marks:Array.from({length:Math.min(4,m.ids.length)},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0})):ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
- view=-1;group();
+ view=-1;group();compose(mail);
  runId=Date.now();demo=false;
  cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sup=false;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0,true);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
@@ -301,6 +303,8 @@ function audio(){
  for(const k in VOICE){const b=atob(VOICE[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(a=>vox[k]=a).catch(()=>{})}
  // the guitar amp: far too much gain into a small speaker
  M.amp=G(1);link(M.amp,F('highpass',110),shape(x=>Math.tanh(x*14)),F('peaking',900,.8),F('lowpass',3600,.9),G(.34),M.mix);
+ // a second amp for the solo, so it doesn't turn to mush with the rhythm guitar
+ M.solo=G(1);link(M.solo,F('highpass',300),shape(x=>Math.tanh(x*7)),F('peaking',1500,.9),F('lowpass',5200,.8),G(.3),M.mix);
  decks=[0,1].map(i=>{const d={name:'Trance',synth:G(1),pump:G(1),drums:G(1),hard:G(1),cut:F('highpass',20),dcut:F('highpass',20),fade:G(i?0:1),dfade:G(i?0:1),hall:G(i?0:1),echo:G(i?0:1)};link(d.synth,d.pump,d.cut,d.fade,M.synth);link(d.drums,d.dcut,d.dfade,M.drums);d.hall.connect(M.hall);d.echo.connect(echo);
   // an amp for kick drums that should not be this loud
   link(d.hard,shape(x=>Math.tanh(x*7)),F('lowpass',4200),G(.4),d.drums);return d});deck=decks[0];mix=null;
@@ -330,9 +334,46 @@ function fx1(kind,div=.25,beats=1){
  if(kind==='crush'){set(M.crW.gain,.8,0);set(M.crD.gain,.15,1)}
  if(kind==='spin'){M.duck.gain.cancelScheduledValues(t);M.duck.gain.setValueAtTime(.05,t);M.duck.gain.setTargetAtTime(1,e,.05);hiss(t,beats*b,.4,6000,{type:'bandpass',to:180,q:5});tone(t,900,beats*b,'sawtooth',.16,{to:40})}
 }
-// ---------- the track: A minor, four bars, F C G. Layers join as the combo climbs.
-const BASS=[45,41,48,43],VO=[[57,60,64],[57,60,65],[55,60,64],[55,59,62]],THIRD=[3,4,4,4];
-const LEAD=[[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,79,0],[74,0,0,74,0,0,71,0,74,0,0,76,0,0,74,0],[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,84,0],[83,0,0,83,0,0,79,0,81,0,0,79,0,0,74,0]];
+// ---------- the song. The inbox writes it once, when a round starts, and the same inbox always writes the same one.
+// Every sender owns a short tune made from their name alone, so it is the same every day. Whoever writes most picks the key and
+// leads the melody. Gaps between arrivals set the rhythm, and the share of mail from people sets the mood.
+const SCALE={major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],minor:[0,2,3,5,7,8,10],phrygian:[0,1,3,5,7,8,10]};
+const PROG={major:[[0,4,5,3],[0,5,3,4],[3,0,4,5],[0,3,5,4]],dorian:[[0,3,6,3],[0,6,3,0],[0,2,3,6],[0,3,2,6]],minor:[[0,5,2,6],[0,3,5,6],[0,5,3,4],[5,6,0,0]],phrygian:[[0,1,0,6],[0,1,5,1],[0,6,5,1],[0,5,1,0]]};
+const SHAPES=[[0,2,4],[4,2,0],[0,4,2],[0,1,2,4],[4,3,2,0],[0,2,1,4],[0,4,3,2],[2,4,5,4],[4,5,4,2],[0,-1,0,4],[7,4,2,0],[0,2,4,7],[4,7,4,2],[0,0,2,4],[4,4,2,0],[2,1,0,4],[0,3,2,4],[4,0,2,4],[7,6,4,2],[0,4,7,4],[2,4,7,4],[4,6,7,4],[0,2,4,2],[2,0,4,2]];
+const nameHash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return(h^h>>>13)>>>0};
+const tune=m=>SHAPES[nameHash(m.key)%SHAPES.length],fold=(n,a)=>a+((n-a)%12+12)%12,low=c=>c>3?c-7:c,mod7=d=>(d%7+7)%7;
+let SONG,BASS,VO,THIRD,ARP,HITS,LEAD,DNB,HARD,RIFF,GTR,SOLO=[];
+const pitch=d=>SONG.root+12*Math.floor(d/7)+SCALE[SONG.mode][mod7(d)];
+// Person, newsletter or robot. Real mail arrives with this worked out from Gmail's categories; the made-up mail goes by name.
+const BOT=/^(GitHub|Linear|CI$|Calendar|Figma|Stripe|Sentry|Notion|Rippling|Amazon|Vercel|crates|United|REI|City|Strava|Google|Dentist|Theater|Bike|Spotify|Cloudflare|Hertz|Chase|Namecheap|Airbnb|Docker|Alaska|PG&E|Climbing Gym)/;
+function castOf(m){
+ m.kind??=m.label.includes('Reading')||/^(Kindle|Alumni|Neighborhood|Farmers)/.test(m.who)?'news':BOT.test(m.who)?'robot':'person';
+ m.key??=m.kind==='person'?m.who.split(/[ ,]/)[0]:m.who.replace(/, me$/,'')}
+// Gaps become note lengths, one to four sixteenths: the shortest quarter of them the quickest.
+function rhythm(gaps,from){const s=[...gaps].sort((a,b)=>a-b),out=[];let quick=0;
+ for(let p=0,i=from;p<16&&out.length<8;i++){out.push(p);let l=1+Math.min(3,Math.floor(s.indexOf(gaps[i%gaps.length])/s.length*4));if(l===1&&++quick>1){l=2;quick=0}else if(l>1)quick=0;p+=l}return out}
+function compose(mail){
+ const by=new Map();for(const m of mail){castOf(m);let e=by.get(m.key);if(!e)by.set(m.key,e={key:m.key,who:m.who.split(',')[0],kind:m.kind,n:0});m.k=e.n++}
+ const mine=new Set(ACC.map(a=>a.a.toLowerCase())),w=e=>mine.has(e.key)?0:e.n*(e.kind==='person'?1.5:1),top=[...by.values()].sort((a,b)=>w(b)-w(a)||nameHash(a.key)-nameHash(b.key));
+ const people=mail.filter(m=>m.kind==='person').length/mail.length,mode=people>.65?'major':people>.4?'dorian':people>.02?'minor':'phrygian';
+ SONG={mode,root:40+nameHash(top[0].key)%12,lead:top[0],oct:0,prog:[]};SONG.oct=fold(SONG.root,64)-SONG.root;
+ const prog=PROG[mode][nameHash([...by.keys()].sort().join()+mail.length)%4],ages=mail.map(m=>m.age).sort((a,b)=>a-b),gaps=ages.slice(1).map((v,i)=>v-ages[i]);if(!gaps.length)gaps.push(1);
+ const A=rhythm(gaps,0),B=rhythm(gaps,A.length),two=top[1]||top[0],three=top[2]||two;SONG.prog=prog;
+ HITS=A;BASS=prog.map(c=>fold(pitch(c),41));THIRD=prog.map(c=>pitch(c+2)-pitch(c));
+ VO=prog.map(c=>[0,2,4].map(i=>fold(pitch(c+i),54)).sort((a,b)=>a-b));
+ {const m=tune(two);ARP=prog.map((c,b)=>[...Array(8)].map((_,i)=>BASS[b]+12+pitch(c+m[i%m.length]+(i%4===3?7:0))-pitch(c)))}
+ // Says a sender's tune over a chord, then again a little higher or lower, with a chord note on every beat.
+ const say=(e,bar,steps)=>{const c=low(prog[bar%4]),m=tune(e),vary=nameHash(e.key+bar)%2?2:-2,row=Array(16).fill(0);
+  steps.forEach((s,i)=>{let d=m[i%m.length]+(Math.floor(i/m.length)%2?vary:0);const z=mod7(d);if(s%4===0&&z%2)d+=z===5?-1:1;else if(s%4===0&&z===6)d++;row[s]=pitch(c+d)});return row};
+ const settle=(rows,lo)=>{const a=rows.flat().filter(Boolean),up=12*Math.ceil((lo-a.reduce((x,y)=>x+y,0)/a.length)/12);return rows.map(r=>r.map(n=>n&&n+up))};
+ const who=b=>b%4===2?(b>3?three:two):top[0];
+ LEAD=settle([...Array(8)].map((_,b)=>say(who(b),b,b%4===2?B:A)),70);
+ const slow=A.reduce((a,s)=>a.length<4&&s-(a.at(-1)??-9)>2?[...a,s]:a,[]);DNB=settle([...Array(4)].map((_,b)=>say(who(b),b,slow)),71);
+ const even=[0,2,4,6,8,10,12,14].filter(s=>s%4===0||A.includes(s)||A.includes(s+1));HARD=settle([...Array(4)].map((_,b)=>say(who(b),b,even)),76);
+ // the wipeout riff: the same rhythm and senders, down where the guitar lives. 1 is a palm mute.
+ GTR=fold(SONG.root,25);const ms=[top[0],two,three].flatMap(tune);let k=0;
+ RIFF=[A,B].map(h=>[...Array(16)].map((_,s)=>h.includes(s)?GTR+12+SCALE[mode][Math.abs(ms[k++%ms.length])%5]:s%4===3?0:1))}
+const KEYS=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],songName=()=>KEYS[SONG.root%12]+' '+SONG.mode;
 const TRACKS={'Trance':trance,'Drum & bass':dnb,'Hardcore':hardcore,'Breakcore':breakcore};
 function play(d,name,...a){X=d;TRACKS[name](...a);X=null}
 function trance(t,q,s,bar,k,br){const b=q*4,c=bar%4,r=BASS[c],V=VO[c];
@@ -346,30 +387,33 @@ if(!br){
  if(k?s%4:s%4===2)tone(t,hz(r-12),q*1.1,'sawtooth',s%4===2?.42:.32,{bus:X.synth,lp:k?1500:600,lpTo:180,q:4})}
 else X.pump.gain.setTargetAtTime(1,t,.05);
 // plucked arpeggio
-{const ar=[0,12,7,12,12+THIRD[c],12,7,19][s&7];if(k>2||s%2===0||s%8===3)saw(t,r+12+ar,k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3})}
+if(k>2||s%2===0||s%8===3)saw(t,ARP[c][s&7],k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3});
 // pad, chopped by a sixteenth-note gate from Rampage up
 if((k>1||br)&&s===0)for(const n of V)saw(t,n,b*4*.99,.085,{f:br?1100:2600,a:.02,hold:.96,hall:true});
-if(k>1&&!br&&[0,3,6,8,11,14].includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
+if(k>1&&!br&&HITS.includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
 // acid line
 if(k>3&&!br){const f=900+700*Math.sin((bar*16+s)*.098);tone(t,hz(r+[0,0,12,0,THIRD[c],0,12,7,0,12,0,0,THIRD[c],12,7,0][s]),q*.9,'sawtooth',.1,{bus:X.synth,lp:f*2.6,lpTo:f*.4,q:13})}
 // the tune
-if(k>4&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,.2,{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
+if(k&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,[0,.11,.14,.17,.18,.2,.2][k],{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
 }
 let metalOn=false,songOff=0,build=null,breakTo=0;
-const barNow=()=>((Math.floor((beat()*4-songOff)/16)%4)+4)%4;
-// ---------- a total wipeout is not trance. Power chords, palm mutes and double kick, in E.
-const RIFF=[[40,1,1,40,1,1,43,0,40,1,1,46,0,45,43,0],[40,1,1,40,1,1,43,0,40,1,1,41,0,41,43,0]];
+const barAt=st=>((Math.floor((st-songOff)/16)%4)+4)%4,barNow=()=>barAt(beat()*4);
+// ---------- a total wipeout is not trance. Power chords, palm mutes and double kick, in the song's own key.
 function chord(t,n,d,mute){for(const[i,g]of[[0,.5],[7,.34],[12,.26]])for(const q of mute?[0]:[-.06,.06])tone(t,hz(n+i+q),d,'sawtooth',g*(mute?.8:.6),{bus:M.amp,lp:mute?900:5200,lpTo:mute?200:1800,a:.002})}
 const kick=(t,g=.9)=>{tone(t,170,.16,'sine',g,{to:46,td:.05,bus:M.drums});hiss(t,.012,.4,4000,{bus:M.drums})},snare=t=>{hiss(t,.16,.5,1800,{type:'bandpass',q:.5,bus:M.drums,hall:true});tone(t,230,.1,'triangle',.4,{to:150,bus:M.drums})};
-function metal(t,q,s,bar){const n=RIFF[bar%2][s];kick(t,s%4?.55:.95);if(s%8===4)snare(t);if(s%4===0)hiss(t,.3,.12,6500,{type:'bandpass',q:1.5,bus:M.drums});if(s===0&&bar%4===0)crash(t,.3);
- if(n===1)chord(t,28+12,q*.85,true);else if(n)chord(t,n,q*2.3)}
+function metal(t,q,s,bar,i){const n=RIFF[bar%2][s];kick(t,s%4?.55:.95);if(s%8===4)snare(t);if(s%4===0)hiss(t,.3,.12,6500,{type:'bandpass',q:1.5,bus:M.drums});if(s===0&&bar%4===0)crash(t,.3);
+ if(n===1)chord(t,GTR+12,q*.85,true);else if(n)chord(t,n,q*2.3);
+ // the solo: every email in the blast, one note each, climbing two octaves. Then the guitar takes the song's own tune.
+ const per=Math.ceil(SOLO.length/128)||1,end=Math.ceil(SOLO.length/per/64)*64,up=fold(SONG.root,52)-SONG.root;
+ for(let j=0;j<per;j++){const x=i*per+j,m=SOLO[x];if(m){const u=tune(m);shred(t+j*q/per,pitch(u[m.k%u.length]+Math.round(x/SOLO.length*14))+up,q*2.2/per)}}
+ if(i>=end&&Math.floor((i-end)/128)%2===0&&LEAD[bar][s])shred(t,LEAD[bar][s],q*3)}
+function shred(t,n,d){tone(t,hz(n),d,'sawtooth',.5,{bus:M.solo,to:hz(n+.12),a:.002});saw(t,n+12,d*.8,.07,{bus:M.mix,echo:true,hall:true})}
 // ---------- the faster tracks. Same four chords as the trance, so the notes your clears play still fit.
 const track=()=>{const k=tier();return k<3?'Trance':k<5?'Drum & bass':more()?'Breakcore':'Hardcore'};
 const duck=(t,to,d)=>{X.pump.gain.cancelScheduledValues(t);X.pump.gain.setValueAtTime(to,t);X.pump.gain.linearRampToValueAtTime(1,t+d)};
 const boom=(t,g=.9,d=.2)=>{tone(t,180,d,'sine',g,{to:45,td:.06,bus:X.drums});hiss(t,.012,g*.35,3500,{bus:X.drums})},gabber=(t,g=.7)=>tone(t,260,.24,'sine',g,{to:48,td:.09,bus:X.hard});
 const crack=(t,g=.5,f=1700,d=.13)=>{hiss(t,d,g,f,{type:'bandpass',q:.55,bus:X.drums,hall:g>.4});tone(t,235,.08,'triangle',g*.8,{to:160,bus:X.drums})},hat=(t,g=.1,d=.03)=>hiss(t,d,g,9000,{bus:X.drums});
 // Drum & bass: two-step break, a growling bass that bends between two filters, long pads and a slow tune. Half-time feel over a fast beat.
-const DNB=[[76,0,0,0,0,0,79,0,0,0,76,0,0,0,72,0],[77,0,0,0,0,0,76,0,0,0,72,0,0,0,69,0],[79,0,0,0,0,0,84,0,0,0,83,0,0,0,79,0],[74,0,0,0,0,0,79,0,0,0,83,0,86,0,83,0]];
 function dnb(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c],fill=c===3;
  if(s===0||s===10||(fill&&s===13)||(c===1&&s===6)){boom(t);duck(t,.45,q*3)}
  if(s===4||s===12)crack(t,.62);else if(s===7||s===9||(fill&&s>13))crack(t,.17,2300,.06);
@@ -380,12 +424,11 @@ function dnb(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c],fill=c===3;
  if([3,6,11,14].includes(s))for(const n of V)saw(t,n+12,q*.9,.07,{f:4200,fTo:900,echo:s===14});
  const n=DNB[c][s];if(n&&(k>3||bar>3)){saw(t,n,q*4.5,.17,{f:7000,fTo:2200,hold:.5,hall:true,echo:true});if(k>3)saw(t,n-12,q*4,.08,{f:3000,hall:true})}}
 // Hardcore: a distorted kick on every beat, the bass in the gaps, rave stabs and a big singalong tune.
-const HARD=[[81,0,81,0,79,0,76,0,81,0,81,0,84,0,83,0],[81,0,81,0,79,0,77,0,81,0,84,0,83,0,81,0],[79,0,79,0,76,0,79,0,84,0,84,0,86,0,84,0],[83,0,83,0,79,0,83,0,86,0,83,0,79,0,80,0]];
 function hardcore(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c];
  if(s%4===0){gabber(t);duck(t,.12,q*3)}if(bar===7&&s>11&&s%2)gabber(t,.45);
  if(s%8===4)crack(t,.5,1500);if(s%4===2)hat(t,.2,.1);else if(s%2)hat(t,.06);
  if(s%4===2){tone(t,hz(r),q*1.7,'sawtooth',.4,{bus:X.synth,lp:2600,lpTo:300,q:3});tone(t,hz(r-12),q*1.7,'square',.16,{bus:X.synth,lp:500,lpTo:150})}
- if([0,3,6,10,13].includes(s))for(const n of V)saw(t,n+12,q*1.3,.095,{f:8500,fTo:1600,hall:true});
+ if(HITS.includes(s))for(const n of V)saw(t,n+12,q*1.3,.095,{f:8500,fTo:1600,hall:true});
  const n=HARD[c][s];if(n){saw(t,n,q*1.8,.2,{f:12000,fTo:4000,hold:.5,echo:true,hall:true});saw(t,n-12,q*1.8,.1,{f:6000,hold:.5});if(k>5)tone(t,hz(n+12),q*1.5,'square',.035,{bus:X.synth})}
  if(bar>3&&s%2)saw(t,V[s%3]+24,q*.8,.07,{f:9000,fTo:2000})}
 // Breakcore: a chopped-up break that never repeats a bar, distorted kicks and a chip tune running at full speed.
@@ -409,25 +452,27 @@ function schedule(){
   const t=at(T0+step*SPB/4),k=finale?6:tier(),st=step++;
   if(build&&build.metal&&st>=build.from&&st<build.drop){ // count-in: double kick and chugging that climbs, then one beat of nothing
    const i=st-build.from,left=build.drop-st;if(i===0)M.lp.frequency.setTargetAtTime(18000,t,.02);
-   if(left>3){kick(t,.8);if(left<16&&SPB>300)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
+   if(left>3){kick(t,.8);if(left<16&&SPB>300)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,GTR+12+(i>>3),q*.8,i%8>0)}
    continue}
   if(build&&st>=build.from&&st<build.drop){ // build-up: no kick, the snare roll doubles and doubles, everything climbs, then one beat of nothing
    const n=build.drop-build.from,p=(st-build.from)/n,left=build.drop-st;
-   if(st===build.from){const d=(n-3)*q;hiss(t,d,.5,300,{type:'bandpass',to:9000,q:1.4,rise:true});M.hp.frequency.cancelScheduledValues(t);M.hp.frequency.setValueAtTime(40,t);M.hp.frequency.exponentialRampToValueAtTime(1800,t+d);M.hp.frequency.setValueAtTime(30,t+n*q-.01);for(let i=0;i<3;i++)saw(t,57+i*12,Math.min(5,d),.1,{f:400,fTo:9000,a:d*.8,bus:M.mix})}
+   if(st===build.from){const d=(n-3)*q;hiss(t,d,.5,300,{type:'bandpass',to:9000,q:1.4,rise:true});M.hp.frequency.cancelScheduledValues(t);M.hp.frequency.setValueAtTime(40,t);M.hp.frequency.exponentialRampToValueAtTime(1800,t+d);M.hp.frequency.setValueAtTime(30,t+n*q-.01);for(let i=0;i<3;i++)saw(t,fold(SONG.root,50)+i*12,Math.min(5,d),.1,{f:400,fTo:9000,a:d*.8,bus:M.mix})}
    if(left>3){const sn=(x,g)=>{hiss(x,.09,g,1700,{type:'bandpass',bus:M.drums});tone(x,210+p*220,.07,'triangle',g*.6,{bus:M.drums})},g=.25+p*.4;if(p<.3?st%2===0:true)sn(t,g);if(p>.6)sn(t+q/2,g*.8)}
    continue}
   if(build&&st===build.drop){const mt=build.metal;songOff=st+(mt?8:0);build=null;if(!mt)cutTo(track(),t); // the drop is the mix
-   crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,28,3.4);chord(t,40,3.4);crash(t,.5)}}
+   crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,GTR,3.4);chord(t,GTR+12,3.4);crash(t,.5)}}
   if(metalOn&&!wiped){metalOn=false;cutTo(track(),t)}
   const pos=st-songOff,s=((pos%16)+16)%16,bar=((Math.floor(pos/16)%8)+8)%8,br=st<breakTo;
   if(wiped&&st<songOff)continue;
-  if(wiped&&!build){metalOn=true;metal(t,q,s,bar);continue}
+  if(wiped&&!build){metalOn=true;metal(t,q,s,bar,pos);continue}
   if(br){play(deck,'Trance',t,q,s,bar,k,true);continue}
   // the mix: fade in without its bass, swap the basslines half way, then let the old track go
   const want=finale?deck.name:track();
   if(!mix&&want!==deck.name&&st%8===0){const d=decks[deck===decks[0]?1:0];d.name=want;mix={deck:d,from:st};hiss(t,q*16,.1,500,{type:'bandpass',to:7000,q:1.5,rise:true})}
   if(mix){const p=(st-mix.from)/MIXLEN;if(p>=1){fader(deck,0,20,t);deck=mix.deck;fader(deck,1,20,t);mix=null}else{const lo=p<.5;fader(mix.deck,Math.sin((.12+.88*p)*Math.PI/2),lo?320:20,t);fader(deck,Math.cos(p*p*Math.PI/2),lo?20:320,t);if(p===.5)crash(t,.3)}}
-  play(deck,deck.name,t,q,s,bar,k);if(mix)play(mix.deck,mix.deck.name,t,q,s,bar,k)
+  play(deck,deck.name,t,q,s,bar,k);if(mix)play(mix.deck,mix.deck.name,t,q,s,bar,k);
+  // whatever is selected loops as an arpeggio
+  if(st%2===0&&!hold&&!finale){const sel=mail.filter(m=>m.sel&&!m.gone);if(sel.length){const m=sel[(st>>1)%sel.length];voice(t,m,noteOf(m,m.k,st),.2,.4)}}
  }
  // the filter follows the fuse: stall and the track sinks under water, clear something and it opens up again
  const u=combo&&!finale?clamp(fuse/fuseMax,0,1):1,cf=[1100,2200,3600,6000,9000,13000,18000][finale||wiped?6:tier()]*(u>.5?1:.07+.93*Math.pow(u*2,1.4));
@@ -435,13 +480,25 @@ function schedule(){
  if(u<.4&&now()>fxEnd)fxName='Filter';else if(now()>fxEnd)fxName='';
 }
 setInterval(schedule,30);
+// One note of an email: a step of its sender's tune, over whatever chord is sounding, in a voice for its kind.
+const noteOf=(m,i,st)=>{const u=tune(m);return pitch(low(SONG.prog[barAt(st)])+u[i%u.length])+SONG.oct+(m.later?12:0)};
+function voice(t,m,n,d=.34,g=1){
+ if(m.kind==='person')saw(t,n,d,.34*g,{f:12000,fTo:1500,bus:M.mix,echo:true,hall:true});
+ else if(m.kind==='news'){tone(t,hz(n),d,'triangle',.46*g,{bus:M.mix,echo:true});saw(t,n,d*.5,.13*g,{f:5000,fTo:600,bus:M.mix,hall:true})}
+ else{tone(t,hz(n+12),d*.4,'square',.13*g,{bus:M.mix,echo:true});tone(t,hz(n),d*.5,'triangle',.3*g,{bus:M.mix});hiss(t,.03,.2*g,5000,{bus:M.mix})}}
+const nextStep=()=>Math.ceil(beat()*4+.1);let lastNote=-1e9;
 const S={
  go:f=>{if(ac&&ac.state==='running'&&soundOn)f(ac.currentTime)},
- clear:(q,n)=>S.go(t=>{const g=at(T0+Math.ceil(beat()*4+.1)/4*SPB),V=VO[barNow()],k=V[n%3]+12+12*(Math.floor(n/3)%3);saw(g,k,.34,.34,{f:12000,fTo:1500,bus:M.mix,echo:true,hall:true});if(q>1)saw(g,k+12,.26,.16,{f:14000,fTo:3000,bus:M.mix,echo:true});hiss(t,.2,.3,900,{type:'bandpass',to:6500});tone(t,190,.16,'sine',.55,{to:46})}),
- trash:()=>S.go(t=>{tone(t,170,.55,'sine',.9,{to:28});hiss(t,.4,.5,2600,{type:'lowpass',to:120});tone(t,90,.2,'sawtooth',.16,{to:35})}),
+ // Alone, an email plays its sender's whole tune. In a run, each one adds the next note of it, so clearing fast plays a line.
+ clear:(q,m)=>S.go(t=>{const slow=SPB>375?2:1,alone=!hold&&now()-lastNote>SPB*1.4,st=nextStep();lastNote=now();
+  (alone?tune(m):[0]).forEach((_,i)=>{const x=st+i*slow,g=at(T0+x/4*SPB),n=noteOf(m,alone?i:m.k,x);voice(g,m,n);if(q>1)saw(g,n+12,.26,.12,{f:14000,fTo:3000,bus:M.mix,echo:true})});
+  hiss(t,.2,.3,900,{type:'bandpass',to:6500});tone(t,190,.16,'sine',.55,{to:46})}),
+ pick:m=>S.go(()=>{const st=nextStep();voice(at(T0+st/4*SPB),m,noteOf(m,m.k,st),.25,.6)}),
+ later:m=>S.go(()=>{const st=nextStep();tune(m).forEach((_,i)=>tone(at(T0+(st+i*2)/4*SPB),hz(noteOf(m,i,st+i*2)),.5,'triangle',.2-.03*i,{bus:M.mix,echo:true}))}),
+ trash:()=>S.go(t=>{tone(t,170,.55,'sine',.9,{to:28});hiss(t,.4,.5,2600,{type:'lowpass',to:120});{const b=hz(BASS[barNow()]);tone(t,b*2,.5,'sawtooth',.2,{to:b/2,lp:2400})}}),
  spam:()=>S.go(t=>{tone(t,1900,.22,'square',.13,{to:90});tone(t+.03,2600,.3,'sawtooth',.12,{to:55,echo:true});tone(t,140,.4,'sine',.85,{to:30});hiss(t,.3,.45,7000,{type:'bandpass',to:300,q:2})}),
  star:n=>S.go(t=>{const V=VO[barNow()];for(let i=0;i<=n+1;i++)tone(t+i*SPB/8000,hz(V[i%3]+24+12*(i/3|0)),.3,'square',.075,{echo:true});tone(t,110+n*30,.3,'triangle',.4,{to:55})}),
- key:(i,h)=>S.go(t=>{const V=VO[barNow()],z=i%16,u=z<8?z:16-z;tone(t,hz(V[u%3]+12+12*(u/3|0)),.13,'square',.06+.05*h,{echo:i%4===0,lp:1800+h*7000,lpTo:500});hiss(t,.018,.22,3200);tone(t,150+h*60,.05,'sine',.4,{to:60})}),
+ key:(i,h)=>S.go(t=>{const z=i%16,u=z<8?z:16-z,m=mail[replyId],L=tune(m).length;tone(t,hz(noteOf(m,u,beat()*4)+12*(u/L|0)),.13,'square',.06+.05*h,{echo:i%4===0,lp:1800+h*7000,lpTo:500});hiss(t,.018,.22,3200);tone(t,150+h*60,.05,'sine',.4,{to:60})}),
  word:h=>S.go(t=>{const V=VO[barNow()];for(const n of V)saw(t,n+12,.3,.1+.07*h,{f:9000,fTo:900,bus:M.mix,echo:true});tone(t,170,.16,'sine',.7,{to:42});hiss(t,.12,.25,1500,{type:'bandpass'})}),
  del:()=>S.go(t=>{tone(t,210,.1,'sawtooth',.12,{to:70});hiss(t,.05,.15,900,{type:'bandpass'})}),
  rail:p=>S.go(t=>{tone(t,3200,.5,'sawtooth',.24,{to:60,echo:true});tone(t,4800,.18,'square',.1,{to:300});tone(t,130,1,'sine',1,{to:24});hiss(t,.8,.6,9000,{type:'lowpass',to:140,hall:true});tone(t+.05,1600,.9,'triangle',.12*p,{to:1500,echo:true})}),
@@ -454,7 +511,7 @@ const S={
  charge:d=>S.go(t=>{tone(t,70,d,'sawtooth',.2,{to:1400,a:d*.7});hiss(t,d,.12,400,{type:'bandpass',to:6000,q:3})}),
  boom:i=>S.go(t=>{tone(t,150,.5,'sine',.95,{to:28,td:.3});hiss(t,.42,.6,3800,{type:'lowpass',to:160});tone(t,Math.min(3200,500*Math.pow(1.13,i)),.16,'sawtooth',.13,{to:70,echo:true})}),
  shock:()=>S.go(t=>{tone(t,2400,.5,'sawtooth',.2,{to:50,echo:true});tone(t,1810,.5,'square',.12,{to:40});tone(t,95,1.8,'sine',1,{to:20});hiss(t,1.6,.7,9000,{type:'lowpass',to:110});hiss(t+.05,.9,.2,600,{type:'bandpass',to:5000,q:4})}),
- big:()=>S.go(t=>{tone(t,120,1.3,'sine',1,{to:24});hiss(t,1.3,.5,7000,{type:'lowpass',to:150});[57,64,69,72,76,81].forEach((n,i)=>tone(t+i*.025,hz(n),1.4,'sawtooth',.075,{echo:true}))}),
+ big:()=>S.go(t=>{tone(t,120,1.3,'sine',1,{to:24});hiss(t,1.3,.5,7000,{type:'lowpass',to:150});[0,7,12,12+pitch(2)-pitch(0),19,24].forEach((n,i)=>tone(t+i*.025,hz(fold(SONG.root,52)+n),1.4,'sawtooth',.075,{echo:true}))}),
  tick:f=>S.go(t=>tone(t,f<1500?1400:1000,.04,'square',.09)),
  lost:()=>S.go(t=>tone(t,300,.4,'triangle',.14,{to:90}))
 };
@@ -516,7 +573,7 @@ function clearOne(m,kind,t){
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
  if(kind==='trash'){if(!hold||now()-lastBoom>70)S.trash();shake(.5*pw,0,16);burst(x,y,40,.6,{g:.002,p:{c:C.ember}});burst(L.x+L.w/2,y,60,.8,{g:.0022,p:{c:C.ember}});ring(x,y,150,9,C.ember)}
  else if(kind==='spam'){if(!hold||now()-lastBoom>70)S.spam();shake(.45*pw,-26,0);burst(x,y,70,1.5,{a:Math.PI,w:.5,g:.0002,p:{c:C.alt}});if(juice)rings.push({beam:1,x,y,x2:-40,y2:y,w:16,c:C.alt,t:0,life:380});bolt(x,y,L.x,y,3,220);ring(x,y,110,6,C.alt)}
- else{if(kind==='send')S.send();if(!hold||now()-lastBoom>70)S.clear(q,combo);shake(.34*pw,-10-q*6,-3);burst(x,y,46+q*44,.75+q*.35);ring(x,y,90+q*70,3+q*3);if(q===2){ring(x,y,300,2,C.fill,650);stop=juice?46:0;for(let i=num(34);i--;)add({x,y,vx:-rnd(.6,2.6),vy:rnd(-.14,.14),drag:.97,life:rnd(200,520),s:rnd(1,2.6),c:C.hot})}}
+ else{if(kind==='send')S.send();if(!hold||now()-lastBoom>70)S.clear(q,m);shake(.34*pw,-10-q*6,-3);burst(x,y,46+q*44,.75+q*.35);ring(x,y,90+q*70,3+q*3);if(q===2){ring(x,y,300,2,C.fill,650);stop=juice?46:0;for(let i=num(34);i--;)add({x,y,vx:-rnd(.6,2.6),vy:rnd(-.14,.14),drag:.97,life:rnd(200,520),s:rnd(1,2.6),c:C.hot})}}
  if(stk&&(!hold||R()<dens)){hexP=1;for(let i=num(stk*3);i--;)add({k:'star',x:W/2+rnd(-60,60),y:H*.6+rnd(-60,60),vx:rnd(-.5,.5),vy:rnd(-.5,.5),to:[x,y],seek:rnd(0,90),life:700,s:rnd(3,7),vr:.01,c:R()<.5?C.hot:C.alt});if(stk>2&&juice)rings.push({x,y,r:80+stk*45,w:6,c:C.alt,t:0,life:560,n:stk});if(stk>5)burst(W-x,y,40,1.2)}
  zoom+=.006*pw*SHK[juice];if(q===2)doFlash(.1+tier()*.04);
  if(!hold)pop(t||(gain>1?'+3':'+1'),x-(phone?30:70),y-24,phone?28:gain>1||q===2?44:33,{c:q===2?C.hot:C.hi});
@@ -566,7 +623,7 @@ function nextCur(from,list){const i=list.findIndex(m=>m.id===from);for(let k=i;k
 function act(kind,only){
  if(finale||busy)return;armAll();const list=alive();let set=only!=null?[]:list.filter(m=>m.sel);if(!set.length)set=list.filter(m=>m.id===cur);if(!set.length)return;
  touch();tEnd=now();
- const left=mail.filter(m=>!m.gone).length;wiped=set.length===left&&left>=WIPE;document.body.classList.toggle('wiped',wiped);
+ const left=mail.filter(m=>!m.gone).length;wiped=set.length===left&&left>=WIPE;document.body.classList.toggle('wiped',wiped);if(wiped)SOLO=set;
  hist.push({ids:set.map(m=>m.id),cur,combo,score});if(live)tell(set,kind);
  if(set.length>1){chain(set,kind);return}
  const m=set[0];clearOne(m,kind,'');m.sel=false;cur=nextCur(cur,list);const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
@@ -575,7 +632,7 @@ function act(kind,only){
 let laterN=0;
 function later(){if(busy||finale)return;armAll();const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;
  const ci=a.findIndex(m=>m.id===cur),next=a.slice(ci).find(m=>!set.includes(m))||a.find(m=>!set.includes(m));
- hist.push({later:set.map(m=>[m.id,m.later]),cur});set.forEach(m=>{m.later=++laterN;m.sel=false});if(next){cur=next.id;next.seen=true}S.move(1);render();
+ hist.push({later:set.map(m=>[m.id,m.later]),cur});set.forEach(m=>{m.later=++laterN;m.sel=false});if(next){cur=next.id;next.seen=true}S.move(1);S.later(set[0]);render();
  for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
 function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
  if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
@@ -593,8 +650,8 @@ function star(){if(busy)return;const a=alive();let set=a.filter(m=>m.sel);if(!se
 // Select all lights up row by row, but a key pressed before the last row still takes every one of them.
 function armAll(){if(arming){arming.forEach(m=>{if(!m.gone)m.sel=true});arming=null}}
 function selectAll(){if(busy||finale)return;touch();const a=arming=alive();a.forEach((m,i)=>setTimeout(()=>{if(arming!==a||m.gone||busy)return;m.sel=true;m.vx+=2*SHK[juice];if(i<14)S.arm(i);if(i===a.length-1)arming=null;render()},i*Math.min(18,500/a.length)))}
-function select(){const m=mail.find(m=>m.id===cur&&!m.gone);if(!m)return;m.sel=!m.sel;if(m.sel)S.arm(alive().filter(m=>m.sel).length);else S.move(-1);m.vx+=1.1*SHK[juice];burst(L.x+4,yOf(m),12,.5,{a:0});render()}
-function move(d,sel){if(busy)return;const a=alive(),i=a.findIndex(m=>m.id===cur);if(i<0)return;if(sel){a[i].sel=true}const k=clamp(i+d,0,a.length-1);if(k===i){shake(.08,0,d*5)}cur=a[k].id;if(!a[k].seen){a[k].seen=true;relight(a[k])}if(sel){a[k].sel=true;S.arm(a.filter(m=>m.sel).length)}else S.move(d);if(k!==i){a[k].vx+=.5*SHK[juice];burst(L.x+2,yOf(a[k]),juice>1?6:2,.35,{a:0,w:.9})}render()}
+function select(){const m=mail.find(m=>m.id===cur&&!m.gone);if(!m)return;m.sel=!m.sel;if(m.sel){S.arm(alive().filter(m=>m.sel).length);S.pick(m)}else S.move(-1);m.vx+=1.1*SHK[juice];burst(L.x+4,yOf(m),12,.5,{a:0});render()}
+function move(d,sel){if(busy)return;const a=alive(),i=a.findIndex(m=>m.id===cur);if(i<0)return;if(sel){a[i].sel=true}const k=clamp(i+d,0,a.length-1);if(k===i){shake(.08,0,d*5)}cur=a[k].id;if(!a[k].seen){a[k].seen=true;relight(a[k])}if(sel){a[k].sel=true;S.arm(a.filter(m=>m.sel).length);S.pick(a[k])}else S.move(d);if(k!==i){a[k].vx+=.5*SHK[juice];burst(L.x+2,yOf(a[k]),juice>1?6:2,.35,{a:0,w:.9})}render()}
 function setView(v){if(busy||v>=segs.length)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
 function reply(on){
  if(on===composing)return;if(on&&live){shake(.15,8);oops='Replying to real mail isn’t built yet';sync2();return}const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
@@ -642,7 +699,7 @@ function render(snap){
   m.el.className='row'+(m.un?'':' read')+(m.id===cur?' cur':'')+(m.sel?' sel':'')+(m.prime?' prime':'')+(m.star?' star':'');m.el.setAttribute('aria-selected',m.id===cur)});
  const m=mail.find(m=>m.id===cur&&!m.gone);
  const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
- if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
+ if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rn').innerHTML=m?tune(m).map(d=>`<i style="bottom:${3+(d+1)*1.5}px"></i>`).join(''):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
  const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
  [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail (F)':`Focus on ${bars[i].n}`+(i<9?` (⌥${i+1})`:'')});
@@ -747,6 +804,7 @@ function segClear(i){const s=segs[i];s.clear=true;const[a,b]=segX(i),x=(a+b)/2;S
 function win(rr){if(rr===round&&(busy||wiped&&!holdOff)){holdOff=!busy;setTimeout(win,busy?400:1500,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();const old=toBeat(),sec=secs();bonus=Math.round(score*Math.max(0,1-sec/PAR)/100)*100;score+=bonus;stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;bank();
  $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':rest?'ROUND<br>CLEAR':'INBOX<br>ZERO';$('replay').textContent=!live?'Fill it up and go again':rest?`Load the next ${Math.min(ROUND,rest)}`:'Check for new mail';
  $('verdict').textContent=wiped?hist[hist.length-1].ids.length+' emails. One blast. No survivors.'+(!demo&&old&&score>old?' New best score':''):(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
+ $('verdict').append(Object.assign(document.createElement('small'),{textContent:`Your song: ${songName()}, led by ${SONG.lead.who}`}));
  $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],...(bonus?[['Speed bonus','+'+bonus.toLocaleString('en-US')]]:[]),['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  hitZero();
  setTimeout(()=>{if(rr!==round)return;$('end').classList.add('on');if(!wiped)say(slips?'win':'flawless',9);$('replay').focus({preventScroll:true});S.big();shake(1);for(let i=num(300);i--;)add({k:'sq',x:rnd(0,W),y:-rnd(10,500),vx:rnd(-.1,.1),vy:rnd(.1,.5),g:.0006,vr:rnd(-.012,.012),life:3600,s:rnd(4,11),c:R()<.6?C.on:'#7a4d08'})},juice?1000:200)}
@@ -963,9 +1021,10 @@ async function fetchInbox(a){
  const names={};for(const l of (await api(a,'labels')).labels||[])if(l.type==='user')names[l.id]=l.name.replace(/,/g,' ');
  return{a,names,all:[...by.values()]}}
 async function fill(box,ids,step){
- const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
- const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate;step();
- return{acc:0,box,ids,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
+ const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-Unsubscribe`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
+ const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate,key=(from.match(/<([^<>]+)>\s*$/)?.[1]||from).trim().toLowerCase();step();
+ const has=(...c)=>c.some(x=>L.has('CATEGORY_'+x)),kind=has('PROMOTIONS','FORUMS')?'news':has('UPDATES','SOCIAL')||/(no-?reply|notifications?|alerts?|billing|mailer)[^@]*@/.test(key)?'robot':h('list-unsubscribe')?'news':'person';
+ return{acc:0,box,ids,date,key,kind,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
 // Loads every account in `from` and starts a round with it. Until it succeeds, the game on screen stays as it was.
 async function loadMail(from){
  let next=0;
