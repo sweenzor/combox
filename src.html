@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 .reply #cbar{display:flex;align-items:center;gap:8px;margin-top:10px}#cbar button{height:34px;padding:0 12px;border:1px solid var(--mut);color:var(--hi);border-radius:2px;font-weight:500;white-space:nowrap}#cbar kbd{margin:0 0 0 8px;display:inline-block}#cbar #sendb{background:var(--fill);border-color:var(--fill);color:var(--on);font-weight:600}#cbar #sendb kbd{color:var(--on);border-color:var(--on)}
 #wpm{margin-left:auto;font:12px var(--mono);color:var(--mut);white-space:nowrap}
 #keys{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px 4px;font-size:12px;padding:0 16px;flex:none}
-#keys button{display:flex;align-items:center;height:22px;color:var(--mut)}#keys button:hover{color:var(--hi)}#keys kbd{margin-right:6px}
+#keys button{display:flex;align-items:center;height:22px;color:var(--mut)}#keys button.ph{display:none}#keys button:hover{color:var(--hi)}#keys kbd{margin-right:6px}
 kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;border:1px solid var(--line);border-radius:2px;color:var(--hi);padding:0 4px;transition:.18s;margin-right:8px}
 #keys button.hit kbd{background:var(--fill);color:var(--on);transform:scale(1.5);transition:0s}
 #list.chroma .row span{text-shadow:-3px 0 #ff2e88,3px 0 #21d4ff}.row.prime.prime.prime{background:var(--fill);color:var(--on)}#list.hot{border-color:var(--fill)}
@@ -81,7 +81,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 @media(max-width:1000px){#side{width:250px}.who{width:120px}}
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
-#wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:44px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
+#wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:44px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}#keys button.ph{display:flex}
 #intro ul{grid-template-columns:1fr;gap:22px}#combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}.hexm #foot{margin-right:0}#flag{bottom:42px}}
 @media(max-height:740px) and (min-width:761px){#cnum{font-size:55px}#read{min-height:150px}#side{gap:10px}}
 @media(prefers-reduced-motion:reduce){#end>*{animation:none}kbd{transition:none}}
@@ -656,9 +656,9 @@ function render(snap){
  showBest();
  $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap its bar again':'Press F')+' to see the rest.':'';
  $('cur').style.display=m?'':'none';
- $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Tap All, then Done, to take the lot.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Or press ⌘A, then E, and take them all.</span>';
+ $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Tap All, then Done, to take the lot.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b></span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1],['f','F','Focus',1],['b','B','Bars',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','','All','ph'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1],['f','F','Focus',1],['b','B','Bars',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?` class="${p===1?'pc':p}"`:''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
  const look=k==='f'||k==='b';if(!look)touch(); // choosing what to look at doesn't start the clock
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
@@ -671,7 +671,7 @@ addEventListener('keydown',e=>{
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
  if(finale){if(live&&e.key.toLowerCase()==='z'&&!e.repeat&&!e.altKey){e.preventDefault();undo();return}if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
  if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
- if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
+ if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){arming=null;mail.forEach(m=>m.sel=false);render();return}
