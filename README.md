@@ -1,12 +1,32 @@
 # Combox
 
-An arcade game about clearing email. Made-up mail, real keyboard flow, a trance track that builds with your combo.
+An arcade game about clearing email. Made-up mail, real keyboard flow, and music that gets faster and harder with your combo.
 
-Open `index.html` in a browser. It is one self-contained page: no server, no account, no network. It never touches real mail.
+Open `index.html` in a browser. It is one self-contained page with a made-up inbox: no server, no account, no network. You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
 
 ## Hosting
 
 Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
+
+## Real Gmail
+
+Only accounts listed as testers in the Combox Google project can sign in. Open `https://combox.email/#gmail` once to show the **Connect Gmail** button.
+
+- **Private:** your browser talks straight to Google. Sign-ins stay in memory and are gone when the tab closes, and no mail is stored or sent anywhere else.
+- **Rounds:** a round is your newest 250 inbox conversations. The next round loads the ones after that.
+
+| Key | What it does in Gmail |
+| --- | --- |
+| Done | Archives |
+| Trash, Spam | Moves the conversation's inbox messages to Trash or Spam |
+| Star | Adds or removes the star |
+| Later | Nothing. It only reorders the list, so the email stays in your inbox |
+| Undo | Reverses any of these, for this round |
+
+- Replying isn't built yet, and **Watch it play** is off, so it can never act on real mail.
+- **Add account** plays several accounts at once, one bar each.
+- Google signs you out after about an hour. The game keeps your changes and saves them when you sign in again.
+- To try it locally, run `npx wrangler dev` and open `http://localhost:8787/#gmail`.
 
 ## Keys
 
@@ -21,6 +41,8 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects. Six make a hexagon. Try a seventh |
 | `Z` | Undo |
 | `J` `K` | Move |
+| `F` | Focus on this email's bar, and again to see everything |
+| `B` | Switch the bars between accounts and labels |
 
 ## Rules
 
@@ -39,6 +61,9 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 - Emails cleared in one blast, or within 1.5 seconds of each other, are a multi-kill. Double starts at 2 emails. Holy Shit takes 25% of the inbox, or 8 emails if that is more.
 - **Total wipeout:** select everything that is left (`Cmd+A`) and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
 - **Speed bonus:** reaching inbox zero adds up to double your points. It shrinks with time and is gone at 2 seconds per email (at least 40 seconds). The clock runs from your first key to your last one, so explosions are free.
+- The music starts at 130 BPM and gains 10 with each combo level, up to 190 at Wicked Sick. It keeps climbing past that, to 220. A total wipeout goes straight to 220.
+- The track changes as it speeds up: trance, drum & bass from Dominating, hardcore from Godlike, breakcore past Wicked Sick, and metal for a total wipeout. Tracks share one clock and one set of chords, so each blends into the next over two bars. A big blast cuts straight to the new track on the drop.
+- Every level has its own backdrop.
 
 ## Scores and settings
 
@@ -47,6 +72,13 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 - The fuse waits while the scores are open.
 - Scores, sound and juice are kept in this browser only (`localStorage`, key `combox`).
 - If you change the scoring, raise `RULES` in `src.html`. The board starts fresh, and the old scores stay stored under the old number.
+
+## The bars across the top
+
+- Each bar is an account or a label. `B`, or the **Bars** button, switches between them.
+- Click a bar, or press `Option+1` to `Option+9`, to focus on it: the list shows only that mail and the bar grows. Click it again, or press `F` or `Option+0`, to go back.
+- An email with several labels fills every one of its bars. The biggest labels get their own bar, and the rest share "Everything else" with unlabelled mail.
+- Switching or focusing never touches the combo, the score or the fuse.
 
 ## Change it
 
