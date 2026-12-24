@@ -27,3 +27,11 @@ export function cleanInitials(s) {
   const v = typeof s === 'string' ? s.trim().toUpperCase() : '';
   return /^[A-Z]{3}$/.test(v) && !BLOCKED.has(v) ? v : null;
 }
+
+/** Who to count a request against: the address itself, or for IPv6 the first half, since one home or phone holds that whole range. */
+export function network(address) {
+  if (!address.includes(':')) return address;
+  const [head, tail] = address.toLowerCase().split('::').map(s => s ? s.split(':') : []);
+  const all = tail ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
+  return all.slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':');
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addDay, cleanInitials, isToday, oldestAlive } from './streak.js';
+import { addDay, cleanInitials, isToday, network, oldestAlive } from './streak.js';
 
 const now = Date.parse('2026-12-24T18:00:00Z');
 const at = (streak, longest, last) => ({ streak, longest, last });
@@ -27,4 +27,12 @@ test('streaks last until the next day is over everywhere', () => assert.equal(ol
 test('initials are three allowed letters', () => {
   assert.equal(cleanInitials(' mat '), 'MAT');
   for (const bad of ['', 'AB', 'ABCD', 'A1B', '<b>', 'ÅBC', 'fuk', null, 123]) assert.equal(cleanInitials(bad), null);
+});
+test('requests are counted by address, or by the first half of an IPv6 one', () => {
+  assert.equal(network('203.0.113.7'), '203.0.113.7');
+  assert.equal(network('2001:db8:1:2:aaaa::1'), '2001:db8:1:2');
+  assert.equal(network('2001:0DB8:0001:0002:bbbb:0:0:9'), '2001:db8:1:2');
+  assert.equal(network('2001:db8::1'), '2001:db8:0:0');
+  assert.notEqual(network('2001:db8:1:3::1'), network('2001:db8:1:2::1'));
+  assert.equal(network(''), '');
 });
