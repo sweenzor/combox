@@ -39,6 +39,7 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 - Emails cleared in one blast, or within 1.5 seconds of each other, are a multi-kill. Double starts at 2 emails. Holy Shit takes 25% of the inbox, or 8 emails if that is more.
 - **Total wipeout:** select everything that is left (`Cmd+A`) and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
 - **Speed bonus:** reaching inbox zero adds up to double your points. It shrinks with time and is gone at 2 seconds per email (at least 40 seconds). The clock runs from your first key to your last one, so explosions are free.
+- The music starts at 130 BPM and gains 10 with each combo level, up to 190 at Wicked Sick. It keeps climbing past that, to 220. A total wipeout goes straight to 220.
 
 ## Scores and settings
 

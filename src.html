@@ -206,7 +206,7 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 const QUICK=1500;
 const tier=()=>{let i=6;while(i&&combo<STEP[i])i--;return i},mult=()=>[1,2,3,4,6,8,10][tier()];
 function reset(){
- round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
+ round++;wiped=false;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
  segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
  bank();runId=Date.now();demo=false;
@@ -217,7 +217,9 @@ function reset(){
 // ---------- beat
 // The beat is only the soundtrack: it speeds up with the combo and never judges a key press.
 let SPB=60000/130,T0=now();
-const tempo=k=>{const b=beat();SPB=60000/[130,132,134,136,138,140,142][k];T0=now()-b*SPB;sync()};
+// 130 BPM at rest, 10 more per level, then 5 for every shout past Wicked Sick. A total wipeout goes straight to the top.
+const TOPBPM=220,bpm=k=>wiped?TOPBPM:Math.min(TOPBPM,130+k*10+(k>5?more()*5:0));
+const tempo=k=>{const b=beat();SPB=60000/bpm(k);T0=now()-b*SPB;sync()};
 // The fuse: 5 s to decide, plus the time it takes to read this email at 240 words a minute.
 const readMs=m=>m?5000+(m.sub+' '+m.txt).split(/\s+/).length*250:8000;
 const relight=m=>{fuse=fuseMax=readMs(m)};
@@ -307,7 +309,7 @@ function schedule(){
   const t=at(T0+step*SPB/4),k=finale?6:tier(),st=step++;
   if(build&&build.metal&&st>=build.from&&st<build.drop){ // count-in: double kick and chugging that climbs, then one beat of nothing
    const i=st-build.from,left=build.drop-st;if(i===0)M.lp.frequency.setTargetAtTime(18000,t,.02);
-   if(left>3){kick(t,.8);if(left<16)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
+   if(left>3){kick(t,.8);if(left<16&&SPB>300)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
    continue}
   if(build&&st>=build.from&&st<build.drop){ // build-up: no kick, the snare roll doubles and doubles, everything climbs, then one beat of nothing
    const n=build.drop-build.from,p=(st-build.from)/n,left=build.drop-st;
@@ -418,7 +420,7 @@ function clearOne(m,kind,t){
  const q=tier()>2||hold?2:1,gain=kind==='send'?3:1;
  m.gone=kind;const s=segs[m.acc],x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
  if(!started)started=now();hits++;
- const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(tier()!==tb&&!hold)tempo(tier());topTier=Math.max(topTier,tier());
+ const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(!hold&&(tier()!==tb||more()!==more(combo-gain)))tempo(tier());topTier=Math.max(topTier,tier());
  if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:m.acc,seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
  if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='spam')fx1('roll',.125,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
@@ -449,8 +451,9 @@ function chain(set,kind){
  const order=[...set].sort((a,b)=>Math.abs(list.indexOf(a)-ci)-Math.abs(list.indexOf(b)-ci));
  const after=list.slice(ci).find(m=>!m.sel)||list.slice(0,ci).reverse().find(m=>!m.sel);
  busy=true;hold=true;bestChain=Math.max(bestChain,n0);cur=null;dens=Math.min(1,14/n0);set.forEach(m=>{m.prime=true});render();
+ if(wiped)tempo(6);
  // detonations land on eighths, then sixteenths, then thirty-seconds; the shock wave is the drop, always on a beat
- const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1];if(end>7)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*5});
+ const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1],len=5*bpm(tier())/140;if(end>2+len)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*len}); // the same seconds of explosions at any tempo
  const drop=Math.ceil(b0+off[n0-1]+.9),ms=b=>(b-nb)*SPB;build={from:b0*4,drop:drop*4,metal:wiped};fxName=wiped?'Metal':'Build-up';fxEnd=now()+ms(drop);S.charge(.42);
  const py=m=>clamp(yOf(m),L.y+6,L.y+L.h-6);
  order.forEach((m,i)=>{setTimeout(()=>{if(!ok())return;const y=py(m),next=order[i+1],c=i+1;
@@ -621,7 +624,8 @@ function frame(){
  requestAnimationFrame(frame);const t=now(),raw=Math.min(50,t-last);last=t;avg+=(raw-avg)*.02;if(avg>30&&!slow&&t>5000){slow=true;size()}
  if(auto)autoplay();
  let dt=raw;if(stop>0){stop-=raw;dt=raw*.08}
- const b=beat(t),ph=b-Math.floor(b),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
+ // above 170 BPM the picture pulses on every other beat, to stay under three flashes a second
+ const b=beat(t),pb=SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
  if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
   if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
