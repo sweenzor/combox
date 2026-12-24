@@ -1,6 +1,6 @@
 """Draw the tab icon, an envelope breaking into pixels, as hosting/favicon.svg, favicon.ico and apple-touch-icon.png.
 
-Needs Pillow. Run it after changing the drawing, then run build.py.
+The game reads the amber squares back out of the icon to animate it in the tab. Needs Pillow. Run it after changing the drawing, then run build.py.
 """
 import pathlib
 from PIL import Image
@@ -9,19 +9,19 @@ out = pathlib.Path(__file__).parent.parent / "hosting"
 AMBER, DARK = "#ffc23d", "#0b0805"
 ICON = """
 .bbbbbbbbbbbbbb.
+bbbbbbbbbbbb#bbb
+bbbbbbbbbbbbbb#b
+bb#########b#bbb
+bbb#######bbbb#b
+bb#bb#####bb#bbb
+bb##bb####bb#b#b
+bb###bb##bb##bbb
+bb####bbbb####bb
+bb#####bb#####bb
+bb############bb
+bb############bb
+bb############bb
 bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbb#bb
-bbbbbbbbbbbbbbbb
-b##########b#bbb
-bb########bbbb#b
-b#bb#####b##bbbb
-b##bb###bb##b#bb
-b###bb#bb###bbbb
-b####bbb###b#b#b
-b#####b####bbbbb
-b##########b#bbb
-b#########bbbbbb
-bbbbbbbbbbbbb#bb
 bbbbbbbbbbbbbbbb
 .bbbbbbbbbbbbbb.
 """.split()

@@ -89,7 +89,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 Edit `src.html`, then run `python3 build.py` (Python standard library only) to rebuild `index.html`.
 
 - `voice/`: announcer clips, generated with the Kokoro text-to-speech model. `tools/make_voice.py` makes them again.
-- `hosting/favicon.svg`: the tab icon. `tools/make_icon.py` draws it again, with the other sizes.
+- `hosting/favicon.svg`: the tab icon. `tools/make_icon.py` draws it again, with the other sizes. In the game it shatters and rebuilds itself on every clear. Browsers that ignore icon changes, such as Safari, show it still.
 - `fonts/`: Departure Mono, Inter and Geist Mono, each with its license.
 
 The combo names come from Unreal Tournament 2004. The sounds and voices are our own; nothing is copied from that game or from Super Hexagon.
