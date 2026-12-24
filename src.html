@@ -65,7 +65,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #end>*{animation:slam .45s cubic-bezier(.2,1.6,.4,1) both}#end dl{animation-delay:.35s;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px;margin:36px 0}#end button{animation-delay:.6s;background:var(--on);color:var(--hi);font-weight:600;font-size:16px;height:48px;padding:0 24px;border-radius:2px}
 #end dt{font-size:14px;font-weight:500}#end dd{margin:0;font:44px/1.1 var(--pix)}
 @keyframes slam{from{transform:scale(2.6);opacity:0}}
-#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
+#sync{font-size:12px;color:var(--hi);padding:0 4px;font-variant-numeric:tabular-nums}#gmail.beat{background:var(--fill);color:var(--on)}#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
 #board{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:22px 24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--tx)}#board::backdrop{background:#0b0805b3}
 #board h2{font:400 33px/1 var(--pix);color:var(--fill);margin:0 0 14px}#board p{margin:12px 0 0;color:var(--mut)}#board table{width:100%;border-collapse:collapse;font:13px/30px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board th{font-weight:400;color:var(--mut);text-align:right;padding:0 0 0 12px}#board td{text-align:right;padding:0 0 0 12px;border-top:1px solid var(--line)}#board td:nth-child(2){color:var(--hi)}#board tr>:first-child{text-align:left;padding-left:8px}#board tr>:last-child{padding-right:8px}#board tr.now td{background:#3a270a;color:var(--hi)}
@@ -83,7 +83,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="bars" role="group" aria-label="Focus on one account or label"></div>
 <div id="app">
 <div id="top"><span id="chips" style="display:contents"></span><button class="chip" id="by" type="button" title="B"><span>Bars: accounts</span></button><span class="gap"></span>
-<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
+<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button" style="display:none"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
 <div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div></div>
 <div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
@@ -169,7 +169,8 @@ const ALL=RAW.split('\n');{const x=[];for(const l of MORE.split('\n')){const c=l
  // and the usual robot noise
  TITLES.forEach((t,i)=>{const n=40+i*3,k=200+i*4,w=['Priya','Diego','Tom'][i%3];x.push([2,'GitHub',`[tugboat] PR #${n}: ${t}`,`${w} merged this. ${3+i*7%40} files changed.`,'',0],[0,'Linear',`TUG-${k}: ${t}`,`${w} moved this to ${['Done','In progress','In review'][i%3]}.`,'',i%2],[i%2?2:0,'CI',`${i%4?'Passed':'Failed'}: ${t.toLowerCase()}`,i%4?`All checks passed in ${4+i%5} minutes.`:'One check failed. Open the log to see why.','',i%4?0:1])});
  const N=x.length;let q=7,g=890;for(let i=0;i<N;i++){q=(q*73+41)%9973;const[a,who,sub,txt,label,un]=x.splice(q%x.length,1)[0];g+=14+q%47;ALL.push([a,who,sub,txt,label,g,un].join('|'))}}
-const ACC=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+const DEMO=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+let ACC=DEMO,source=null,live=false; // `source` holds real mail once Gmail is connected; until then the made-up inbox is dealt
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,now=()=>performance.now();
 const C={bg:'#0b0805',hi:'#ffd267',tx:'#efb044',mut:'#c98a30',faint:'#a4742d',line:'#46300f',fill:'#ffc23d',on:'#160d02',hot:'#fff3cf',ember:'#ff7a1f',alt:'#ff8a1f'};
 const calmPref=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -217,7 +218,7 @@ function group(){
   const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,phone?3:7);bars=[...top,phone?'The rest':'Everything else'].map(n=>({n}));
   for(const m of mail){m.bars=of(m).map(l=>top.indexOf(l)).filter(i=>i>=0);if(!m.bars.length)m.bars=[top.length]}}
  const done=ACC.reduce((a,b)=>a+b.pre,0)/mail.length;
- segs=bars.map((b,i)=>{const a=mail.filter(m=>m.bars.includes(i)).length,k=n(i),pre=b.pre??Math.round(a*done),total=a+pre;return{total,pre,landed:k,shown:pre+k,v:0,flash:0,clear:k===a,size:by==='acc'?total:Math.sqrt(total)+3,w:0,dim:0}});
+ segs=bars.map((b,i)=>{const a=mail.filter(m=>m.bars.includes(i)).length,k=n(i),pre=a||b.pre?b.pre??Math.round(a*done):1,total=a+pre;return{total,pre,landed:k,shown:pre+k,v:0,flash:0,clear:k===a,size:by==='acc'&&!live?total:Math.sqrt(total)+3,w:0,dim:0}});
  shares().forEach((w,i)=>segs[i].w=w);
  $('bars').innerHTML=bars.map((b,i)=>`<button type="button" data-v="${i}"></button>`).join('');
  $('by').firstChild.textContent='Bars: '+(by==='acc'?'accounts':'labels')}
@@ -230,11 +231,11 @@ function regroup(){if(busy||finale||!mail.some(m=>!m.gone))return;by=by==='acc'?
 function focusBar(){if(view>=0)setView(-1);else{const m=mail.find(m=>m.id===cur&&!m.gone);if(m)setView(m.bars[0])}}
 const bit=m=>m.bars[R()*m.bars.length|0]; // each shard of an email picks one of its bars
 function reset(){
- round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
+ bank();round++;mail=source?source.map((m,i)=>({...m,id:i,sel:false,gone:false,later:0,marks:Array.from({length:Math.min(4,m.ids.length)},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0})):ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
  view=-1;group();
- bank();runId=Date.now();demo=false;
- cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
+ runId=Date.now();demo=false;
+ cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
  rowsY=0;render(true);
 }
@@ -498,7 +499,7 @@ function act(kind,only){
  if(finale||busy)return;armAll();const list=alive();let set=only!=null?[]:list.filter(m=>m.sel);if(!set.length)set=list.filter(m=>m.id===cur);if(!set.length)return;
  touch();tEnd=now();
  const left=mail.filter(m=>!m.gone).length;wiped=set.length===left&&left>=WIPE;document.body.classList.toggle('wiped',wiped);
- hist.push({ids:set.map(m=>m.id),cur,combo,score});
+ hist.push({ids:set.map(m=>m.id),cur,combo,score});if(live)tell(set,kind);
  if(set.length>1){chain(set,kind);return}
  const m=set[0];clearOne(m,kind,'');m.sel=false;cur=nextCur(cur,list);const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
 }
@@ -510,11 +511,11 @@ function later(){if(busy||finale)return;armAll();const a=alive();let set=a.filte
  for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
 function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
  if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
- S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;for(const i of m.bars){const s=segs[i];s.landed=n(i);s.clear=false}const x=front(m.bars[0]);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
+ if(live)tell(h.ids.map(id=>mail[id]),mail[h.ids[0]].gone,true);S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;for(const i of m.bars){const s=segs[i];s.landed=n(i);s.clear=false}const x=front(m.bars[0]);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
 // A star is not a kill: no points, no combo, no relit fuse. It adds a side to the shape behind the inbox, and each side is one more effect.
 const SHAPE=['','POINT','LINE','TRIANGLE','SQUARE','PENTAGON','HEXAGON'];
 function star(){if(busy)return;const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;const on=set.some(m=>!m.star),rr=round;
- set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
+ set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;if(live)tell([m],on?'star':'unstar');const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
   if(!on){stk=Math.max(0,stk-1);S.lost();burst(x,y,16,.4,{g:.002,p:{c:C.ember}});render();return}
   const was=stk;stk=Math.min(6,stk+1);S.star(stk);if(i<1)fx1('flange',0,4);hexP=1;hexDir*=-1;const cx=W/2,cy=H*.6;
   for(let q=num(10+stk*3);q--;)add({k:'star',x,y,vx:rnd(-.6,.6),vy:rnd(-.7,.2),to:[cx,cy],seek:rnd(120,320),life:1500,s:rnd(3,8),vr:rnd(-.01,.01),c:R()<.4?C.hot:C.fill});
@@ -527,7 +528,7 @@ function select(){const m=mail.find(m=>m.id===cur&&!m.gone);if(!m)return;m.sel=!
 function move(d,sel){if(busy)return;const a=alive(),i=a.findIndex(m=>m.id===cur);if(i<0)return;if(sel){a[i].sel=true}const k=clamp(i+d,0,a.length-1);if(k===i){shake(.08,0,d*5)}cur=a[k].id;if(!a[k].seen){a[k].seen=true;relight(a[k])}if(sel){a[k].sel=true;S.arm(a.filter(m=>m.sel).length)}else S.move(d);if(k!==i){a[k].vx+=.5*SHK[juice];burst(L.x+2,yOf(a[k]),juice>1?6:2,.35,{a:0,w:.9})}render()}
 function setView(v){if(busy||v>=segs.length)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
 function reply(on){
- if(on===composing)return;const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
+ if(on===composing)return;if(on&&live){shake(.15,8);oops='Replying to real mail isn’t built yet';sync2();return}const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
  composing=on;document.body.classList.toggle('reply',on);
  if(on){replyId=m.id;ta.readOnly=false;ta.placeholder='Type a reply';ta.value=m.draft||'';ts={n:0,last:0,t0:0,lv:0};power();ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}
  else{if(m)m.draft=ta.value;ta.blur();$('list').focus({preventScroll:true})}
@@ -572,9 +573,9 @@ function render(snap){
   m.el.className='row'+(m.un?'':' read')+(m.id===cur?' cur':'')+(m.sel?' sel':'')+(m.prime?' prime':'')+(m.star?' star':'');m.el.setAttribute('aria-selected',m.id===cur)});
  const m=mail.find(m=>m.id===cur&&!m.gone);
  const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
- if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
+ if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
- const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':bars[i].n}</span><b>${cnt(i)}</b></button>`).join('');
+ const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
  [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail (F)':`Focus on ${bars[i].n}`+(i<9?` (⌥${i+1})`:'')});
  showBest();
  $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap its bar again':'Press F')+' to see the rest.':'';
@@ -592,7 +593,7 @@ addEventListener('keydown',e=>{
  if(board.open)return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
- if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();reset()}return}
+ if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
  if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
@@ -615,7 +616,7 @@ list.addEventListener('pointerup',drop);list.addEventListener('pointercancel',dr
 list.addEventListener('wheel',e=>{const a=alive();scrollTo=clamp(scrollTo+e.deltaY,0,Math.max(0,a.length*RH-L.h));free=true;e.preventDefault()},{passive:false});
 const sl=()=>$('snd').firstChild.textContent=soundOn?'Sound on':'Sound off';$('snd').onclick=()=>{audio();soundOn=!soundOn;setting('sound',soundOn);if(master)master.gain.value=soundOn?.7:0;sl()};sl();
 const jl=()=>$('juice').firstChild.textContent='Juice: '+['calm','some','max'][juice];$('juice').onclick=()=>{juice=(juice+1)%3;setting('juice',juice);jl();shake(.5)};jl();
-$('again').onclick=$('replay').onclick=()=>{audio();reset();size();render(true);say('again',2);list.focus()};
+$('again').onclick=$('replay').onclick=()=>{audio();restart()};
 // ---------- best scores
 const clock=s=>s<59.95?s.toFixed(1)+' s':(Math.round(s)/60|0)+':'+String(Math.round(s)%60).padStart(2,'0'),board=$('board');
 function showBest(){const b=toBeat(),up=!demo&&b>0&&score>b;$('best').lastChild.textContent=Math.max(b,demo?0:score).toLocaleString('en-US');$('best').classList.toggle('beat',up)}
@@ -630,7 +631,8 @@ addEventListener('pagehide',bank);document.addEventListener('visibilitychange',(
 let lastAuto=-1,script=0;const SEQ='e e e j e . . . . . . s e # s J J J J e . R e s e J J J J J J J e . s e # s e s J J J J J J J J J e'.split(' ');
 const LOOP=('e e e # e e '+'J '.repeat(13)+'e e R e s e '+'J '.repeat(24)+'e').split(' ');
 function stopAuto(){if(auto){auto=false;$('auto').firstChild.textContent='Watch it play'}}
-$('auto').onclick=()=>{audio();if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
+$('auto').onclick=()=>{if(live)return;audio(); // it must never play with real mail
+ if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
 const AUTO=['Love it. Ship it today! ','Yes. Thursday works, see you there. ','Fixed on main. Thanks for the nudge! '];let autoN=0;
 function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sending)return;
  if(composing){const x=AUTO[autoN%AUTO.length],ta=$('ta'),i=ta.value.length;if(i<x.length){ta.value+=x[i];typed({inputType:'insertText',data:x[i]});lastAuto=b+1}else{autoN++;send();lastAuto=b+8}return}
@@ -639,7 +641,7 @@ function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sendin
 function segClear(i){const s=segs[i];s.clear=true;const[a,b]=segX(i),x=(a+b)/2;S.big();shake(.95);doFlash(.35);zoom+=.03*SHK[juice];stop=juice?90:0;pluck(x,34,20);ring(x,BH/2,W*.7,20,C.hot,800);for(let k=num(260);k--;)add({x:rnd(a,b),y:BH+rnd(0,14),vx:rnd(-.5,.5),vy:rnd(.1,1.5),g:.0012,life:rnd(700,1700),s:rnd(1.5,5),c:R()<.4?C.hot:R()<.5?C.hi:C.fill,k:R()<.4?'sq':'spark',vr:rnd(-.01,.01)});
  if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold&&!wiped)announce(bars[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
 function win(rr){if(rr===round&&(busy||wiped&&!holdOff)){holdOff=!busy;setTimeout(win,busy?400:1500,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();const old=toBeat(),sec=secs();bonus=Math.round(score*Math.max(0,1-sec/PAR)/100)*100;score+=bonus;stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;bank();
- $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':'INBOX<br>ZERO';
+ $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':rest?'ROUND<br>CLEAR':'INBOX<br>ZERO';$('replay').textContent=!live?'Fill it up and go again':rest?`Load the next ${Math.min(ROUND,rest)}`:'Check for new mail';
  $('verdict').textContent=wiped?hist[hist.length-1].ids.length+' emails. One blast. No survivors.'+(!demo&&old&&score>old?' New best score':''):(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
  $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],...(bonus?[['Speed bonus','+'+bonus.toLocaleString('en-US')]]:[]),['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  setTimeout(()=>{if(rr!==round)return;$('end').classList.add('on');if(!wiped)say(slips?'win':'flawless',9);$('replay').focus({preventScroll:true});S.big();shake(1);for(let i=num(300);i--;)add({k:'sq',x:rnd(0,W),y:-rnd(10,500),vx:rnd(-.1,.1),vy:rnd(.1,.5),g:.0006,vr:rnd(-.012,.012),life:3600,s:rnd(4,11),c:R()<.6?C.on:'#7a4d08'})},juice?1000:200)}
@@ -769,6 +771,101 @@ function drawParticles(dt){
  for(let i=pops.length;i--;){const p=pops[i];p.l+=dt;if(p.l>p.life){pops.splice(i,1);continue}const u=p.l/p.life,s=juice?1+(p.arena?2.6:1.5)*Math.exp(-p.l/(p.arena?60:45))+(p.arena?u*.08:0):1;p.y+=p.vy*dt;g.save();g.globalAlpha=Math.min(1,(1-u)*3);g.font=p.s+'px Departure,monospace';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(p.t).width/2*1.02;g.translate(tw>W/2-16?W/2:clamp(p.x,tw+12,W-tw-12),p.y);if(tw>W/2-16){const z=(W/2-16)/tw;g.scale(z,z)}g.rotate(p.r);g.scale(s,s);g.lineJoin='round';g.lineWidth=p.s*.24;g.strokeStyle=C.bg;g.strokeText(p.t,0,0);if(p.arena){const e=p.s*.05;g.fillStyle=C.alt;for(let j=3;j;j--)g.fillText(p.t,e*j*.6,e*j);g.fillStyle=C.fill;g.fillText(p.t,e*.4,e*.5)}g.fillStyle=p.c;g.fillText(p.t,0,0);g.restore()}
  g.globalAlpha=1;
 }
+// ---------- real mail. Off until you connect Gmail. Everything happens between this browser and Google: sign-ins live in memory
+// only, no mail is stored, and there is no server of ours in between. Every change made here has an exact reverse, so Undo works.
+const CLIENT='486431078116-d1rnf40iga1q3cgk3dnjuk0nh9jpckrn.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/gmail.modify';
+const ROUND=250; // conversations per round: about what Gmail lets one person load in a minute
+// What each key adds to and removes from an email. Undo swaps the two. Later has no entry: it only reorders the list.
+const OPS={e:[[],['INBOX']],trash:[['TRASH'],['INBOX']],spam:[['SPAM'],['INBOX']],star:[['STARRED'],[]],unstar:[[],['STARRED']]};
+let accts=[],queue=[],pumping=false,loading=false,rest=0,oops='';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=h=>new DOMParser().parseFromString(h,'text/html').documentElement.textContent.replace(/[\u00ad\u034f\u200b-\u200f\u2060\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const lost=()=>accts.find(a=>!a.token);
+function sync2(t){
+ const n=queue.reduce((s,o)=>s+o.ms.length,0),l=lost();
+ $('sync').textContent=t||(l?'Google signed you out'+(n?`. ${n} not saved yet`:''):n?`Saving ${n} to Gmail`:oops||(live?'Saved to Gmail':''));
+ $('gmail').firstChild.textContent=l?'Sign in again':live?'Add account':'Connect Gmail';$('gmail').classList.toggle('beat',!!l);
+ $('gmail').disabled=loading;$('leave').style.display=live?'':'none';$('auto').style.display=live?'none':''}
+// One call to Gmail. Waits and tries again when Gmail says slow down or the network drops.
+async function api(a,path,body){
+ for(let i=0;;i++){
+  if(!a.token)throw{out:true};
+  const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+a.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  if(r?.ok)return body?null:r.json();
+  if(r?.status===401){a.token=null;throw{out:true}}
+  const why=r?(await r.json().catch(()=>({}))).error?.errors?.[0]?.reason||'':'';
+  if(r&&r.status!==429&&r.status<500&&!/ateLimit|quota/.test(why))throw{no:true,why};
+  if(i>5)throw{later:true};
+  await wait(1000*2**i+R()*500)}}
+// Changes go out one at a time and in order, so an undo can never overtake the thing it undoes.
+function tell(ms,kind,back){const op=OPS[kind];if(!op)return;const add=op[back?1:0],del=op[back?0:1],key=kind+!!back;oops='';
+ for(const a of accts){const mine=ms.filter(m=>accts[m.acc]===a);
+  for(const m of mine){const q=queue[queue.length-1];if(q&&!q.sent&&q.a===a&&q.key===key&&q.ids.length+m.ids.length<=1000){q.ids.push(...m.ids);q.ms.push(m)}else queue.push({a,key,add,del,ids:[...m.ids],ms:[m]})}}
+ sync2();pump()}
+async function pump(){
+ if(pumping)return;pumping=true;
+ while(queue.length){const o=queue[0];
+  if(!o.a.token)break;
+  await wait(120);o.sent=true; // a moment for quick keys to join the same call
+  try{for(let i=0;i<o.ids.length;i+=1000)await api(o.a,'messages/batchModify',{ids:o.ids.slice(i,i+1000),addLabelIds:o.add,removeLabelIds:o.del});queue.shift()}
+  catch(e){if(e.out)break;if(e.later){sync2('Can’t reach Gmail. Trying again');await wait(10000);continue}queue.shift();oops=`Gmail refused ${o.ms.length} change${o.ms.length>1?'s':''}`}
+  sync2();await wait(600)}
+ pumping=false;sync2()}
+const drained=async()=>{pump();while(queue.length){if(lost())return false;await wait(100)}return true};
+// Everything in the inbox, grouped into conversations, then the newest ROUND of them with sender, subject and preview.
+async function fetchInbox(a){
+ const by=new Map();let page='';
+ for(let i=0;i<10;i++){const r=await api(a,'messages?labelIds=INBOX&maxResults=500'+(page&&'&pageToken='+encodeURIComponent(page)));
+  for(const m of r.messages||[]){if(!by.has(m.threadId))by.set(m.threadId,[]);by.get(m.threadId).push(m.id)}
+  if(!(page=r.nextPageToken))break}
+ const names={};for(const l of (await api(a,'labels')).labels||[])if(l.type==='user')names[l.id]=l.name.replace(/,/g,' ');
+ return{a,names,all:[...by.values()]}}
+async function fill(box,ids,step){
+ const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
+ const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate;step();
+ return{acc:0,box,ids,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
+// Loads every account in `from` and starts a round with it. Until it succeeds, the game on screen stays as it was.
+async function loadMail(from){
+ let next=0;
+ if(loading)return;loading=true;oops='';
+ try{
+  if(!await drained())return;
+  sync2('Reading your inbox');const boxes=await Promise.all(from.map(fetchInbox)),todo=[],each=Math.ceil(ROUND/boxes.length);
+  for(const b of boxes)for(const ids of b.all.slice(0,each))todo.push([b,ids]);
+  const total=boxes.reduce((s,b)=>s+b.all.length,0);
+  if(!todo.length){oops='Your inbox is already empty';return}
+  let done=0;const out=[],step=()=>{if(++done%10===0||done===todo.length)sync2(`Loading ${done} of ${todo.length}`)};
+  await Promise.all(Array.from({length:8},async()=>{while(next<todo.length){const i=next++;try{out.push(await fill(...todo[i],step))}catch(e){if(!e.no)throw e;step()}}})); // an email deleted meanwhile is skipped
+  if(!out.length){oops='Couldn’t read your inbox';return}
+  accts=from;out.forEach(m=>{m.acc=boxes.indexOf(m.box)});out.sort((x,y)=>y.date-x.date);
+  rest=total-out.length;ACC=accts.map(a=>({n:a.email,a:a.email,pre:0}));source=out;live=true;
+  reset();size();render(true);list.focus()
+ }catch(e){next=1e9;oops=e.out?'Google signed you out. Connect again':'Couldn’t load your mail. Try again'}
+ finally{loading=false;sync2()}}
+let gis=null;const google_=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gis=null;s.remove();no()};document.head.append(s)}));
+// Opens Google's sign-in window. `again` signs an account back in after its hour is up and keeps the round going.
+async function connect(){
+ if(loading)return;const again=lost();
+ try{await google_()}catch{oops='Couldn’t reach Google';sync2();return}
+ const fail=t=>{oops=t;sync2()};
+ google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:SCOPE,
+  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Your browser blocked Google’s window':'Sign-in was closed'),
+  callback:async r=>{
+   if(r.error)return fail('Google didn’t allow the sign-in');
+   if(!(r.scope||'').split(' ').includes(SCOPE))return fail('Combox needs the Gmail box ticked');
+   const a={token:r.access_token,email:''};try{a.email=(await api(a,'profile')).emailAddress}catch{return fail('Couldn’t reach Gmail')}
+   const old=accts.find(x=>x.email===a.email);
+   if(old){old.token=a.token;oops='';sync2();pump();return}
+   if(again)return fail('That was a different account. Sign in to '+again.email);
+   loadMail([...accts,a])}
+ }).requestAccessToken(again?{prompt:'',login_hint:again.email}:{})}
+async function leave(){if(loading)return;if(!await drained()&&$('leave').firstChild.textContent!=='Leave without saving?'){$('leave').firstChild.textContent='Leave without saving?';return}
+ $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();list.focus()}
+const restart=()=>{if(live)loadMail(accts);else{reset();size();render(true);say('again',2);list.focus()}};
+// Only testers can sign in for now, so the button stays hidden until someone opens the page with #gmail once.
+if(location.origin==='https://combox.email'||location.hostname==='localhost'){if(location.hash==='#gmail')setting('gmail',true);if(mem.settings?.gmail){$('gmail').style.display='';google_().catch(()=>{})}}
+$('gmail').onclick=()=>{if(composing)reply(false);connect()};$('leave').onclick=leave;
+addEventListener('beforeunload',e=>{if(queue.length)e.preventDefault()});
 size();reset();size();render(true);curY=mail.find(m=>m.id===cur).ty;addEventListener('resize',()=>{size();render(!composing)});document.fonts?.ready.then(()=>{size();render(true)});
 list.focus();requestAnimationFrame(frame);
 }
