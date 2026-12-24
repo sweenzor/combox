@@ -48,15 +48,6 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 - Scores, sound and juice are kept in this browser only (`localStorage`, key `combox`).
 - If you change the scoring, raise `RULES` in `src.html`. The board starts fresh, and the old scores stay stored under the old number.
 
-## Everyone's streaks
-
-- The public board ranks days in a row at inbox zero. How you get there doesn't matter: select all and Done counts in full. **Watch it play** doesn't count.
-- Reach zero, then join with three initials. There is no login. Nothing is sent before you join.
-- The board stores your initials, your current and longest streak, the last day you reached zero, when you joined, and a scrambled key. The key itself stays in your browser. **Copy my code** moves it to another one.
-- A day is your own calendar day. Miss one and the streak starts again at 1.
-- `hosting/worker.js` is the server and `hosting/streak.js` its rules. Test the rules with `node --test hosting/*.mjs`.
-- To remove someone, open the `combox` Worker's Durable Object in the Cloudflare dashboard, choose Data Studio, open the object named `board`, and run `DELETE FROM players WHERE initials = 'ABC'`. That removes everyone with those initials, so check with a `SELECT` first.
-
 ## Change it
 
 Edit `src.html`, then run `python3 build.py` (Python standard library only) to rebuild `index.html`.
@@ -65,6 +56,15 @@ Edit `src.html`, then run `python3 build.py` (Python standard library only) to r
 - `fonts/`: Departure Mono, Inter and Geist Mono, each with its license.
 
 The combo names come from Unreal Tournament 2004 and the shape names from Super Hexagon. The sounds and voices are our own; nothing is copied from either game.
+
+## Everyone's streaks
+
+- The public board ranks days in a row at inbox zero. How you get there doesn't matter: select all and Done counts in full. **Watch it play** doesn't count.
+- Reach zero, then join with three initials. There is no login. Nothing is sent before you join.
+- The board stores your initials, your current and longest streak, the last day you reached zero, when you joined, and a scrambled key. The key itself stays in your browser. **Copy my code** moves it to another one.
+- A day is your own calendar day. Miss one and the streak starts again at 1.
+- `hosting/worker.js` is the server and `hosting/streak.js` its rules. Test the rules with `node --test hosting/*.mjs`.
+- To remove someone, open the `combox` Worker's Durable Object in the Cloudflare dashboard, choose Data Studio, open the object named `board`, and run `DELETE FROM players WHERE initials = 'ABC'`. That removes everyone with those initials, so check with a `SELECT` first.
 
 ## License
 
