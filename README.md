@@ -34,7 +34,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | Undo | Reverses Done, Trash and Spam, newest first. It keeps going past the round, and still works on your next visit |
 
 - Replying isn't built yet, and **Watch it play** is off, so it can never act on real mail.
-- **Add account** plays several accounts at once, one bar each.
+- **Add account** plays several accounts at once, one bar each, next to the labels.
 - Google signs you out after about an hour. The game keeps your changes and saves them when you sign in again.
 - Google sign-in doesn't work on a local copy. The demo does, and tests use a stand-in for Google.
 
@@ -51,8 +51,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects. Six make a hexagon. Try a seventh |
 | `Z` | Undo |
 | `J` `K` | Move |
-| `F` | Focus on this email's bar, and again to see everything |
-| `B` | Switch the bars between accounts and labels |
+| `F` | Focus on this email's label, or its account if it has no label. Again to see everything |
 
 ## Rules
 
@@ -85,10 +84,11 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 
 ## The bars across the top
 
-- Each bar is an account or a label. `B`, or the **Bars** button, switches between them.
+- Every account has a bar, and the biggest labels sit next to them. Label names have a box around them, like the tags on the emails.
+- An email fills its account's bar and one bar for each of its labels. If two accounts use the same label name, they share that bar.
+- The row holds nine bars, or five on a phone. Smaller labels get no bar, but their mail still counts in its account.
 - Click a bar, or press `Option+1` to `Option+9`, to focus on it: the list shows only that mail and the bar grows. Click it again, or press `F` or `Option+0`, to go back.
-- An email with several labels fills every one of its bars. The biggest labels get their own bar, and the rest share "Everything else" with unlabelled mail.
-- Switching or focusing never touches the combo, the score or the fuse.
+- Focusing never touches the combo, the score or the fuse.
 
 ## Change it
 
