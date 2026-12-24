@@ -6,7 +6,8 @@
   "workers_dev": false,
   "preview_urls": false,
   "compatibility_date": "2026-12-20",
-  "build": { "command": "mkdir -p dist && cp index.html hosting/about.html hosting/privacy.html hosting/favicon.svg hosting/favicon.ico hosting/apple-touch-icon.png hosting/_headers dist/" },
+  // The last step writes the fingerprint of the game's script into the content security policy. See tools/stamp.mjs.
+  "build": { "command": "mkdir -p dist && cp index.html hosting/about.html hosting/privacy.html hosting/favicon.svg hosting/favicon.ico hosting/apple-touch-icon.png hosting/_headers dist/ && node tools/stamp.mjs dist" },
   "main": "hosting/worker.js",
   // Only /api/ runs code. Everything else is a static file, which is free and has no daily limit.
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
