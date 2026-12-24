@@ -21,6 +21,8 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects |
 | `Z` | Undo |
 | `J` `K` | Move |
+| `F` | Focus on this email's bar, and again to see everything |
+| `B` | Switch the bars between accounts and labels |
 
 ## Rules
 
@@ -47,6 +49,13 @@ Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the
 - The fuse waits while the scores are open.
 - Scores, sound and juice are kept in this browser only (`localStorage`, key `combox`).
 - If you change the scoring, raise `RULES` in `src.html`. The board starts fresh, and the old scores stay stored under the old number.
+
+## The bars across the top
+
+- Each bar is an account or a label. `B`, or the **Bars** button, switches between them.
+- Click a bar, or press `Option+1` to `Option+9`, to focus on it: the list shows only that mail and the bar grows. Click it again, or press `F` or `Option+0`, to go back.
+- An email with several labels fills every one of its bars. The biggest labels get their own bar, and the rest share "Everything else" with unlabelled mail.
+- Switching or focusing never touches the combo, the score or the fuse.
 
 ## Change it
 
