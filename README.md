@@ -8,13 +8,18 @@ Open `index.html` in a browser. It is one self-contained page with a made-up inb
 
 Cloudflare Workers serves `index.html` as a static page. `wrangler.jsonc` is the setup, and `hosting/_headers` limits what the page may load. Run `npx wrangler dev` to try it locally, streak board included. If the page ever needs to contact another site, allow that site in `hosting/_headers`.
 
+The page may run one script: its own. Each build, `tools/stamp.mjs` writes that script's fingerprint (SHA-256) into the policy in place of `SCRIPT_HASH`, and the browser refuses any other inline script, so code that slipped in from an email would not run. Two things follow:
+
+- Don't put `onclick=` and the like in the HTML. Set handlers from the script. The build stops if it finds one.
+- Cloudflare must serve the page byte for byte. Leave Rocket Loader, Auto Minify and Email Address Obfuscation off for combox.email, or the fingerprint stops matching and the game won't start.
+
 ## Public pages
 
 `hosting/about.html` and `hosting/privacy.html` are served at `/about` and `/privacy`. Google's review of the Gmail permission relies on both, so update them whenever the game reads, stores or sends something new.
 
 ## Real Gmail
 
-The first screen offers **Add your Gmail account** or **Play demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email or a local `npx wrangler dev`. The screen tells everyone else to text for an invite.
+The first screen offers **Add your Gmail account** or **Play demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email. The screen tells everyone else to text for an invite.
 
 - **Private:** your browser talks straight to Google. Sign-ins stay in memory and are gone when the tab closes, and no mail is stored or sent anywhere else.
 - **Undo after the round:** the browser keeps a record of every change made in Gmail (`localStorage`, key `combox-log`): the account, the action, the time, and Gmail's IDs for the conversations and messages. It never holds a sender, subject or any text. `Z` on the end screen, or with nothing left to undo in the round, reverses the newest change in it and loads the round again. Entries last 30 days, which is how long Gmail keeps Trash and Spam, and **Leave Gmail** deletes the record. If you change what it stores, update `hosting/privacy.html`.
@@ -31,7 +36,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 - Replying isn't built yet, and **Watch it play** is off, so it can never act on real mail.
 - **Add account** plays several accounts at once, one bar each.
 - Google signs you out after about an hour. The game keeps your changes and saves them when you sign in again.
-- To try it locally, run `npx wrangler dev` and open `http://localhost:8787/#gmail`.
+- Google sign-in doesn't work on a local copy. The demo does, and tests use a stand-in for Google.
 
 ## Keys
 
