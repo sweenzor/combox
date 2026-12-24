@@ -528,9 +528,9 @@ addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
  if(e.repeat&&k!=='j'&&k!=='k')return;
+ if(k==='b'||k==='f'){press(k);e.preventDefault();return}
  if(k==='escape'){mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
- if(k==='b'||k==='f'){press(k);e.preventDefault();return}
  if('esxzrjk#'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
