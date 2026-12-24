@@ -700,6 +700,7 @@ addEventListener('pagehide',bank);document.addEventListener('visibilitychange',(
 let everyone=false,asked=0,lastMe=null;const online=/^https?:$/.test(location.protocol),boardSay=t=>board.querySelector('p').textContent=t,days=n=>n+(n===1?' day':' days');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const streak=()=>{const s=load().streak;return s&&typeof s==='object'?s:{}},setStreak=o=>{const s={...streak(),...o};mem.streak=s;keep()};
+const BUSY='Too many requests from your network. Try again in a minute.';
 async function boardApi(path,method='GET',body,key=streak().key){const r=await fetch('/api/streaks'+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
  let data=null;try{data=await r.json()}catch{}if(!data)throw Error('no board here');return{status:r.status,...data}}
 // Sends today's zero if the board doesn't have it yet. If that fails, it is tried again when the page or the board is next opened.
@@ -709,7 +710,7 @@ const endButton=()=>{const b=$('toall'),{key}=streak();b.hidden=!online||demo||l
 function hitZero(){lastMe=null;if(!demo&&!live){setStreak({zero:today()});syncDay().then(endButton)}endButton()}
 function view2(all){everyone=all;asked++;$('tabs').hidden=!online;$('mine').setAttribute('aria-pressed',!all);$('all').setAttribute('aria-pressed',all);$('boardh').textContent=all?'Everyone’s streaks':'Best scores';$('join').hidden=$('code').hidden=true;$('code').firstChild.textContent='Copy my code';$('wipe').style.visibility='hidden'}
 async function drawAll(note){view2(true);const mine=asked,table=board.querySelector('table');table.textContent='';boardSay('Loading…');await syncDay();let r;
- try{r=await boardApi('');if(!Array.isArray(r.top))throw 0}catch{if(mine===asked)boardSay('Can’t reach the board right now. Your own scores are safe.');return}
+ try{r=await boardApi('');if(!Array.isArray(r.top))throw 0}catch{if(mine===asked)boardSay(r?.status===429?BUSY:'Can’t reach the board right now. Your own scores are safe.');return}
  if(mine!==asked)return;const s=streak();lastMe=r.me;if(s.key&&!r.me)setStreak({key:undefined,sent:undefined});
  const row=(place,q,you)=>`<tr${you?' class="now"':''}><td>${place?+place:'–'}</td><td>${String(q.initials).replace(/[^A-Z]/g,'')}</td><td>${days(+q.streak)}</td><td>${days(+q.longest)}</td></tr>`;
  table.innerHTML=r.top.length||r.me?'<tr><th>#</th><th>Player</th><th>In a row</th><th>Longest</th></tr>'+r.top.map(q=>row(q.place,q,q.you)).join('')+(r.me&&!r.top.some(q=>q.you)?row(r.me.place,r.me,true):''):'';
@@ -719,11 +720,11 @@ async function drawAll(note){view2(true);const mine=asked,table=board.querySelec
 $('mine').onclick=()=>drawBoard();$('all').onclick=()=>drawAll();
 $('toall').onclick=()=>{drawAll();board.showModal()};
 $('join').onsubmit=async e=>{e.preventDefault();const f=$('join').firstChild,v=f.value.trim(),s=streak(),mine=asked;
- try{if(/^[0-9a-f]{32}$/i.test(v)){const key=v.toLowerCase(),r=await boardApi('','GET',null,key);if(r.me){f.value='';setStreak({key,sent:undefined});if(mine===asked)drawAll()}else if(mine===asked)boardSay('That code isn’t on the board.');return}
+ try{if(/^[0-9a-f]{32}$/i.test(v)){const key=v.toLowerCase(),r=await boardApi('','GET',null,key);if(r.me){f.value='';setStreak({key,sent:undefined});if(mine===asked)drawAll()}else if(mine===asked)boardSay(r.status===429?BUSY:'That code isn’t on the board.');return}
   if(s.zero!==today()){boardSay('Reach inbox zero today to join.');return}
   const b=$('join').lastChild;b.disabled=true;let r;try{r=await boardApi('/join','POST',{initials:v,day:s.zero},null)}finally{b.disabled=false}
   if(r.key){f.value='';setStreak({key:r.key,sent:s.zero});lastMe=r.me;endButton();if(mine===asked)drawAll()}
-  else if(mine===asked)boardSay(r.status===422?'Use three letters, A to Z. A few combinations aren’t allowed.':r.status===429?'Too many people joined from your network. Try again in an hour.':'That didn’t work. Try again.')}
+  else if(mine===asked)boardSay(r.status===422?'Use three letters, A to Z. A few combinations aren’t allowed.':r.error==='too many requests'?BUSY:r.status===429?'Too many people joined from your network. Try again in an hour.':'That didn’t work. Try again.')}
  catch{if(mine===asked)boardSay('Can’t reach the board right now. Try again in a moment.')}};
 $('code').onclick=async()=>{const k=streak().key,b=$('code').firstChild;try{await navigator.clipboard.writeText(k);b.textContent='Copied'}catch{boardSay('Your code: '+k)}};
 async function leaveBoard(){const b=$('wipe').firstChild;if(b.textContent==='Leave the board'){b.textContent='Really leave?';return}

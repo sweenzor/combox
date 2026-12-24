@@ -108,6 +108,7 @@ The stars are a homage to [Super Hexagon](https://superhexagon.com) by Terry Cav
 - The board stores your initials, your current and longest streak, the last day you reached zero, when you joined, and a scrambled key. The key itself stays in your browser. **Copy my code** moves it to another one.
 - A day is your own calendar day. Miss one and the streak starts again at 1.
 - `hosting/worker.js` is the server and `hosting/streak.js` its rules. Test the rules with `node --test hosting/*.mjs`.
+- One network can make about 30 board requests a minute and join 10 times an hour. The first limit is `ratelimits` in `wrangler.jsonc`, the second is in `hosting/worker.js`. Refused requests never reach the database, but they still count toward Cloudflare's daily allowance.
 - To remove someone, open the `combox` Worker's Durable Object in the Cloudflare dashboard, choose Data Studio, open the object named `board`, and run `DELETE FROM players WHERE initials = 'ABC'`. That removes everyone with those initials, so check with a `SELECT` first.
 
 ## Analytics

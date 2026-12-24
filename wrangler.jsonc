@@ -12,5 +12,8 @@
   // Only /api/ runs code. Everything else is a static file, which is free and has no daily limit.
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "STREAKS", "class_name": "StreakBoard" }] },
+  // How many /api/ requests one network can make a minute. Cloudflare counts roughly, and separately in each of its locations.
+  // The namespace_id is just a number no other Worker in the same Cloudflare account uses.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "20261224", "simple": { "limit": 30, "period": 60 } }],
   "exports": { "StreakBoard": { "type": "durable-object", "storage": "sqlite" } }
 }
