@@ -34,7 +34,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | Undo | Reverses Done, Trash and Spam, newest first. It keeps going past the round, and still works on your next visit |
 
 - Replying isn't built yet, and **Watch it play** is off, so it can never act on real mail.
-- **Add account** plays several accounts at once, one bar each.
+- **Add account** plays several accounts at once, one bar each, next to the labels.
 - Google signs you out after about an hour. The game keeps your changes and saves them when you sign in again.
 - Google sign-in doesn't work on a local copy. The demo does, and tests use a stand-in for Google.
 
@@ -46,13 +46,11 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | `#` | Trash |
 | `!` | Spam. Scores the same as Done |
 | `H` | Later. Moves it to the end of the list: no points, no combo, and the fuse keeps burning |
-| `X`, `Shift+J`, `Cmd+A` | Select. `E` on a selection sets off a chain reaction |
+| `X`, `Shift+J` | Select. `E` on a selection sets off a chain reaction |
 | `R` | Reply. `Cmd+Enter` or the Send button sends it; counts triple |
 | `S` | Star. Not a kill: each star adds a side to the shape and stacks effects. Six make a hexagon. Try a seventh |
 | `Z` | Undo |
 | `J` `K` | Move |
-| `F` | Focus on this email's bar, and again to see everything |
-| `B` | Switch the bars between accounts and labels |
 
 ## Rules
 
@@ -69,7 +67,7 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 | Wicked Sick | 50% | 30 |
 
 - Emails cleared in one blast, or within 1.5 seconds of each other, are a multi-kill. Double starts at 2 emails. Holy Shit takes 25% of the inbox, or 8 emails if that is more.
-- **Total wipeout:** select everything that is left (`Cmd+A`) and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
+- **Total wipeout:** select everything that is left and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
 - **Speed bonus:** reaching inbox zero adds up to double your points. It shrinks with time and is gone at 2 seconds per email (at least 40 seconds). The clock runs from your first key to your last one, so explosions are free.
 - The music starts at 130 BPM and gains 10 with each combo level, up to 190 at Wicked Sick. It keeps climbing past that, to 220. A total wipeout goes straight to 220.
 - The track changes as it speeds up: trance, drum & bass from Dominating, hardcore from Godlike, breakcore past Wicked Sick, and metal for a total wipeout. Tracks share one clock and one set of chords, so each blends into the next over two bars. A big blast cuts straight to the new track on the drop.
@@ -85,10 +83,11 @@ The first screen offers **Add your Gmail account** or **Play demo**. Only accoun
 
 ## The bars across the top
 
-- Each bar is an account or a label. `B`, or the **Bars** button, switches between them.
-- Click a bar, or press `Option+1` to `Option+9`, to focus on it: the list shows only that mail and the bar grows. Click it again, or press `F` or `Option+0`, to go back.
-- An email with several labels fills every one of its bars. The biggest labels get their own bar, and the rest share "Everything else" with unlabelled mail.
-- Switching or focusing never touches the combo, the score or the fuse.
+- Every account has a bar, and so does every label with more than 10 emails when the round starts. Label names have a box around them, like the tags on the emails.
+- An email fills its account's bar and one bar for each of its labels. If two accounts use the same label name, they share that bar.
+- Smaller labels get no bar, but their mail still counts in its account. The row holds nine bars, or five on a phone, so if more labels qualify, the biggest win.
+- Click a bar to focus on it: the list shows only that mail and the bar grows. Click it again, or **All mail**, to go back.
+- Focusing never touches the combo, the score or the fuse.
 
 ## Change it
 
