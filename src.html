@@ -23,8 +23,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 .chip:hover{border-color:var(--mut);color:var(--hi)}
 #auto{background:var(--fill);border-color:var(--fill);color:var(--on);font-weight:600}#auto:hover{background:var(--hi);color:var(--on)}
 .gap{flex:1}
+#bars button{position:fixed;z-index:7;top:0;left:0;height:var(--bh)}#bars button:focus-visible{outline-offset:-6px}#bars button:hover{background:#fff3cf12}
 #main{flex:1;min-height:0;display:flex;gap:24px}
-#left{flex:1;display:flex;flex-direction:column}
+#left{position:relative;flex:1;display:flex;flex-direction:column}
+#flag{display:none;position:absolute;right:0;bottom:4px;padding:0 18px 0 10px;background:var(--fill);color:var(--on);font:11px/22px var(--pix);text-transform:uppercase;white-space:nowrap;pointer-events:none;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%)}.hexm #flag{display:block}.hexm #foot{margin-right:176px}
 #list{position:relative;flex:1;min-height:0;border:1px solid var(--mut);overflow:hidden;outline:none;touch-action:pan-y;background:rgb(11 8 5/var(--lo,.82))}
 #cur{position:absolute;left:0;right:0;top:0;height:var(--rh);background:var(--fill)}
 .row{position:absolute;left:0;right:0;top:0;height:var(--rh);display:flex;align-items:center;gap:12px;padding:0 0 0 14px;color:var(--hi);font-weight:500;will-change:transform;white-space:nowrap;cursor:default}
@@ -57,14 +59,14 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #cn{display:flex;align-items:flex-end;gap:12px;font-family:var(--pix);color:var(--fill);line-height:.8}
 #cnum{font-size:88px;display:inline-block;transform-origin:0 100%}#cx{font-size:33px;color:var(--mut)}
 #cl{display:flex;justify-content:space-between;margin-top:12px;color:var(--mut);font-variant-numeric:tabular-nums}#cl b{font:500 13px var(--mono);color:var(--hi)}
-#deck{display:flex;gap:12px;margin-top:8px;height:18px;font:12px/18px var(--mono);color:var(--mut);white-space:nowrap}#deck b{font-weight:500;color:var(--hi)}#fxn{background:var(--fill);color:var(--on);padding:0 6px}#fxn:empty{display:none}#stk{margin-left:auto;color:var(--hi)}
+#deck{display:flex;gap:12px;margin-top:8px;height:18px;font:12px/18px var(--mono);color:var(--mut);white-space:nowrap}#deck b{font-weight:500;color:var(--hi)}#bpm{min-width:0;overflow:hidden;text-overflow:ellipsis}#fxn,#stk{flex:none}#fxn{background:var(--fill);color:var(--on);padding:0 6px}#fxn:empty{display:none}#stk{margin-left:auto;color:var(--hi)}
 #heat{height:6px;margin-top:6px;border:1px solid var(--line)}#heat i{display:block;height:100%;background:var(--fill);transform-origin:0 0}
 #end{position:fixed;inset:0;z-index:8;display:none;place-content:center;justify-items:center;text-align:center;color:var(--on);padding:20px}
 #end.on{display:grid}.wiped #end h1{line-height:1.12}#end p{font:400 clamp(20px,3.4vw,44px)/1.2 var(--pix);margin:20px 0 0}#end h1{font:400 clamp(44px,12vw,176px)/.86 var(--pix);margin:0}
 #end>*{animation:slam .45s cubic-bezier(.2,1.6,.4,1) both}#end dl{animation-delay:.35s;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px;margin:36px 0}#end button{animation-delay:.6s;background:var(--on);color:var(--hi);font-weight:600;font-size:16px;height:48px;padding:0 24px;border-radius:2px}
 #end dt{font-size:14px;font-weight:500}#end dd{margin:0;font:44px/1.1 var(--pix)}
 @keyframes slam{from{transform:scale(2.6);opacity:0}}
-#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
+#sync{font-size:12px;color:var(--hi);padding:0 4px;font-variant-numeric:tabular-nums}#gmail.beat{background:var(--fill);color:var(--on)}#best.beat{border-color:var(--fill)}#best.beat b{background:var(--fill);color:var(--on)}
 #board{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:22px 24px;border:1px solid var(--fill);border-radius:2px;background:#110b04;color:var(--tx)}#board::backdrop{background:#0b0805b3}
 #board h2{font:400 33px/1 var(--pix);color:var(--fill);margin:0 0 14px}#board p{margin:12px 0 0;color:var(--mut)}#board table{width:100%;border-collapse:collapse;font:13px/30px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #board th{font-weight:400;color:var(--mut);text-align:right;padding:0 0 0 12px}#board td{text-align:right;padding:0 0 0 12px;border-top:1px solid var(--line)}#board td:nth-child(2){color:var(--hi)}#board tr>:first-child{text-align:left;padding-left:8px}#board tr>:last-child{padding-right:8px}#board tr.now td{background:#3a270a;color:var(--hi)}
@@ -75,16 +77,17 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 @media(max-width:760px){:root{--rh:52px}#lights,#read,#cl,#heat,#deck,.age,.row .tag,.desk0,#chips,.gap,.wide{display:none!important}#top .chip{flex:auto;justify-content:center;white-space:nowrap}#top .chip>span{padding:0 5px}#app{padding-inline:10px;gap:8px;padding-bottom:10px}
 #main{flex-direction:column;gap:8px}#side{width:100%;flex-direction:row;align-items:center;gap:8px}#lane{right:-10px}.lane{margin-right:10px}.who{width:84px}.row{gap:8px;padding-left:12px}
 #wpm,#cbar kbd{display:none}.reply #read{display:block!important;position:fixed;left:10px;right:10px;top:calc(var(--bh) + 10px);z-index:7;background-color:#0b0805}.reply #side{width:100%}#keys{order:2;flex:1;padding:0;grid-template-columns:repeat(5,1fr);gap:6px}#keys button{height:44px;border:1px solid var(--line);justify-content:center;font-size:12px;color:var(--hi)}#keys kbd{display:none}#keys button.pc{display:none}
-#combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}}
+#combo{margin:0;padding:0;width:84px}#cnum{font-size:44px}#cx{font-size:16px}#cn{gap:5px}.chip{height:32px;line-height:30px}#foot{white-space:normal;line-height:16px;height:34px}.hexm #foot{margin-right:0}#flag{bottom:42px}}
 @media(max-height:740px) and (min-width:761px){#cnum{font-size:55px}#read{min-height:150px}#side{gap:10px}}
 @media(prefers-reduced-motion:reduce){#end>*{animation:none}kbd{transition:none}}
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<div id="bars" role="group" aria-label="Focus on one account or label"></div>
 <div id="app">
-<div id="top"><span id="chips" style="display:contents"></span><span class="gap"></span>
-<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
-<div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div></div>
+<div id="top"><span id="chips" style="display:contents"></span><button class="chip" id="by" type="button" title="B"><span>Bars: accounts</span></button><span class="gap"></span>
+<button class="chip" id="best" type="button" aria-haspopup="dialog"><span>Best</span><b>0</b></button><button class="chip" id="snd" type="button"><span>Sound on</span></button><button class="chip" id="juice" type="button"><span>Juice: max</span></button><button class="chip desk" id="again" type="button"><span>Start over</span></button><span id="sync" role="status"></span><button class="chip" id="gmail" type="button" style="display:none"><span>Connect Gmail</span></button><button class="chip" id="leave" type="button" style="display:none"><span>Leave Gmail</span></button><button class="chip" id="auto" type="button"><span>Watch it play</span></button></div>
+<div id="main"><div id="left"><div id="list" tabindex="0" role="listbox" aria-label="Inbox"><div id="cur"></div><div id="rows"></div><canvas id="lane" aria-hidden="true"></canvas><div id="none"></div></div><div id="foot"></div><div id="flag">Super Hexagon mode</div></div>
 <div id="side"><div id="read"><dl><dt>From</dt><dd id="rf"></dd><dt>To</dt><dd id="rt"></dd><dt>Sent</dt><dd id="rs"></dd></dl><p id="rx"></p><textarea id="ta" aria-label="Reply" placeholder="Type a reply"></textarea><div id="pow"><i></i></div><div id="cbar"><button type="button" id="sendb">Send<kbd>⌘↩</kbd></button><button type="button" id="cancb">Cancel<kbd>Esc</kbd></button><span id="wpm"></span></div><div id="mir"></div></div>
 <div id="keys"></div>
 <div id="combo"><div id="cn"><span id="cnum">0</span><span id="cx">×1</span></div><div id="cl"><span id="rank">Combo</span><span>Score <b id="score">0</b></span></div><div id="heat"><i></i></div><div id="deck"><b id="bpm"></b><span id="fxn"></span><span id="stk"></span></div></div></div></div></div>
@@ -93,11 +96,11 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 <div id="end" role="status"><h1>INBOX<br>ZERO</h1><p id="verdict"></p><dl id="stats"></dl><button type="button" id="replay">Fill it up and go again</button><button type="button" id="toall" hidden></button></div>
 <script>
 {
-// ---------- made-up mail: account | who | subject | text | label | minutes ago | unread
+// ---------- made-up mail: account | who | subject | text | labels | minutes ago | unread
 const RAW=`0|GitHub|[tugboat] PR #19: Dark theme palette|@diego requested your review on this pull request.||7|1
 0|Tom, me|Sync engine: history gaps after sleep|When the laptop sleeps for more than a week Gmail drops the history id.||12|0
 1|Platformer|The week the feeds broke|A look at what happened when three ranking changes landed at once.|Reading|22|1
-2|GitHub, me|[tugboat] PR #12: Add split inbox tabs|@priya approved these changes.|Beta|26|1
+2|GitHub, me|[tugboat] PR #12: Add split inbox tabs|@priya approved these changes.|Beta, Launch plan|26|1
 0|Nadia, Tom, me, Priya|Pricing for teams: proposal v3|Okay, v3 is in the doc. Per seat at $30 with a 3-seat minimum. Can you say yes or no by Thursday?||29|1
 1|Rachel, me|2026 estimated taxes: Q4 payment due Jan 15|Your Q4 federal estimate is $8,420 and California is $2,110.||36|1
 2|Linear|TUG-151: Space should page the thread view|Priya created TUG-151 and assigned it to you.||38|1
@@ -105,13 +108,13 @@ const RAW=`0|GitHub|[tugboat] PR #19: Dark theme palette|@diego requested your r
 0|Priya Raman|Standup notes Mon Nov 30|Shipped: split tabs, undo. In progress: search operators.||55|0
 2|Linear|TUG-142 assigned to you: Undo stack drops ops|Diego assigned TUG-142 to you.||68|0
 1|Ben, me|Climbing Sunday?|Mission Cliffs at 10? I’ll bring the new rope.||74|1
-0|Jordan, me|Trademark filing: TUGBOAT word mark|The USPTO examiner came back with a likelihood question.|Follow up|80|0
+0|Jordan, me|Trademark filing: TUGBOAT word mark|The USPTO examiner came back with a likelihood question.|Follow up, Launch plan|80|0
 2|Vercel|Deployment ready: tugboat-site (main)|Your deployment is live at tugboat.dev.||88|0
 0|Diego, me|Perf numbers from the new list renderer|Scrolling 50k threads now holds 120fps on the M3.||95|1
 1|The Pragmatic Engineer|How fast teams do code review|Survey results from 1,200 engineers on review latency.|Reading|104|1
 0|Diego, me|Font rendering on non-retina displays|Inter looks a bit thin at 1x. Trying a 0.2px stroke boost.||125|1
 0|Figma|Nadia commented on Pricing page|“Can the middle column be the loud one?”||140|1
-1|United Airlines|Your trip to Denver is coming up|Check-in opens tomorrow at 6:40. Seat 14C is still yours.|Travel|150|0
+1|United Airlines|Your trip to Denver is coming up|Check-in opens tomorrow at 6:40. Seat 14C is still yours.|Travel, Family|150|0
 0|Calendar|Updated: Launch review, Thu 14:00|Priya moved this to the big room and added two people.||163|0
 2|GitHub|[tugboat] Nightly build failed|One test timed out on the Mac runner. The rerun passed.||171|1
 1|Dad|Re: wifi printer|It prints now. I turned it off and on, which I had already done.|Family|190|1
@@ -169,7 +172,8 @@ const ALL=RAW.split('\n');{const x=[];for(const l of MORE.split('\n')){const c=l
  // and the usual robot noise
  TITLES.forEach((t,i)=>{const n=40+i*3,k=200+i*4,w=['Priya','Diego','Tom'][i%3];x.push([2,'GitHub',`[tugboat] PR #${n}: ${t}`,`${w} merged this. ${3+i*7%40} files changed.`,'',0],[0,'Linear',`TUG-${k}: ${t}`,`${w} moved this to ${['Done','In progress','In review'][i%3]}.`,'',i%2],[i%2?2:0,'CI',`${i%4?'Passed':'Failed'}: ${t.toLowerCase()}`,i%4?`All checks passed in ${4+i%5} minutes.`:'One check failed. Open the log to see why.','',i%4?0:1])});
  const N=x.length;let q=7,g=890;for(let i=0;i<N;i++){q=(q*73+41)%9973;const[a,who,sub,txt,label,un]=x.splice(q%x.length,1)[0];g+=14+q%47;ALL.push([a,who,sub,txt,label,g,un].join('|'))}}
-const ACC=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+const DEMO=[{n:'Acme',a:'sam@acme.co',pre:24},{n:'Personal',a:'sam@home.example',pre:14},{n:'Side project',a:'hi@tugboat.dev',pre:9}];
+let ACC=DEMO,source=null,live=false; // `source` holds real mail once Gmail is connected; until then the made-up inbox is dealt
 const $=i=>document.getElementById(i),R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2,now=()=>performance.now();
 const C={bg:'#0b0805',hi:'#ffd267',tx:'#efb044',mut:'#c98a30',faint:'#a4742d',line:'#46300f',fill:'#ffc23d',on:'#160d02',hot:'#fff3cf',ember:'#ff7a1f',alt:'#ff8a1f'};
 const calmPref=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,9 +192,9 @@ function bank(){if(!started||demo)return;load();const a=runs().filter(r=>r.id!==
  if(hits>0)a.push({id:runId,score,cleared:hits,total:mail.length,sec:secs(),combo:best,done:!!finale});setRuns(a)}
 {const c=load().settings||{};if([0,1,2].includes(c.juice))juice=c.juice}
 // ---------- state
-let stk=0,hexP=0,hexDir=1,hexR=0,hexV=0,tilt=0,replyId=null,sending=false,ts={n:0,last:0,t0:0,lv:0},sentTo='',cur,view,hist,combo,best,score,hits,started,slips,bestChain,topTier,multi,lastClear,hold,fuse,fuseMax,auto,composing,finale,shownScore,busy=0,round=0;
+let stk=0,sup=false,hexP=0,hexDir=1,hexR=0,hexV=0,tilt=0,replyId=null,sending=false,ts={n:0,last:0,t0:0,lv:0},sentTo='',cur,view,hist,combo,best,score,hits,started,slips,bestChain,topTier,multi,lastClear,hold,fuse,fuseMax,auto,composing,finale,shownScore,busy=0,round=0;
 // `mail` is indexed by id, so its order never changes: `later` is what puts postponed emails at the end of the list.
-const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.acc===view)).sort((a,b)=>a.later-b.later);
+const alive=()=>mail.filter(m=>!m.gone&&(view<0||m.bars.includes(view))).sort((a,b)=>a.later-b.later);
 // Levels and multi-kills are shares of the inbox you start with, so a big one takes more to impress. The minimums keep a small one honest.
 const share=(f,min)=>f.map((v,i)=>Math.max(min[i],Math.round(v*mail.length)));
 let STEP,MSTEP,WIPE,PAR,wiped=false,t0=0,tEnd=0,bonus=0,arming=null;
@@ -207,19 +211,47 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 // UT2004 counts kills within 4 s of each other. Email goes faster than that, so here it is 1.5 s.
 const QUICK=1500;
 const tier=()=>{let i=6;while(i&&combo<STEP[i])i--;return i},mult=()=>[1,2,3,4,6,8,10][tier()];
+// ---------- the bars across the top: one per account, or one per label
+// An email has one account but any number of labels, so `m.bars` lists every bar it fills. Labels past the biggest few share
+// "Everything else" with unlabelled mail, or the bars get too thin to read.
+let by='acc',bars=[];
+function group(){
+ if(by==='acc'){bars=ACC;for(const m of mail)m.bars=[m.acc]}
+ else{const c={},of=m=>m.label?m.label.split(', '):[];for(const m of mail)for(const l of of(m))c[l]=(c[l]||0)+1;
+  const top=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,phone?3:7);bars=[...top,phone?'The rest':'Everything else'].map(n=>({n}));
+  for(const m of mail){m.bars=of(m).map(l=>top.indexOf(l)).filter(i=>i>=0);if(!m.bars.length)m.bars=[top.length]}}
+ const done=ACC.reduce((a,b)=>a+b.pre,0)/mail.length;
+ segs=bars.map((b,i)=>{const a=mail.filter(m=>m.bars.includes(i)).length,k=n(i),pre=a||b.pre?b.pre??Math.round(a*done):1,total=a+pre;return{total,pre,landed:k,shown:pre+k,v:0,flash:0,clear:k===a,size:by==='acc'&&!live?total:Math.sqrt(total)+3,w:0,dim:0}});
+ shares().forEach((w,i)=>segs[i].w=w);
+ $('bars').innerHTML=bars.map((b,i)=>`<button type="button" data-v="${i}"></button>`).join('');
+ $('by').firstChild.textContent='Bars: '+(by==='acc'?'accounts':'labels')}
+// How much of the row each bar gets. The one in focus grows, but leaves the others room for a readable name.
+function shares(){const t=segs.reduce((a,s)=>a+s.size,0),f=view>=0?Math.max(by==='acc'?.5:.4,segs[view].size/t):0,o=view>=0?t-segs[view].size:t;return segs.map((s,i)=>i===view?f:s.size/o*(1-f))}
+function regroup(){if(busy||finale||!mail.some(m=>!m.gone))return;by=by==='acc'?'label':'acc';view=-1;
+ for(const p of P)p.home=null; // bits in flight were heading for bars that no longer exist
+ group();for(const s of segs){s.shown=0;s.flash=.6}S.arm(6);shake(.2);pluck(W/2,14,30);setView(-1)}
+// F: only the bar this email belongs to, then everything again.
+function focusBar(){if(view>=0)setView(-1);else{const m=mail.find(m=>m.id===cur&&!m.gone);if(m)setView(m.bars[0])}}
+const bit=m=>m.bars[R()*m.bars.length|0]; // each shard of an email picks one of its bars
 function reset(){
- round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
+ bank();round++;mail=source?source.map((m,i)=>({...m,id:i,sel:false,gone:false,later:0,marks:Array.from({length:Math.min(4,m.ids.length)},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0})):ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,later:0,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
- segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
- bank();runId=Date.now();demo=false;
- view=-1;cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
+ view=-1;group();
+ runId=Date.now();demo=false;
+ cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sup=false;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0,true);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
  rowsY=0;render(true);
 }
 // ---------- beat
 // The beat is only the soundtrack: it speeds up with the combo and never judges a key press.
 let SPB=60000/130,T0=now();
-const tempo=k=>{const b=beat();SPB=60000/[130,132,134,136,138,140,142][k];T0=now()-b*SPB;sync()};
+// 130 BPM at rest, 10 more per level, then 5 for every shout past Wicked Sick. A total wipeout goes straight to the top.
+const TOPBPM=220,bpm=k=>wiped?TOPBPM:Math.min(TOPBPM,130+k*10+(k>5?more()*5:0));
+// The tempo glides to its new speed in about two seconds, like a pitch fader. `snap` jumps, for a drop or a new run.
+let tempoTo=SPB,glide=0,ticks=0;
+const setSPB=v=>{const b=beat();SPB=v;T0=now()-b*SPB};
+const tempo=(k,snap)=>{tempoTo=60000/bpm(k);glide=Math.abs(Math.log(tempoTo/SPB))/70;if(snap){setSPB(tempoTo);sync()}};
+function slide(){if(SPB===tempoTo||build||hold)return;const x=Math.log(tempoTo/SPB);if(Math.abs(x)<=glide+1e-6){setSPB(tempoTo);sync()}else{setSPB(SPB*Math.exp(Math.sign(x)*glide));if(++ticks%8===0)sync()}}
 // The fuse: 5 s to decide, plus the time it takes to read this email at 240 words a minute.
 const readMs=m=>m?5000+(m.sub+' '+m.txt).split(/\s+/).length*250:8000;
 const relight=m=>{fuse=fuseMax=readMs(m)};
@@ -237,6 +269,12 @@ function recolour(t,f){const k=finale?0:tier(),h=t*.06%360,kk=stk>4&&!finale?6:k
 const VOICE=__VOICE__;
 let vox={},voxEnd=0,voxQ=null,ac,master,soundOn=mem.settings?.sound!==false,step=0,noise,echo,M=null,eq=new Uint8Array(256);
 // Music graph: drums and synths meet in `mix`, then pass a DJ-style effects chain. Every effect starts on the next sixteenth.
+// Two decks, like a DJ. The track that is playing and the one coming in share one clock, one tempo and one set of chords.
+let decks=[],deck=null,mix=null,X=null;
+const MIXLEN=32; // sixteenths: two bars
+// vol is the fader, cut is the low-cut knob
+const fader=(d,vol,cut,t)=>{for(const n of[d.fade,d.dfade,d.hall,d.echo])n.gain.setTargetAtTime(vol,t,.03);for(const f of[d.cut,d.dcut])f.frequency.setTargetAtTime(cut,t,.04)};
+function cutTo(name,t){if(mix){fader(mix.deck,0,20,t);mix=null}deck.name=name;fader(deck,1,20,t)}
 function audio(){
  if(ac){if(ac.state==='suspended')ac.resume();return}
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
@@ -263,6 +301,9 @@ function audio(){
  for(const k in VOICE){const b=atob(VOICE[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(a=>vox[k]=a).catch(()=>{})}
  // the guitar amp: far too much gain into a small speaker
  M.amp=G(1);link(M.amp,F('highpass',110),shape(x=>Math.tanh(x*14)),F('peaking',900,.8),F('lowpass',3600,.9),G(.34),M.mix);
+ decks=[0,1].map(i=>{const d={name:'Trance',synth:G(1),pump:G(1),drums:G(1),hard:G(1),cut:F('highpass',20),dcut:F('highpass',20),fade:G(i?0:1),dfade:G(i?0:1),hall:G(i?0:1),echo:G(i?0:1)};link(d.synth,d.pump,d.cut,d.fade,M.synth);link(d.drums,d.dcut,d.dfade,M.drums);d.hall.connect(M.hall);d.echo.connect(echo);
+  // an amp for kick drums that should not be this loud
+  link(d.hard,shape(x=>Math.tanh(x*7)),F('lowpass',4200),G(.4),d.drums);return d});deck=decks[0];mix=null;
  sync();step=Math.ceil(beat()*4);
 }
 function sync(){if(!M)return;const t=ac.currentTime,b=SPB/1000;M.eL.delayTime.setTargetAtTime(b*.75,t,.05);M.eR.delayTime.setTargetAtTime(b*.75,t,.05);M.flL.frequency.setTargetAtTime(1/(b*4),t,.05)}
@@ -270,9 +311,9 @@ function sync(){if(!M)return;const t=ac.currentTime,b=SPB/1000;M.eL.delayTime.se
 let clk=null,lat=0;
 const at=t=>{const d=ac.currentTime-now()/1000,l=ac.outputLatency||0;if(clk==null||d>clk||d<clk-.1)clk=d;else clk-=2e-7;if(Math.abs(l-lat)>.025)lat=l;return Math.max(ac.currentTime,clk+t/1000-lat)};
 const hz=n=>440*Math.pow(2,(n-69)/12);
-function tone(t,f,d,type,g,o={}){const v=ac.createOscillator(),e=ac.createGain();v.type=type;v.frequency.setValueAtTime(f,t);if(o.to)v.frequency.exponentialRampToValueAtTime(o.to,t+(o.td||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.003));e.gain.exponentialRampToValueAtTime(.0001,t+d);if(o.lp){const q=ac.createBiquadFilter();q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.lp,t);q.frequency.exponentialRampToValueAtTime(o.lpTo||200,t+d);v.connect(q);q.connect(e)}else v.connect(e);e.connect(o.bus||master);if(o.echo)e.connect(echo);v.start(t);v.stop(t+d+.03)}
-function hiss(t,d,g,f,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;s.loop=true;q.type=o.type||'highpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);q.Q.value=o.q||.8;if(o.rise){e.gain.setValueAtTime(.001,t);e.gain.exponentialRampToValueAtTime(g,t+d);e.gain.setTargetAtTime(0,t+d,.01)}else{e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0001,t+d)}s.connect(q);q.connect(e);e.connect(o.bus||master);if(o.hall)e.connect(M.hall);s.start(t,R()*.4);s.stop(t+d+.06)}
-function saw(t,n,d,g,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=M.saw;s.playbackRate.value=Math.pow(2,(n-60)/12);q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||9000,t);if(o.fTo)q.frequency.exponentialRampToValueAtTime(o.fTo,t+(o.fd||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.004));if(o.hold)e.gain.setValueAtTime(g,t+d*o.hold);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(e);e.connect(o.bus||M.synth);if(o.hall)e.connect(M.hall);if(o.echo)e.connect(echo);s.start(t,R()*.05);s.stop(t+d+.03)}
+function tone(t,f,d,type,g,o={}){const v=ac.createOscillator(),e=ac.createGain();v.type=type;v.frequency.setValueAtTime(f,t);if(o.to)v.frequency.exponentialRampToValueAtTime(o.to,t+(o.td||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.003));e.gain.exponentialRampToValueAtTime(.0001,t+d);if(o.lp){const q=ac.createBiquadFilter();q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.lp,t);q.frequency.exponentialRampToValueAtTime(o.lpTo||200,t+d);v.connect(q);q.connect(e)}else v.connect(e);e.connect(o.bus||master);if(o.echo)e.connect(X?X.echo:echo);v.start(t);v.stop(t+d+.03)}
+function hiss(t,d,g,f,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;s.loop=true;q.type=o.type||'highpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);q.Q.value=o.q||.8;if(o.rise){e.gain.setValueAtTime(.001,t);e.gain.exponentialRampToValueAtTime(g,t+d);e.gain.setTargetAtTime(0,t+d,.01)}else{e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0001,t+d)}s.connect(q);q.connect(e);e.connect(o.bus||master);if(o.hall)e.connect(X?X.hall:M.hall);s.start(t,R()*.4);s.stop(t+d+.06)}
+function saw(t,n,d,g,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=M.saw;s.playbackRate.value=Math.pow(2,(n-60)/12);q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||9000,t);if(o.fTo)q.frequency.exponentialRampToValueAtTime(o.fTo,t+(o.fd||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.004));if(o.hold)e.gain.setValueAtTime(g,t+d*o.hold);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(e);e.connect(o.bus||(X||M).synth);if(o.hall)e.connect(X?X.hall:M.hall);if(o.echo)e.connect(X?X.echo:echo);s.start(t,R()*.05);s.stop(t+d+.03)}
 // The announcer never talks over himself: a bigger call waits its turn, a smaller one is dropped.
 function say(k,p=1){if(!ac||!soundOn||ac.state!=='running'||!vox[k])return;const t=ac.currentTime;if(voxEnd>t+.1){if(!voxQ||p>=voxQ.p)voxQ={k,p,by:now()+2600};return}
  const s=ac.createBufferSource(),v=ac.createGain(),e=ac.createGain();s.buffer=vox[k];v.gain.value=.95;e.gain.value=.22;s.connect(v);v.connect(master);v.connect(e);e.connect(echo);s.start();voxEnd=t+s.buffer.duration*.72;
@@ -292,7 +333,29 @@ function fx1(kind,div=.25,beats=1){
 // ---------- the track: A minor, four bars, F C G. Layers join as the combo climbs.
 const BASS=[45,41,48,43],VO=[[57,60,64],[57,60,65],[55,60,64],[55,59,62]],THIRD=[3,4,4,4];
 const LEAD=[[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,79,0],[74,0,0,74,0,0,71,0,74,0,0,76,0,0,74,0],[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,84,0],[83,0,0,83,0,0,79,0,81,0,0,79,0,0,74,0]];
-let songOff=0,build=null,breakTo=0;
+const TRACKS={'Trance':trance,'Drum & bass':dnb,'Hardcore':hardcore,'Breakcore':breakcore};
+function play(d,name,...a){X=d;TRACKS[name](...a);X=null}
+function trance(t,q,s,bar,k,br){const b=q*4,c=bar%4,r=BASS[c],V=VO[c];
+if(!br){
+ if(s%4===0){tone(t,190,.26,'sine',.95,{to:44,td:.075,bus:X.drums});hiss(t,.012,.3,3000,{bus:X.drums});X.pump.gain.cancelScheduledValues(t);X.pump.gain.setValueAtTime(.16,t);X.pump.gain.linearRampToValueAtTime(1,t+b*.72)}
+ if(s%4===2)hiss(t,k?.13:.05,k?.2:.1,7500,{bus:X.drums});
+ if(k&&s%8===4)hiss(t,.17,.34,1500,{type:'bandpass',q:.6,bus:X.drums,hall:true});
+ if(k>1&&s%4)hiss(t,.03,s%2?.05:.08,10000,{bus:X.drums});
+ if(k>3&&s%4===0)hiss(t,.12,.08,6000,{type:'bandpass',q:3,bus:X.drums});
+ if(bar%4===3&&s>11&&k)hiss(t,.08,.12+.06*(s-11),1900,{type:'bandpass',bus:X.drums});
+ if(k?s%4:s%4===2)tone(t,hz(r-12),q*1.1,'sawtooth',s%4===2?.42:.32,{bus:X.synth,lp:k?1500:600,lpTo:180,q:4})}
+else X.pump.gain.setTargetAtTime(1,t,.05);
+// plucked arpeggio
+{const ar=[0,12,7,12,12+THIRD[c],12,7,19][s&7];if(k>2||s%2===0||s%8===3)saw(t,r+12+ar,k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3})}
+// pad, chopped by a sixteenth-note gate from Rampage up
+if((k>1||br)&&s===0)for(const n of V)saw(t,n,b*4*.99,.085,{f:br?1100:2600,a:.02,hold:.96,hall:true});
+if(k>1&&!br&&[0,3,6,8,11,14].includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
+// acid line
+if(k>3&&!br){const f=900+700*Math.sin((bar*16+s)*.098);tone(t,hz(r+[0,0,12,0,THIRD[c],0,12,7,0,12,0,0,THIRD[c],12,7,0][s]),q*.9,'sawtooth',.1,{bus:X.synth,lp:f*2.6,lpTo:f*.4,q:13})}
+// the tune
+if(k>4&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,.2,{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
+}
+let metalOn=false,songOff=0,build=null,breakTo=0;
 const barNow=()=>((Math.floor((beat()*4-songOff)/16)%4)+4)%4;
 // ---------- a total wipeout is not trance. Power chords, palm mutes and double kick, in E.
 const RIFF=[[40,1,1,40,1,1,43,0,40,1,1,46,0,45,43,0],[40,1,1,40,1,1,43,0,40,1,1,41,0,41,43,0]];
@@ -300,44 +363,71 @@ function chord(t,n,d,mute){for(const[i,g]of[[0,.5],[7,.34],[12,.26]])for(const q
 const kick=(t,g=.9)=>{tone(t,170,.16,'sine',g,{to:46,td:.05,bus:M.drums});hiss(t,.012,.4,4000,{bus:M.drums})},snare=t=>{hiss(t,.16,.5,1800,{type:'bandpass',q:.5,bus:M.drums,hall:true});tone(t,230,.1,'triangle',.4,{to:150,bus:M.drums})};
 function metal(t,q,s,bar){const n=RIFF[bar%2][s];kick(t,s%4?.55:.95);if(s%8===4)snare(t);if(s%4===0)hiss(t,.3,.12,6500,{type:'bandpass',q:1.5,bus:M.drums});if(s===0&&bar%4===0)crash(t,.3);
  if(n===1)chord(t,28+12,q*.85,true);else if(n)chord(t,n,q*2.3)}
+// ---------- the faster tracks. Same four chords as the trance, so the notes your clears play still fit.
+const track=()=>{const k=tier();return k<3?'Trance':k<5?'Drum & bass':more()?'Breakcore':'Hardcore'};
+const duck=(t,to,d)=>{X.pump.gain.cancelScheduledValues(t);X.pump.gain.setValueAtTime(to,t);X.pump.gain.linearRampToValueAtTime(1,t+d)};
+const boom=(t,g=.9,d=.2)=>{tone(t,180,d,'sine',g,{to:45,td:.06,bus:X.drums});hiss(t,.012,g*.35,3500,{bus:X.drums})},gabber=(t,g=.7)=>tone(t,260,.24,'sine',g,{to:48,td:.09,bus:X.hard});
+const crack=(t,g=.5,f=1700,d=.13)=>{hiss(t,d,g,f,{type:'bandpass',q:.55,bus:X.drums,hall:g>.4});tone(t,235,.08,'triangle',g*.8,{to:160,bus:X.drums})},hat=(t,g=.1,d=.03)=>hiss(t,d,g,9000,{bus:X.drums});
+// Drum & bass: two-step break, a growling bass that bends between two filters, long pads and a slow tune. Half-time feel over a fast beat.
+const DNB=[[76,0,0,0,0,0,79,0,0,0,76,0,0,0,72,0],[77,0,0,0,0,0,76,0,0,0,72,0,0,0,69,0],[79,0,0,0,0,0,84,0,0,0,83,0,0,0,79,0],[74,0,0,0,0,0,79,0,0,0,83,0,86,0,83,0]];
+function dnb(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c],fill=c===3;
+ if(s===0||s===10||(fill&&s===13)||(c===1&&s===6)){boom(t);duck(t,.45,q*3)}
+ if(s===4||s===12)crack(t,.62);else if(s===7||s===9||(fill&&s>13))crack(t,.17,2300,.06);
+ hat(t,s%4===2?.17:s%2?.05:.1,s%8===6?.09:.03);
+ const L={0:6,6:3,10:5}[s];if(L)for(const d of[-.16,.16])tone(t,hz(r-12+(s===10&&c%2?12:0)+d),q*L*.96,'sawtooth',.24,{bus:X.synth,lp:s===6?2400:500,lpTo:s===6?260:1900,q:6,a:.01});
+ if(L)tone(t,hz(r-12),q*L*.9,'sine',.34,{bus:X.synth,a:.008});
+ if(s===0)for(const n of V)saw(t,n+12,q*15.5,.055,{f:3200,a:.05,hold:.9,hall:true});
+ if([3,6,11,14].includes(s))for(const n of V)saw(t,n+12,q*.9,.07,{f:4200,fTo:900,echo:s===14});
+ const n=DNB[c][s];if(n&&(k>3||bar>3)){saw(t,n,q*4.5,.17,{f:7000,fTo:2200,hold:.5,hall:true,echo:true});if(k>3)saw(t,n-12,q*4,.08,{f:3000,hall:true})}}
+// Hardcore: a distorted kick on every beat, the bass in the gaps, rave stabs and a big singalong tune.
+const HARD=[[81,0,81,0,79,0,76,0,81,0,81,0,84,0,83,0],[81,0,81,0,79,0,77,0,81,0,84,0,83,0,81,0],[79,0,79,0,76,0,79,0,84,0,84,0,86,0,84,0],[83,0,83,0,79,0,83,0,86,0,83,0,79,0,80,0]];
+function hardcore(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c];
+ if(s%4===0){gabber(t);duck(t,.12,q*3)}if(bar===7&&s>11&&s%2)gabber(t,.45);
+ if(s%8===4)crack(t,.5,1500);if(s%4===2)hat(t,.2,.1);else if(s%2)hat(t,.06);
+ if(s%4===2){tone(t,hz(r),q*1.7,'sawtooth',.4,{bus:X.synth,lp:2600,lpTo:300,q:3});tone(t,hz(r-12),q*1.7,'square',.16,{bus:X.synth,lp:500,lpTo:150})}
+ if([0,3,6,10,13].includes(s))for(const n of V)saw(t,n+12,q*1.3,.095,{f:8500,fTo:1600,hall:true});
+ const n=HARD[c][s];if(n){saw(t,n,q*1.8,.2,{f:12000,fTo:4000,hold:.5,echo:true,hall:true});saw(t,n-12,q*1.8,.1,{f:6000,hold:.5});if(k>5)tone(t,hz(n+12),q*1.5,'square',.035,{bus:X.synth})}
+ if(bar>3&&s%2)saw(t,V[s%3]+24,q*.8,.07,{f:9000,fTo:2000})}
+// Breakcore: a chopped-up break that never repeats a bar, distorted kicks and a chip tune running at full speed.
+const AMEN=['k','','k','','s','','','g','','g','k','k','s','','','g'];let chop=[];
+function breakcore(t,q,s,bar){const c=bar%4,r=BASS[c],V=VO[c];
+ if(s===0||!chop.length)chop=AMEN.map((v,i)=>R()<.28?AMEN[(i+[4,8,12][R()*3|0])%16]:v);
+ const h=s===0?'k':s===4||s===12?'s':chop[s];
+ if(h==='k'){s%8?boom(t,.8,.13):gabber(t,.62);duck(t,.35,q*2)}else if(h==='s')crack(t,.6,1700+R()*900,.11);else if(h==='g')crack(t,.22,2600,.05);
+ if(c%2&&s>11){const g=.2+.07*(s-12);crack(t,g,1800+(s-12)*700,.05);crack(t+q/2,g*.8,2100+(s-12)*700,.05)}
+ hat(t,s%2?.06:.12,s%4===2?.07:.025);
+ const a=[...V,V[0]+12];tone(t,hz(a[(s*(bar%2?3:1))&3]+12+(s>7?12:0)),q*.8,'square',.075,{bus:X.synth,echo:s%4===3});
+ if(s%4!==0)tone(t,hz(r-12+(s%8===6?12:0)),q*.95,'square',.24,{bus:X.synth,lp:1300,lpTo:260,q:5});
+ const n=LEAD[bar][s];if(n){tone(t,hz(n+12),q*2.4,'square',.07,{bus:X.synth,echo:true});saw(t,n,q*2.5,.15,{f:11000,fTo:3000,hold:.5,hall:true})}
+ if(s===0||s===6)for(const n of V)saw(t,n+12,q*(s?4:3),.08,{f:7000,fTo:1200,hall:true})}
 function crash(t,g=.4){hiss(t,1.9,g,4200,{hall:true});hiss(t,.5,g*.6,1800,{type:'bandpass'})}
 function schedule(){
- if(voxQ&&ac&&ac.currentTime>voxEnd){const q=voxQ;voxQ=null;if(now()<q.by)say(q.k,q.p)}
+ slide();if(voxQ&&ac&&ac.currentTime>voxEnd){const q=voxQ;voxQ=null;if(now()<q.by)say(q.k,q.p)}
  if(!ac||ac.state!=='running'||document.hidden)return;if(beat()*4-step>8)step=Math.ceil(beat()*4);
  const b=SPB/1000,q=b/4;
  while(T0+step*SPB/4<now()+190){
   const t=at(T0+step*SPB/4),k=finale?6:tier(),st=step++;
   if(build&&build.metal&&st>=build.from&&st<build.drop){ // count-in: double kick and chugging that climbs, then one beat of nothing
    const i=st-build.from,left=build.drop-st;if(i===0)M.lp.frequency.setTargetAtTime(18000,t,.02);
-   if(left>3){kick(t,.8);if(left<16)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
+   if(left>3){kick(t,.8);if(left<16&&SPB>300)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
    continue}
   if(build&&st>=build.from&&st<build.drop){ // build-up: no kick, the snare roll doubles and doubles, everything climbs, then one beat of nothing
    const n=build.drop-build.from,p=(st-build.from)/n,left=build.drop-st;
    if(st===build.from){const d=(n-3)*q;hiss(t,d,.5,300,{type:'bandpass',to:9000,q:1.4,rise:true});M.hp.frequency.cancelScheduledValues(t);M.hp.frequency.setValueAtTime(40,t);M.hp.frequency.exponentialRampToValueAtTime(1800,t+d);M.hp.frequency.setValueAtTime(30,t+n*q-.01);for(let i=0;i<3;i++)saw(t,57+i*12,Math.min(5,d),.1,{f:400,fTo:9000,a:d*.8,bus:M.mix})}
    if(left>3){const sn=(x,g)=>{hiss(x,.09,g,1700,{type:'bandpass',bus:M.drums});tone(x,210+p*220,.07,'triangle',g*.6,{bus:M.drums})},g=.25+p*.4;if(p<.3?st%2===0:true)sn(t,g);if(p>.6)sn(t+q/2,g*.8)}
    continue}
-  if(build&&st===build.drop){const mt=build.metal;songOff=st+(mt?8:0);build=null;crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,28,3.4);chord(t,40,3.4);crash(t,.5)}}
-  const pos=st-songOff,s=((pos%16)+16)%16,bar=((Math.floor(pos/16)%8)+8)%8,c=bar%4,r=BASS[c],V=VO[c],br=st<breakTo;
+  if(build&&st===build.drop){const mt=build.metal;songOff=st+(mt?8:0);build=null;if(!mt)cutTo(track(),t); // the drop is the mix
+   crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,28,3.4);chord(t,40,3.4);crash(t,.5)}}
+  if(metalOn&&!wiped){metalOn=false;cutTo(track(),t)}
+  const pos=st-songOff,s=((pos%16)+16)%16,bar=((Math.floor(pos/16)%8)+8)%8,br=st<breakTo;
   if(wiped&&st<songOff)continue;
-  if(wiped&&!build){metal(t,q,s,bar);continue}
-  if(!br){
-   if(s%4===0){tone(t,190,.26,'sine',.95,{to:44,td:.075,bus:M.drums});hiss(t,.012,.3,3000,{bus:M.drums});M.pump.gain.cancelScheduledValues(t);M.pump.gain.setValueAtTime(.16,t);M.pump.gain.linearRampToValueAtTime(1,t+b*.72)}
-   if(s%4===2)hiss(t,k?.13:.05,k?.2:.1,7500,{bus:M.drums});
-   if(k&&s%8===4)hiss(t,.17,.34,1500,{type:'bandpass',q:.6,bus:M.drums,hall:true});
-   if(k>1&&s%4)hiss(t,.03,s%2?.05:.08,10000,{bus:M.drums});
-   if(k>3&&s%4===0)hiss(t,.12,.08,6000,{type:'bandpass',q:3,bus:M.drums});
-   if(bar%4===3&&s>11&&k)hiss(t,.08,.12+.06*(s-11),1900,{type:'bandpass',bus:M.drums});
-   if(k?s%4:s%4===2)tone(t,hz(r-12),q*1.1,'sawtooth',s%4===2?.42:.32,{bus:M.synth,lp:k?1500:600,lpTo:180,q:4})}
-  else M.pump.gain.setTargetAtTime(1,t,.05);
-  // plucked arpeggio
-  {const ar=[0,12,7,12,12+THIRD[c],12,7,19][pos&7];if(k>2||s%2===0||s%8===3)saw(t,r+12+ar,k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3})}
-  // pad, chopped by a sixteenth-note gate from Rampage up
-  if((k>1||br)&&s===0)for(const n of V)saw(t,n,b*4*.99,.085,{f:br?1100:2600,a:.02,hold:.96,hall:true});
-  if(k>1&&!br&&[0,3,6,8,11,14].includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
-  // acid line
-  if(k>3&&!br){const f=900+700*Math.sin(st*.098);tone(t,hz(r+[0,0,12,0,THIRD[c],0,12,7,0,12,0,0,THIRD[c],12,7,0][s]),q*.9,'sawtooth',.1,{bus:M.synth,lp:f*2.6,lpTo:f*.4,q:13})}
-  // the tune
-  if(k>4&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,.2,{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
+  if(wiped&&!build){metalOn=true;metal(t,q,s,bar);continue}
+  if(br){play(deck,'Trance',t,q,s,bar,k,true);continue}
+  // the mix: fade in without its bass, swap the basslines half way, then let the old track go
+  const want=finale?deck.name:track();
+  if(!mix&&want!==deck.name&&st%8===0){const d=decks[deck===decks[0]?1:0];d.name=want;mix={deck:d,from:st};hiss(t,q*16,.1,500,{type:'bandpass',to:7000,q:1.5,rise:true})}
+  if(mix){const p=(st-mix.from)/MIXLEN;if(p>=1){fader(deck,0,20,t);deck=mix.deck;fader(deck,1,20,t);mix=null}else{const lo=p<.5;fader(mix.deck,Math.sin((.12+.88*p)*Math.PI/2),lo?320:20,t);fader(deck,Math.cos(p*p*Math.PI/2),lo?20:320,t);if(p===.5)crash(t,.3)}}
+  play(deck,deck.name,t,q,s,bar,k);if(mix)play(mix.deck,mix.deck.name,t,q,s,bar,k)
  }
  // the filter follows the fuse: stall and the track sinks under water, clear something and it opens up again
  const u=combo&&!finale?clamp(fuse/fuseMax,0,1):1,cf=[1100,2200,3600,6000,9000,13000,18000][finale||wiped?6:tier()]*(u>.5?1:.07+.93*Math.pow(u*2,1.4));
@@ -379,7 +469,7 @@ function size(){
 }
 const laneR=()=>L.x+L.w-(phone?10:56);
 const yOf=m=>L.y+m.y-rowsY+RH/2;
-function segX(i){let x=0,t=segs.reduce((a,s)=>a+s.total,0);for(let k=0;k<i;k++)x+=segs[k].total/t*W;return[x,x+segs[i].total/t*W]}
+function segX(i){let x=0,t=segs.reduce((a,s)=>a+s.w,0);for(let k=0;k<i;k++)x+=segs[k].w/t*W;return[x,x+segs[i].w/t*W]}
 const front=i=>{const[a,b]=segX(i);return a+(b-a)*clamp(segs[i].shown/segs[i].total,0,1)};
 // ---------- the bar's lower edge is a plucked string
 const N=170,sy=new Float32Array(N),sv=new Float32Array(N);
@@ -411,17 +501,17 @@ function shatter(m,kind,q){
   const p={k:'img',img:c,sx:i*cw*d,sy:j*ch*d,sw:cw*d,sh:ch*d,w:cw,h:ch,x,y,delay:dl,vr:rnd(-.012,.012),life:rnd(700,1300)};
   if(kind==='trash')Object.assign(p,{delay:R()*70,vx:rnd(-.12,.12),vy:rnd(-.28,.02),g:.0021,life:1500});
   else if(kind==='spam')Object.assign(p,{delay:(x-L.x)*.09,vx:-rnd(1.1,2.8),vy:rnd(-.3,.3),vr:rnd(-.03,.03),life:900});
-  else{Object.assign(p,{vx:rnd(-.62,.3)*(1+q*.25),vy:rnd(-.62,.4),g:.0006});if(up<(juice?.5:1)){p.home=m.acc;p.seek=rnd(120,420);p.life=2200}}
+  else{Object.assign(p,{vx:rnd(-.62,.3)*(1+q*.25),vy:rnd(-.62,.4),g:.0006});if(up<(juice?.5:1)){p.home=bit(m);p.seek=rnd(120,420);p.life=2200}}
   add(p)}
 }
 function rockRows(m,p){for(const o of alive()){const d=(o.y-m.y)/RH,f=Math.exp(-Math.abs(d)/3.2)*SHK[juice];o.vx+=rnd(-.5,1)*p*f;o.vy+=Math.sign(d||1)*p*.8*f}}
 // ---------- what the keys do
 function clearOne(m,kind,t){
  const q=tier()>2||hold?2:1,gain=kind==='send'?3:1;
- m.gone=kind;const s=segs[m.acc],x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
+ m.gone=kind;const x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
  if(!started)started=now();hits++;
- const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(tier()!==tb&&!hold)tempo(tier());topTier=Math.max(topTier,tier());
- if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:m.acc,seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
+ const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(!hold&&(tier()!==tb||more()!==more(combo-gain)))tempo(tier());topTier=Math.max(topTier,tier());
+ if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:bit(m),seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
  if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='spam')fx1('roll',.125,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
  if(kind==='trash'){if(!hold||now()-lastBoom>70)S.trash();shake(.5*pw,0,16);burst(x,y,40,.6,{g:.002,p:{c:C.ember}});burst(L.x+L.w/2,y,60,.8,{g:.0022,p:{c:C.ember}});ring(x,y,150,9,C.ember)}
@@ -434,10 +524,10 @@ function clearOne(m,kind,t){
   if(kind==='send')say('head',2);
   if(tier()>tb||(more()>more(combo-gain)))levelUp();else if(kind==='send')announce('HEADSHOT','',2);else if(hits===1)announce('FIRST BLOOD','first',1);else if(left&&left<4)announce(left+' LEFT',['','one','two','three'][left],1,{s:phone?34:66,life:700});
   else if(multi>1){const i=chainLv(multi),up=i>chainLv(multi-1);announce(up?MULTI[i]:'×'+multi,up?'m'+i:'',2+multi/10,{s:(phone?26:52)+Math.min(8,multi)*(phone?1.5:6),life:900})}}
- const land=()=>{if(s.landed!==n(m.acc)){s.landed=n(m.acc);s.flash=1}},rr=round;s.land=land;setTimeout(()=>{if(rr===round)land()},juice?850:250);
+ const land=()=>{for(const i of m.bars){const s=segs[i];if(s.landed!==n(i)){s.landed=n(i);s.flash=1}}},rr=round;for(const i of m.bars)segs[i].land=land;setTimeout(()=>{if(rr===round)land()},juice?850:250);
  $('cnum').animate?.([{transform:`scale(${1+.35*SHK[juice]}) rotate(${rnd(-5,5)*SHK[juice]}deg)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,1.8,.4,1)'});
 }
-const n=i=>mail.filter(m=>m.acc===i&&m.gone).length;
+const n=i=>mail.filter(m=>m.gone&&m.bars.includes(i)).length;
 // Past the top level there is another shout every tenth of the inbox.
 const more=(c=combo)=>Math.max(0,Math.floor((c-STEP[6])/Math.max(25,mail.length/10)));
 function levelUp(){const k=tier(),y=H*.55;if(M&&ac.state==='running')crash(at(T0+Math.ceil(beat()+.1)*SPB));announce(NAMES[k]+(more()?' ×'+combo:''),SAY[k],3);shake(.45+.09*k);doFlash(.22);ring(W/2,y,W*.6,14,C.fill,700);if(k>2)ring(W/2,y,W*.8,8,C.alt,1000);pluck(W/2,16+k*3,16);chroma(60+k*50);
@@ -451,8 +541,9 @@ function chain(set,kind){
  const order=[...set].sort((a,b)=>Math.abs(list.indexOf(a)-ci)-Math.abs(list.indexOf(b)-ci));
  const after=list.slice(ci).find(m=>!m.sel)||list.slice(0,ci).reverse().find(m=>!m.sel);
  busy=true;hold=true;bestChain=Math.max(bestChain,n0);cur=null;dens=Math.min(1,14/n0);set.forEach(m=>{m.prime=true});render();
+ if(wiped)tempo(6,true);
  // detonations land on eighths, then sixteenths, then thirty-seconds; the shock wave is the drop, always on a beat
- const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1];if(end>7)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*5});
+ const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1],len=5*bpm(tier())/140;if(end>2+len)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*len}); // the same seconds of explosions at any tempo
  const drop=Math.ceil(b0+off[n0-1]+.9),ms=b=>(b-nb)*SPB;build={from:b0*4,drop:drop*4,metal:wiped};fxName=wiped?'Metal':'Build-up';fxEnd=now()+ms(drop);S.charge(.42);
  const py=m=>clamp(yOf(m),L.y+6,L.y+L.h-6);
  order.forEach((m,i)=>{setTimeout(()=>{if(!ok())return;const y=py(m),next=order[i+1],c=i+1;
@@ -463,7 +554,7 @@ function chain(set,kind){
  // everything is sucked into one point, then the shock wave
  const cx=L.x+L.w/2,cy=H*.52;
  setTimeout(()=>{if(!ok())return;S.charge(.3);for(let i=num(160/dens);i--;){const a=R()*TAU,d=rnd(120,W*.5);add({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d*.7,to:[cx,cy],seek:0,life:420,s:rnd(1.5,3.5),c:R()<.5?C.alt:C.hot})}},Math.max(0,ms(drop)-440));
- setTimeout(()=>{if(!ok())return;hold=false;busy=false;dens=1;tempo(tier());fxName='Drop';fxEnd=now()+900;multi=n0;lastClear=now();cur=after&&!after.gone?after.id:alive()[0]?.id??null;const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
+ setTimeout(()=>{if(!ok())return;hold=false;busy=false;dens=1;tempo(tier(),true);fxName='Drop';fxEnd=now()+900;multi=n0;lastClear=now();cur=after&&!after.gone?after.id:alive()[0]?.id??null;const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
   S.shock();shake(1,0,20);doFlash(.4);chroma(420);zoom+=.035*SHK[juice];stop=juice?80:0;const p=Math.min(1,.4+n0/12);
   for(let i=0;i<4;i++)ring(cx,cy,W*(.35+i*.2)*p,26-i*5,i%2?C.fill:C.alt,600+i*200);fire(cx,cy,26,220*p);burst(cx,cy,260*p,2.2,{g:.0004});for(let i=0;i<10*p;i++)bolt(cx,cy,cx+Math.cos(i)*W*.6,cy+Math.sin(i)*H*.7,5,420);
   for(const o of alive()){o.vx+=rnd(-46,46)*SHK[juice]*p;o.vy+=rnd(-5,5)*SHK[juice]*p}pluck(W/2,40*p,26);
@@ -476,7 +567,7 @@ function act(kind,only){
  if(finale||busy)return;armAll();const list=alive();let set=only!=null?[]:list.filter(m=>m.sel);if(!set.length)set=list.filter(m=>m.id===cur);if(!set.length)return;
  touch();tEnd=now();
  const left=mail.filter(m=>!m.gone).length;wiped=set.length===left&&left>=WIPE;document.body.classList.toggle('wiped',wiped);
- hist.push({ids:set.map(m=>m.id),cur,combo,score});
+ hist.push({ids:set.map(m=>m.id),cur,combo,score});if(live)tell(set,kind);
  if(set.length>1){chain(set,kind);return}
  const m=set[0];clearOne(m,kind,'');m.sel=false;cur=nextCur(cur,list);const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
 }
@@ -488,24 +579,25 @@ function later(){if(busy||finale)return;armAll();const a=alive();let set=a.filte
  for(const m of set)if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}
 function undo(){if(busy||finale)return;const h=hist.pop();if(!h)return;wiped=false;document.body.classList.remove('wiped');
  if(h.later){for(const[id,v]of h.later)mail[id].later=v;cur=h.cur;S.move(-1);render();for(const[id]of h.later){const m=mail[id];if(Math.abs(m.ty-m.y)>L.h)m.y=m.ty}return}
- S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;const s=segs[m.acc];s.landed=n(m.acc);s.clear=false;const x=front(m.acc);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
+ if(live)tell(h.ids.map(id=>mail[id]),mail[h.ids[0]].gone,true);S.undo();fx1('spin',0,1);multi=0;lastClear=-1e9;announce('DENIED','denied',2,{c:C.ember,s:phone?36:77,life:800});combo=Math.min(combo,h.combo);score=Math.min(score,h.score);tempo(tier());hits-=h.ids.length;for(const id of h.ids){const m=mail[id];m.gone=false;for(const i of m.bars){const s=segs[i];s.landed=n(i);s.clear=false}const x=front(m.bars[0]);cur=id;render();for(let i=num(70);i--;)add({x:x+rnd(-20,20),y:BH*rnd(.3,1),vx:rnd(-.8,.8),vy:rnd(0,.8),to:[L.x+rnd(0,L.w),clamp(yOf(m),L.y,L.y+L.h)],seek:rnd(0,160),life:650,s:rnd(1.5,3),c:C.hi});pluck(x,-9)}cur=h.cur;shake(.2);render()}
 // A star is not a kill: no points, no combo, no relit fuse. It adds a side to the shape behind the inbox, and each side is one more effect.
-const SHAPE=['','POINT','LINE','TRIANGLE','SQUARE','PENTAGON','HEXAGON'];
+// The shapes, the walls and the little triangle that dodges them are a homage to Super Hexagon by Terry Cavanagh. A star past the hexagon turns it super.
+const SHAPE=['','POINT','LINE','TRIANGLE','SQUARE','PENTAGON','HEXAGON','SUPER HEXAGON'];
 function star(){if(busy)return;const a=alive();let set=a.filter(m=>m.sel);if(!set.length)set=a.filter(m=>m.id===cur);if(!set.length)return;const on=set.some(m=>!m.star),rr=round;
- set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
-  if(!on){stk=Math.max(0,stk-1);S.lost();burst(x,y,16,.4,{g:.002,p:{c:C.ember}});render();return}
-  const was=stk;stk=Math.min(6,stk+1);S.star(stk);if(i<1)fx1('flange',0,4);hexP=1;hexDir*=-1;const cx=W/2,cy=H*.6;
+ set.filter(m=>m.star!==on).forEach((m,i)=>setTimeout(()=>{if(rr!==round||m.gone)return;m.star=on;if(live)tell([m],on?'star':'unstar');const x=L.x+(phone?20:176),y=clamp(yOf(m),L.y,L.y+L.h);
+  if(!on){if(sup)sup=false;else stk=Math.max(0,stk-1);S.lost();burst(x,y,16,.4,{g:.002,p:{c:C.ember}});render();return}
+  const was=stk,sh=was>5&&!sup;if(sh)sup=true;stk=Math.min(6,stk+1);S.star(stk);if(i<1)fx1('flange',0,4);hexP=1;hexDir*=-1;const cx=W/2,cy=H*.6;
   for(let q=num(10+stk*3);q--;)add({k:'star',x,y,vx:rnd(-.6,.6),vy:rnd(-.7,.2),to:[cx,cy],seek:rnd(120,320),life:1500,s:rnd(3,8),vr:rnd(-.01,.01),c:R()<.4?C.hot:C.fill});
   rings.push({x,y,r:90+stk*22,w:5,c:C.hot,t:0,life:520,n:Math.max(3,stk)});setTimeout(()=>{if(rr===round)rings.push({x:cx,y:cy,r:W*(.2+.07*stk),w:12,c:C.fill,t:0,life:800,n:Math.max(3,stk)});shake(.12+stk*.05)},330);
-  if(stk>was){announce(SHAPE[stk],'s'+stk,2,{s:phone?36:77,life:900,arena:stk>3});if(stk===6){doFlash(.25);chroma(300);shake(.6);pluck(W/2,26,20)}}else pop('★',x,y-20,44,{c:C.hot});m.vx+=2;render()},i*90))}
+  if(stk>was){announce(SHAPE[stk],'s'+stk,2,{s:phone?36:77,life:900,arena:stk>3});if(stk===6){doFlash(.25);chroma(300);shake(.6);pluck(W/2,26,20)}}else if(sh){announce(SHAPE[7],'s7',4,{s:phone?36:77,life:1700});setTimeout(()=>{if(rr===round&&sup)pops.push({t:'with apologies to Terry Cavanagh',x:W/2+1,y:H*.52+(phone?40:76),s:phone?16:22,r:0,l:0,life:1500,c:C.hi,vy:-.05})},250);doFlash(.35);chroma(500);shake(.8);pluck(W/2,34,20);for(let i=0;i<3;i++)rings.push({x:cx,y:cy,r:W*(.3+i*.2),w:14,c:i%2?C.alt:C.hot,t:-i*110,life:900,n:6})}else pop('★',x,y-20,44,{c:C.hot});m.vx+=2;render()},i*90))}
 // Select all lights up row by row, but a key pressed before the last row still takes every one of them.
 function armAll(){if(arming){arming.forEach(m=>{if(!m.gone)m.sel=true});arming=null}}
 function selectAll(){if(busy||finale)return;touch();const a=arming=alive();a.forEach((m,i)=>setTimeout(()=>{if(arming!==a||m.gone||busy)return;m.sel=true;m.vx+=2*SHK[juice];if(i<14)S.arm(i);if(i===a.length-1)arming=null;render()},i*Math.min(18,500/a.length)))}
 function select(){const m=mail.find(m=>m.id===cur&&!m.gone);if(!m)return;m.sel=!m.sel;if(m.sel)S.arm(alive().filter(m=>m.sel).length);else S.move(-1);m.vx+=1.1*SHK[juice];burst(L.x+4,yOf(m),12,.5,{a:0});render()}
 function move(d,sel){if(busy)return;const a=alive(),i=a.findIndex(m=>m.id===cur);if(i<0)return;if(sel){a[i].sel=true}const k=clamp(i+d,0,a.length-1);if(k===i){shake(.08,0,d*5)}cur=a[k].id;if(!a[k].seen){a[k].seen=true;relight(a[k])}if(sel){a[k].sel=true;S.arm(a.filter(m=>m.sel).length)}else S.move(d);if(k!==i){a[k].vx+=.5*SHK[juice];burst(L.x+2,yOf(a[k]),juice>1?6:2,.35,{a:0,w:.9})}render()}
-function setView(v){if(busy)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
+function setView(v){if(busy||v>=segs.length)return;arming=null;view=v;const a=alive();if(!a.some(m=>m.id===cur))cur=a[0]?.id??null;mail.forEach(m=>m.sel=false);S.move(1);if(v>=0){const[p,q]=segX(v);pluck((p+q)/2,9,14)}render(true)}
 function reply(on){
- if(on===composing)return;const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
+ if(on===composing)return;if(on&&live){shake(.15,8);oops='Replying to real mail isn’t built yet';sync2();return}const m=mail.find(m=>m.id===(on?cur:replyId)&&!m.gone);if(on&&(!m||busy||finale))return;const ta=$('ta');
  composing=on;document.body.classList.toggle('reply',on);
  if(on){replyId=m.id;ta.readOnly=false;ta.placeholder='Type a reply';ta.value=m.draft||'';ts={n:0,last:0,t0:0,lv:0};power();ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}
  else{if(m)m.draft=ta.value;ta.blur();$('list').focus({preventScroll:true})}
@@ -524,7 +616,7 @@ function typed(e){
  burst(x,y,5+h*15,.45+h*.6,{a:-Math.PI/2,w:1.5});if(h>.4){fire(x,y,2,16+h*16);if(R()<h*.5){const r=$('read').getBoundingClientRect();bolt(x,y,R()<.5?r.left:r.right,rnd(r.top,r.bottom),1.6,120)}}
  ta.animate?.([{transform:`translate(${(rnd(-2,2)*(1+h)*J).toFixed(1)}px,${((2+h*4)*J).toFixed(1)}px) rotate(${(rnd(-.35,.35)*(1+h*2)*J).toFixed(2)}deg)`},{transform:'none'}],{duration:130,easing:'cubic-bezier(.2,1.6,.4,1)'});
  const w=/(\S+)[ \n]$/.exec(v);
- if(w&&!(ch&&ch.trim())){S.word(h);shake(.12+h*.12,0,-5);ring(x,y,50+h*60,3+h*3,C.fill,300);pluck(x,3+h*5,8);if(juice)add({k:'txt',ch:w[1].slice(0,18),x:x-w[1].length*4,y:y-10,vx:rnd(-.2,.2),vy:-.4,home:mail[replyId].acc,seek:160,life:2200,s:20+h*8,c:C.hot,vr:rnd(-.002,.002)});if(/[.!?]$/.test(w[1])){S.boom(4);shake(.35);ring(x,y,220,9,C.alt,480);burst(x,y,50,1.3);chroma(120)}}
+ if(w&&!(ch&&ch.trim())){S.word(h);shake(.12+h*.12,0,-5);ring(x,y,50+h*60,3+h*3,C.fill,300);pluck(x,3+h*5,8);if(juice)add({k:'txt',ch:w[1].slice(0,18),x:x-w[1].length*4,y:y-10,vx:rnd(-.2,.2),vy:-.4,home:bit(mail[replyId]),seek:160,life:2200,s:20+h*8,c:C.hot,vr:rnd(-.002,.002)});if(/[.!?]$/.test(w[1])){S.boom(4);shake(.35);ring(x,y,220,9,C.alt,480);burst(x,y,50,1.3);chroma(120)}}
  if(lv>ts.lv){ts.lv=lv;S.arm(lv*4+6);shake(.25);const r=$('pow').getBoundingClientRect();burst(r.left+r.width*u,r.top,40,.9,{a:-Math.PI/2,w:1.4});if(lv===4)pop('FULLY CHARGED',r.left+r.width/2,r.top-120,phone?28:33,{c:C.hot})}
  if(ts.n===40||ts.n===100){doFlash(.1);const r=$('read').getBoundingClientRect();pop(ts.n===40?'ON FIRE':'SMOKING KEYS',r.left+r.width/2,r.top-6,phone?28:44,{c:C.hot,life:1000})}
 }
@@ -550,35 +642,40 @@ function render(snap){
   m.el.className='row'+(m.un?'':' read')+(m.id===cur?' cur':'')+(m.sel?' sel':'')+(m.prime?' prime':'')+(m.star?' star':'');m.el.setAttribute('aria-selected',m.id===cur)});
  const m=mail.find(m=>m.id===cur&&!m.gone);
  const ns=a.filter(m=>m.sel).length,pl=mail.filter(m=>m.later&&!m.gone).length;
- if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
+ if(!hold)$('rf').textContent=m?m.who:'Nobody';if(!hold)$('rt').textContent=m?ACC[m.acc].a:'';if(!hold)$('rs').textContent=m?(d=>(m.age>1020?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})+', ':'')+d.toTimeString().slice(0,5))(m.date?new Date(m.date):new Date(2026,10,30,17,-m.age)):'';if(!hold)$('rx').textContent=m?m.txt:'Nothing left here.';
  const left=mail.filter(m=>!m.gone).length;
- $('chips').innerHTML=[-1,0,1,2].map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'⌥'+(i+1)}"><span>${i<0?'All inboxes':ACC[i].n}</span><b>${i<0?left:mail.filter(m=>m.acc===i&&!m.gone).length}</b></button>`).join('');
+ const cnt=i=>i<0?left:segs[i].total-segs[i].pre-n(i);$('chips').innerHTML=(view<0?[-1]:[-1,view]).map(i=>`<button type="button" class="chip" data-v="${i}" aria-pressed="${view===i}" title="${i<0?'⌥0':'F'}"><span>${i<0?'All mail':esc(bars[i].n)}</span><b>${cnt(i)}</b></button>`).join('');
+ [...$('bars').children].forEach((b,i)=>{b.setAttribute('aria-pressed',view===i);b.setAttribute('aria-label',`${bars[i].n}, ${cnt(i)} left`);b.title=view===i?'Show all mail (F)':`Focus on ${bars[i].n}`+(i<9?` (⌥${i+1})`:'')});
  showBest();
- $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?ACC[view].n+' is clear. ⌥0 shows the other inboxes.':'';
+ $('none').style.display=a.length||!left?'none':'grid';$('none').textContent=view>=0?bars[view].n+' is clear. '+(phone?'Tap its bar again':'Press F')+' to see the rest.':'';
  $('cur').style.display=m?'':'none';
  $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Tap All, then Done, to take the lot.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Or press ⌘A, then E, and take them all.</span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['a','⌘A','All'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1],['f','F','Focus',1],['b','B','Bars',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
- touch();
+ const look=k==='f'||k==='b';if(!look)touch(); // choosing what to look at doesn't start the clock
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
+ if(look){k==='f'?focusBar():regroup();return true}
  if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='a')selectAll();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
  if(board.open||e.target.id==='toall')return;
  audio();
  if(composing){if(e.isTrusted)stopAuto();if(e.key==='Escape'){reply(false);e.preventDefault()}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}return}
- if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();reset()}return}
- if(e.altKey&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
+ if(finale){if((e.key==='Enter'||e.key===' ')&&$('end').classList.contains('on')){e.preventDefault();restart()}return}
+ if(e.altKey&&/^Digit[0-9]$/.test(e.code)){e.preventDefault();setView(+e.code[5]-1);return}
  if(e.metaKey||e.ctrlKey){if((e.key==='z')){e.preventDefault();undo()}else if(e.key==='a'){e.preventDefault();stopAuto();selectAll()}return}
  let k=e.key.toLowerCase();if(k==='arrowdown')k='j';if(k==='arrowup')k='k';if(k==='backspace'||k==='delete')k='#';
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){arming=null;mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
+ if(k==='b'||k==='f'){press(k);e.preventDefault();return}
  if('esxzrjkh#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
 $('chips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(composing)reply(false);setView(+b.dataset.v)}};
+$('bars').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;audio();if(composing)reply(false);setView(+b.dataset.v===view?-1:+b.dataset.v);if(e.detail)$('list').focus()};
+$('by').onclick=()=>{audio();if(composing)reply(false);regroup();$('list').focus()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b){audio();stopAuto();if(composing&&b.dataset.k!=='r')reply(false);press(b.dataset.k);if(!composing)$('list').focus();else $('ta').focus()}};
 let drag=null;const list=$('list');
 list.addEventListener('pointerdown',e=>{audio();const r=e.target.closest('.row');if(!r)return;const m=mail[r.dataset.id];if(busy||sending)return;stopAuto();if(composing)reply(false);if(e.shiftKey){const a=alive(),i=a.findIndex(q=>q.id===cur),j=a.indexOf(m);a.slice(Math.min(i,j),Math.max(i,j)+1).forEach(q=>q.sel=true);S.arm(a.filter(q=>q.sel).length)}cur=m.id;render();drag={m,x:e.clientX,id:e.pointerId}});
@@ -588,7 +685,7 @@ list.addEventListener('pointerup',drop);list.addEventListener('pointercancel',dr
 list.addEventListener('wheel',e=>{const a=alive();scrollTo=clamp(scrollTo+e.deltaY,0,Math.max(0,a.length*RH-L.h));free=true;e.preventDefault()},{passive:false});
 const sl=()=>$('snd').firstChild.textContent=soundOn?'Sound on':'Sound off';$('snd').onclick=()=>{audio();soundOn=!soundOn;setting('sound',soundOn);if(master)master.gain.value=soundOn?.7:0;sl()};sl();
 const jl=()=>$('juice').firstChild.textContent='Juice: '+['calm','some','max'][juice];$('juice').onclick=()=>{juice=(juice+1)%3;setting('juice',juice);jl();shake(.5)};jl();
-$('again').onclick=$('replay').onclick=()=>{audio();reset();size();render(true);say('again',2);list.focus()};
+$('again').onclick=$('replay').onclick=()=>{audio();restart()};
 // ---------- best scores
 const clock=s=>s<59.95?s.toFixed(1)+' s':(Math.round(s)/60|0)+':'+String(Math.round(s)%60).padStart(2,'0'),board=$('board');
 function showBest(){const b=toBeat(),up=!demo&&b>0&&score>b;$('best').lastChild.textContent=Math.max(b,demo?0:score).toLocaleString('en-US');$('best').classList.toggle('beat',up)}
@@ -598,56 +695,57 @@ function drawBoard(){const a=runs();
  board.querySelector('p').textContent=a.length?'Saved in this browser only. Points scored by Watch it play don’t count.':'No scores yet. Clear an email to get on the board.';$('wipe').style.visibility=a.length?'':'hidden';$('wipe').firstChild.textContent='Clear scores'}
 $('best').onclick=()=>{audio();if(composing)reply(false);bank();load();drawBoard();board.showModal()};
 $('shut').onclick=()=>board.close();board.onclick=e=>{if(e.target===board)board.close()};board.onclose=()=>{showBest();(finale?$('replay'):list).focus({preventScroll:true})};
-$('wipe').onclick=()=>{if(everyone)return leave();const b=$('wipe').firstChild;if(b.textContent==='Clear scores'){b.textContent='Really clear them?';return}load();setRuns([]);drawBoard();showBest()};
+$('wipe').onclick=()=>{if(everyone)return leaveBoard();const b=$('wipe').firstChild;if(b.textContent==='Clear scores'){b.textContent='Really clear them?';return}load();setRuns([]);drawBoard();showBest()};
 addEventListener('pagehide',bank);document.addEventListener('visibilitychange',()=>{if(document.hidden)bank()});
 // ---------- everyone's streaks: days in a row at inbox zero, on a public board
-// Nothing is sent until the player joins. After that, only the date of each day they reach zero.
-let everyone=false,asked=0,lastMe=null;const online=/^https?:$/.test(location.protocol),line=t=>board.querySelector('p').textContent=t,days=n=>n+(n===1?' day':' days');
+// Nothing is sent until the player joins. After that, only the date of each day they reach zero. Real inboxes never count.
+let everyone=false,asked=0,lastMe=null;const online=/^https?:$/.test(location.protocol),boardSay=t=>board.querySelector('p').textContent=t,days=n=>n+(n===1?' day':' days');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const streak=()=>{const s=load().streak;return s&&typeof s==='object'?s:{}},setStreak=o=>{const s={...streak(),...o};mem.streak=s;keep()};
-async function api(path,method='GET',body,key=streak().key){const r=await fetch('/api/streaks'+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+async function boardApi(path,method='GET',body,key=streak().key){const r=await fetch('/api/streaks'+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(8000)});
  let data=null;try{data=await r.json()}catch{}if(!data)throw Error('no board here');return{status:r.status,...data}}
 // Sends today's zero if the board doesn't have it yet. If that fails, it is tried again when the page or the board is next opened.
 async function syncDay(){const{key,zero,sent}=streak();if(!online||!key||!zero||zero===sent)return;
- try{const r=await api('/day','POST',{day:zero});if(r.status===200){setStreak({sent:zero});lastMe=r.me}else if(r.status===400)setStreak({sent:zero});else if(r.status===401)setStreak({key:undefined,sent:undefined})}catch{}}
-const endButton=()=>{const b=$('toall'),{key}=streak();b.hidden=!online||demo;b.textContent=key?(lastMe?.streak?days(lastMe.streak)+' in a row. See the board':'See everyone’s streaks'):'Join the streak board'};
-function hitZero(){lastMe=null;if(!demo){setStreak({zero:today()});syncDay().then(endButton)}endButton()}
+ try{const r=await boardApi('/day','POST',{day:zero});if(r.status===200){setStreak({sent:zero});lastMe=r.me}else if(r.status===400)setStreak({sent:zero});else if(r.status===401)setStreak({key:undefined,sent:undefined})}catch{}}
+const endButton=()=>{const b=$('toall'),{key}=streak();b.hidden=!online||demo||live;b.textContent=key?(lastMe?.streak?days(lastMe.streak)+' in a row. See the board':'See everyone’s streaks'):'Join the streak board'};
+function hitZero(){lastMe=null;if(!demo&&!live){setStreak({zero:today()});syncDay().then(endButton)}endButton()}
 function view2(all){everyone=all;asked++;$('tabs').hidden=!online;$('mine').setAttribute('aria-pressed',!all);$('all').setAttribute('aria-pressed',all);$('boardh').textContent=all?'Everyone’s streaks':'Best scores';$('join').hidden=$('code').hidden=true;$('code').firstChild.textContent='Copy my code';$('wipe').style.visibility='hidden'}
-async function drawAll(note){view2(true);const mine=asked,table=board.querySelector('table');table.textContent='';line('Loading…');await syncDay();let r;
- try{r=await api('');if(!Array.isArray(r.top))throw 0}catch{if(mine===asked)line('Can’t reach the board right now. Your own scores are safe.');return}
+async function drawAll(note){view2(true);const mine=asked,table=board.querySelector('table');table.textContent='';boardSay('Loading…');await syncDay();let r;
+ try{r=await boardApi('');if(!Array.isArray(r.top))throw 0}catch{if(mine===asked)boardSay('Can’t reach the board right now. Your own scores are safe.');return}
  if(mine!==asked)return;const s=streak();lastMe=r.me;if(s.key&&!r.me)setStreak({key:undefined,sent:undefined});
  const row=(place,q,you)=>`<tr${you?' class="now"':''}><td>${place?+place:'–'}</td><td>${String(q.initials).replace(/[^A-Z]/g,'')}</td><td>${days(+q.streak)}</td><td>${days(+q.longest)}</td></tr>`;
  table.innerHTML=r.top.length||r.me?'<tr><th>#</th><th>Player</th><th>In a row</th><th>Longest</th></tr>'+r.top.map(q=>row(q.place,q,q.you)).join('')+(r.me&&!r.top.some(q=>q.you)?row(r.me.place,r.me,true):''):'';
  const zero=s.zero===today();$('join').hidden=!!r.me;$('join').firstChild.placeholder=zero?'Three initials':'Your code';$('join').lastChild.firstChild.textContent=zero?'Join':'Use code';$('code').hidden=!r.me;$('wipe').style.visibility=r.me?'':'hidden';$('wipe').firstChild.textContent='Leave the board';
- line(note||(r.me?(r.me.last===today()?'Today counts. Come back tomorrow to keep it going.':'Reach inbox zero today to add a day.')+' To play in another browser, copy your code and paste it there.':
+ boardSay(note||(r.me?(r.me.last===today()?'Today counts. Come back tomorrow to keep it going.':'Reach inbox zero today to add a day.')+' To play in another browser, copy your code and paste it there.':
   zero?'You reached inbox zero today. Join with three initials. The board gets those and the date of each day you reach zero, nothing else.':'Days in a row at inbox zero, any way you like. Reach zero today to join, or paste the code from your other browser.'));if(zero&&!r.me)$('join').firstChild.focus()}
 $('mine').onclick=()=>drawBoard();$('all').onclick=()=>drawAll();
 $('toall').onclick=()=>{drawAll();board.showModal()};
 $('join').onsubmit=async e=>{e.preventDefault();const f=$('join').firstChild,v=f.value.trim(),s=streak(),mine=asked;
- try{if(/^[0-9a-f]{32}$/i.test(v)){const key=v.toLowerCase(),r=await api('','GET',null,key);if(r.me){f.value='';setStreak({key,sent:undefined});if(mine===asked)drawAll()}else if(mine===asked)line('That code isn’t on the board.');return}
-  if(s.zero!==today()){line('Reach inbox zero today to join.');return}
-  const b=$('join').lastChild;b.disabled=true;let r;try{r=await api('/join','POST',{initials:v,day:s.zero},null)}finally{b.disabled=false}
+ try{if(/^[0-9a-f]{32}$/i.test(v)){const key=v.toLowerCase(),r=await boardApi('','GET',null,key);if(r.me){f.value='';setStreak({key,sent:undefined});if(mine===asked)drawAll()}else if(mine===asked)boardSay('That code isn’t on the board.');return}
+  if(s.zero!==today()){boardSay('Reach inbox zero today to join.');return}
+  const b=$('join').lastChild;b.disabled=true;let r;try{r=await boardApi('/join','POST',{initials:v,day:s.zero},null)}finally{b.disabled=false}
   if(r.key){f.value='';setStreak({key:r.key,sent:s.zero});lastMe=r.me;endButton();if(mine===asked)drawAll()}
-  else if(mine===asked)line(r.status===422?'Use three letters, A to Z. A few combinations aren’t allowed.':r.status===429?'Too many people joined from your network. Try again in an hour.':'That didn’t work. Try again.')}
- catch{if(mine===asked)line('Can’t reach the board right now. Try again in a moment.')}};
-$('code').onclick=async()=>{const k=streak().key,b=$('code').firstChild;try{await navigator.clipboard.writeText(k);b.textContent='Copied'}catch{line('Your code: '+k)}};
-async function leave(){const b=$('wipe').firstChild;if(b.textContent==='Leave the board'){b.textContent='Really leave?';return}
- try{const r=await api('','DELETE');if(r.status!==200)throw 0;setStreak({key:undefined,sent:undefined});lastMe=null;endButton();drawAll('You’re off the board, and your line is deleted.')}catch{line('Can’t reach the board right now. You’re still on it.')}}
+  else if(mine===asked)boardSay(r.status===422?'Use three letters, A to Z. A few combinations aren’t allowed.':r.status===429?'Too many people joined from your network. Try again in an hour.':'That didn’t work. Try again.')}
+ catch{if(mine===asked)boardSay('Can’t reach the board right now. Try again in a moment.')}};
+$('code').onclick=async()=>{const k=streak().key,b=$('code').firstChild;try{await navigator.clipboard.writeText(k);b.textContent='Copied'}catch{boardSay('Your code: '+k)}};
+async function leaveBoard(){const b=$('wipe').firstChild;if(b.textContent==='Leave the board'){b.textContent='Really leave?';return}
+ try{const r=await boardApi('','DELETE');if(r.status!==200)throw 0;setStreak({key:undefined,sent:undefined});lastMe=null;endButton();drawAll('You’re off the board, and your line is deleted.')}catch{boardSay('Can’t reach the board right now. You’re still on it.')}}
 syncDay();
 // ---------- autoplay
 let lastAuto=-1,script=0;const SEQ='e e e j e . . . . . . s e # s J J J J e . R e s e J J J J J J J e . s e # s e s J J J J J J J J J e'.split(' ');
 const LOOP=('e e e # e e '+'J '.repeat(13)+'e e R e s e '+'J '.repeat(24)+'e').split(' ');
 function stopAuto(){if(auto){auto=false;$('auto').firstChild.textContent='Watch it play'}}
-$('auto').onclick=()=>{audio();if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
+$('auto').onclick=()=>{if(live)return;audio(); // it must never play with real mail
+ if(finale)reset();if(composing)reply(false);if(auto)stopAuto();else{bank();demo=auto=true;lastAuto=Math.ceil(beat()*4);script=0;$('auto').firstChild.textContent='Stop'}list.focus()};
 const AUTO=['Love it. Ship it today! ','Yes. Thursday works, see you there. ','Fixed on main. Thanks for the nudge! '];let autoN=0;
 function autoplay(){const b=Math.floor(beat()*4+.05);if(b<lastAuto||busy||sending)return;
  if(composing){const x=AUTO[autoN%AUTO.length],ta=$('ta'),i=ta.value.length;if(i<x.length){ta.value+=x[i];typed({inputType:'insertText',data:x[i]});lastAuto=b+1}else{autoN++;send();lastAuto=b+8}return}
  if(!alive().length){if(view>=0)setView(-1);return}const s=SEQ[script]||(alive().length<=60&&alive().length>4&&!alive().some(m=>m.sel)?'A':alive().some(m=>m.sel)&&alive().length<=60?'e':LOOP[(script-SEQ.length)%LOOP.length]);script++;if(s==='A'){selectAll();lastAuto=b+8;return}lastAuto=b+(s==='J'?1:s==='.'?4:alive().some(m=>m.sel)?6:4);if(s==='.')return;if(s==='J')move(1,true);else if(s==='#')act('trash');else if(s==='R')reply(true);else press(s)}
 // ---------- inbox cleared, everything cleared
 function segClear(i){const s=segs[i];s.clear=true;const[a,b]=segX(i),x=(a+b)/2;S.big();shake(.95);doFlash(.35);zoom+=.03*SHK[juice];stop=juice?90:0;pluck(x,34,20);ring(x,BH/2,W*.7,20,C.hot,800);for(let k=num(260);k--;)add({x:rnd(a,b),y:BH+rnd(0,14),vx:rnd(-.5,.5),vy:rnd(.1,1.5),g:.0012,life:rnd(700,1700),s:rnd(1.5,5),c:R()<.4?C.hot:R()<.5?C.hi:C.fill,k:R()<.4?'sq':'spark',vr:rnd(-.01,.01)});
- if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold&&!wiped)announce(ACC[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
+ if(segs.every(s=>s.clear))setTimeout(win,900,round);else if(!hold&&!wiped)announce(bars[i].n.toUpperCase()+' DESTROYED','clear',4,{life:1600})}
 function win(rr){if(rr===round&&(busy||wiped&&!holdOff)){holdOff=!busy;setTimeout(win,busy?400:1500,rr);return}if(rr!==round||!segs.every(s=>s.clear))return;finale=now();const old=toBeat(),sec=secs();bonus=Math.round(score*Math.max(0,1-sec/PAR)/100)*100;score+=bonus;stopAuto();S.big();shake(1);doFlash(.4);pops.length=0;bank();
- $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':'INBOX<br>ZERO';
+ $('end').querySelector('h1').innerHTML=wiped?'TÖTAL<br>WIPEÖUT':rest?'ROUND<br>CLEAR':'INBOX<br>ZERO';$('replay').textContent=!live?'Fill it up and go again':rest?`Load the next ${Math.min(ROUND,rest)}`:'Check for new mail';
  $('verdict').textContent=wiped?hist[hist.length-1].ids.length+' emails. One blast. No survivors.'+(!demo&&old&&score>old?' New best score':''):(slips?'You have won the match':'Flawless victory')+(topTier?'. Top rank: '+NAMES[topTier].toLowerCase().replace(/^./,c=>c.toUpperCase()):'')+(!demo&&old&&score>old?'. New best score':'');
  $('stats').innerHTML=[['Cleared',hits],['Time',clock(sec)],['Best combo',best],['Best multi-kill',bestChain],...(bonus?[['Speed bonus','+'+bonus.toLocaleString('en-US')]]:[]),['Score',score.toLocaleString('en-US')],...(old?[['Best before',old.toLocaleString('en-US')]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  hitZero();
@@ -659,12 +757,13 @@ function frame(){
  requestAnimationFrame(frame);const t=now(),raw=Math.min(50,t-last);last=t;avg+=(raw-avg)*.02;if(avg>30&&!slow&&t>5000){slow=true;size()}
  if(auto)autoplay();
  let dt=raw;if(stop>0){stop-=raw;dt=raw*.08}
- const b=beat(t),ph=b-Math.floor(b),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
+ // the picture pulses on every beat; with juice on calm it skips every other one above 170 BPM
+ const b=beat(t),pb=!juice&&SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
  if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
-  if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
+  if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;sup=false;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
  trauma=Math.max(0,trauma-raw*.0019);kx*=Math.pow(.86,raw/16.7);ky*=Math.pow(.86,raw/16.7);zoom*=Math.pow(.88,raw/16.7);flash*=Math.pow(.84,raw/16.7);
- const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(.82-(juice?stk*.055:0)).toFixed(3));
+ const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(juice?Math.max(.45,.82-stk*.055-tier()*.035):.82).toFixed(3));
  const sc=1+zoom+(juice&&!finale?pulse*.0016*(k+1)*SHK[juice]:0);
  $('app').style.transform=`translate(${sx.toFixed(2)}px,${syy.toFixed(2)}px) rotate(${rot.toFixed(5)}rad) scale(${sc.toFixed(5)})`;$('lights').style.transform=`translate(${sx*.7}px,${syy*.7}px)`;$('lights').style.opacity=finale?0:1;
  // rows
@@ -676,11 +775,12 @@ function frame(){
  for(const m of a){m.vy+=((m.ty-m.y)*.2-m.vy*.34)*h;m.y+=m.vy*h;if(!(drag&&drag.m===m)){m.vx+=(-m.x*.17-m.vx*.2)*h;m.x+=m.vx*h}
   const vis=m.y-rowsY>-RH*2&&m.y-rowsY<L.h+RH;m.el.style.visibility=vis?'':'hidden';if(vis)m.el.style.transform=`translate(${m.x.toFixed(2)}px,${(m.y-rowsY).toFixed(2)}px)`}
  if(ci>=0){const m=a[ci],ty=m.y;curV+=((ty-curY)*.42-curV*.52)*h;curY+=curV*h;const st=clamp(Math.abs(curV)*.03,0,.5);$('cur').style.transform=`translate(${m.x.toFixed(2)}px,${(curY-rowsY).toFixed(2)}px) scaleY(${(1+st+pulse*.05*SHK[juice]).toFixed(3)})`}
- shownScore+=(score-shownScore)*.2;$('cnum').textContent=combo;$('cx').textContent='×'+mult();$('bpm').textContent=Math.round(60000/SPB)+' BPM';$('fxn').textContent=fxName;$('stk').textContent=stk?'★'.repeat(stk):'';$('rank').textContent=NAMES[tier()]||'Combo';$('score').textContent=Math.round(shownScore).toLocaleString('en-US');$('heat').firstChild.style.transform=`scaleX(${combo?Math.max(0,fuse/fuseMax):0})`;$('heat').firstChild.style.background=fuse<3000?C.ember:C.fill;
+ shownScore+=(score-shownScore)*.2;$('cnum').textContent=combo;$('cx').textContent='×'+mult();$('bpm').textContent=Math.round(60000/SPB)+' BPM'+(fxName?'':' '+(wiped?'Metal':mix?'→ '+mix.deck.name:deck?.name||'Trance'));$('fxn').textContent=fxName;document.body.classList.toggle('hexm',!!(stk&&juice&&!finale));$('stk').textContent=stk?'★ '+SHAPE[sup?7:stk]:'';$('rank').textContent=NAMES[tier()]||'Combo';$('score').textContent=Math.round(shownScore).toLocaleString('en-US');$('heat').firstChild.style.transform=`scaleX(${combo?Math.max(0,fuse/fuseMax):0})`;$('heat').firstChild.style.background=fuse<3000?C.ember:C.fill;
  drawLane(t,b,pulse,a,k);drawBg(t,pulse,k,sx,syy);
  // bar physics
- for(let i=0;i<3;i++){const s=segs[i],to=s.pre+s.landed;s.v+=((to-s.shown)*.13-s.v*.26)*h;s.shown+=s.v*h;s.flash*=Math.pow(.9,h);s.heat=(s.heat||0)*Math.pow(.93,h);if(!s.clear&&s.landed===s.total-s.pre&&Math.abs(to-s.shown)<.25)segClear(i)}
- if(ph<(b-beat(t-raw))&&juice)for(let i=0;i<3;i++)pluck(front(i),(2.2+k*1.6)*SHK[juice],7);
+ shares().forEach((w,i)=>{const s=segs[i],e=juice?1-Math.pow(.84,h):1;s.w+=(w-s.w)*e;s.dim+=((view>=0&&view!==i?.62:0)-s.dim)*e;const[a,b]=segX(i),q=$('bars').children[i],k=`${a|0}px`,z=`${b-a|0}px`;if(q.style.left!==k)q.style.left=k;if(q.style.width!==z)q.style.width=z});$('bars').hidden=!!finale;
+ for(let i=0;i<segs.length;i++){const s=segs[i],to=s.pre+s.landed;s.v+=((to-s.shown)*.13-s.v*.26)*h;s.shown+=s.v*h;s.flash*=Math.pow(.9,h);s.heat=(s.heat||0)*Math.pow(.93,h);if(!s.clear&&s.landed===s.total-s.pre&&Math.abs(to-s.shown)<.25)segClear(i)}
+ if(ph<(b-beat(t-raw))&&juice)for(let i=0;i<segs.length;i++)pluck(front(i),(2.2+k*1.6)*SHK[juice],7);
  stringStep(raw);
  if(finale&&wiped&&juice){if(R()<.5)fire(rnd(0,W),H-8,3,130);if(R()<.05)bolt(rnd(0,W),-20,rnd(0,W),H,2+R()*5,260)}
  if(finale)flood=clamp((t-finale)/(juice?950:200),0,1);
@@ -710,30 +810,71 @@ function drawLane(t,b,pulse,a,k){
  c.fillStyle=C.hi;c.globalAlpha=.5+.5*pulse;const cy=curY-rowsY;c.fillRect(w-1,0,2,cy);c.fillRect(w-1,cy+RH,2,H2);c.globalAlpha=1;
 }
 const LN=Array.from({length:90},()=>({a:R()*TAU,z:R(),s:rnd(.5,1.4)}));
+// The player: a small triangle at the centre that slips to each wall's gap before the wall lands.
+let ship=0,shipB=0;
+function drawPlayer(c,b,n,r,pt){
+ const id=Math.floor(b/2+.03),gap=(id*7+(id>>2)*3)%n+.5,d=((gap-ship)%n+n*1.5)%n-n/2; // the short way round
+ ship+=d*(1-Math.exp(-clamp(b-shipB,0,1)*7));shipB=b;r=r*Math.cos(Math.PI/n)/Math.cos((ship-Math.floor(ship)-.5)*TAU/n)+8; // hugs the shape's flat sides
+ const q=hexR+ship*TAU/n,w=6/r;
+ c.globalAlpha=1;c.fillStyle='#fff';c.beginPath();c.moveTo(...pt(q,r+11));c.lineTo(...pt(q-w,r));c.lineTo(...pt(q+w,r));c.fill()}
+// ---------- a backdrop for every level. Each one draws with the level's two colours, at alpha A, and moves with the beat b.
+const line=(c,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()},shapeAt=(c,p)=>{c.beginPath();for(const q of p)c.lineTo(q[0],q[1]);c.closePath()};
+const hash=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+const SCENES=[null,
+ // Killing Spree: sparks raining sideways
+ (c,w,h,b,u,A)=>{c.strokeStyle=C.fill;for(let i=0;i<46;i++){const v=.12+hash(i)*.2,x=(1.2-((hash(i+50)+b*v)%1)*1.4)*w,y=((hash(i+90)+b*v*.6)%1)*h,l=26+hash(i)*50;c.globalAlpha=A*(.2+.3*u);c.lineWidth=1+hash(i+7)*2;line(c,x,y,x+l,y-l*.45)}},
+ // Rampage: a road to a setting sun
+ (c,w,h,b,u,A)=>{const y0=h*.5,x0=w*.5,R0=h*(.25+.02*u);c.fillStyle=C.alt;c.globalAlpha=A*.4;for(let i=0;i<9;i++){const a=y0-R0+i*R0/9,z=R0*Math.sqrt(1-((y0-a)/R0)**2);c.fillRect(x0-z,a,z*2,R0/9*(.95-i*.07))}c.strokeStyle=C.fill;c.lineWidth=1.5;for(let i=0;i<12;i++){const z=((i+b%1)/12)**2.2;c.globalAlpha=A*(.12+z*.6);line(c,0,y0+z*(h-y0),w,y0+z*(h-y0))}c.globalAlpha=A*.28;for(let i=-14;i<15;i++)line(c,x0+i*w*.02,y0,x0+i*w*.16,h)},
+ // Dominating: long rolling waves, for the slow half of drum & bass
+ (c,w,h,b,u,A)=>{for(let j=0;j<9;j++){c.strokeStyle=j%2?C.alt:C.fill;c.lineWidth=2+j*.7;c.globalAlpha=A*(.14+j*.035);const y0=h*(.2+j*.095),am=h*(.03+.012*j)*(1+u*.7);c.beginPath();for(let x=0;x<=w;x+=10)c.lineTo(x,y0+Math.sin(x*.012+b*.7+j*.6)*am+Math.sin(x*.031-b*.5+j)*am*.4);c.stroke()}},
+ // Unstoppable: laser fans from both corners
+ (c,w,h,b,u,A)=>{const l=Math.hypot(w,h);for(const sd of[0,1])for(let i=0;i<9;i++){const a=.12+i*.165+Math.sin(b*Math.PI/8+i*.25*(sd?1:-1))*.2,dx=Math.cos(a)*(sd?-1:1),dy=Math.sin(a),x=sd?w:0;c.fillStyle=(i+Math.floor(b))%2?C.alt:C.fill;c.globalAlpha=A*((i+Math.floor(b))%3?.1:.2+.25*u);shapeAt(c,[[x,0],[x+dx*l-dy*9,dy*l+dx*9],[x+dx*l+dy*9,dy*l-dx*9]]);c.fill()}},
+ // Godlike: a tunnel of squares, one per kick
+ (c,w,h,b,u,A)=>{const n=11,f=Math.floor(b),o=b-f,m=Math.hypot(w,h)*.8;for(let j=n;j>=0;j--){const z=(j+o)/n,q=(z**1.9)*m,a=b*.05+z*.9;c.fillStyle=(j-f)&1?C.fill:C.bg;c.globalAlpha=A*((j-f)&1?.24+.1*u:.75);shapeAt(c,[0,1,2,3].map(i=>[w/2+Math.cos(a+i*TAU/4)*q,h*.55+Math.sin(a+i*TAU/4)*q*.8]));c.fill()}},
+ // Wicked Sick: a kaleidoscope
+ (c,w,h,b,u,A)=>{const m=Math.hypot(w,h)*.6,x=w/2,y=h*.55;for(let k=0;k<4;k++){const r0=m*(.08+k*.2),r1=r0+m*(.24+.04*u),rot=b*(k%2?-.09:.11)*(1+k*.2);for(let i=0;i<12;i++){const a=rot+i*TAU/12,p=(q,r)=>[x+Math.cos(q)*r,y+Math.sin(q)*r];c.fillStyle=(i+k)%2?C.alt:C.fill;c.globalAlpha=A*((i+k)%2?.16:.26)*(1+u*.4);shapeAt(c,[p(a,r0),p(a+TAU/24,r1),p(a+TAU/12,r0)]);c.fill()}}},
+ // Past Wicked Sick: the picture breaks up as badly as the beat
+ (c,w,h,b,u,A)=>{const n=Math.floor(b*4);for(let i=0;i<34;i++){const e=n-(i%4),q=i*13+e*7.3,y=Math.floor(hash(q)*24)/24*h,x=(hash(q+1)*1.3-.2)*w,l=w*(.04+hash(q+2)*.35);c.fillStyle=[C.fill,C.alt,C.hot][i%3];c.globalAlpha=A*(.1+.26*hash(q+3));c.fillRect(x,y,l,h/24*(hash(q+4)<.3?2:.6))}c.strokeStyle=C.fill;c.lineWidth=2;for(let i=0;i<5;i++){c.globalAlpha=A*.35;const y=hash(n+i*9)*h;line(c,0,y,w*hash(n+i),y,w*hash(n+i),y+h*.08,w,y+h*.08)}},
+ // Total wipeout: you know what this is
+ (c,w,h,b,u,A)=>{const x=w/2,y=h*.55,q=Math.min(w,h)*(.5+.05*u),p=(i,r=q)=>{const a=TAU/4+b*.03+i*TAU/5;return[x+Math.cos(a)*r,y+Math.sin(a)*r]};c.fillStyle=C.fill;for(let i=0;i<20;i++){const a=i*TAU/20-b*.04,l=w;c.globalAlpha=A*(i%2?.05:.16+.14*u);shapeAt(c,[[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(a+.16)*l,y+Math.sin(a+.16)*l]]);c.fill()}c.strokeStyle=C.hot;c.lineJoin='miter';c.lineWidth=6+5*u;c.globalAlpha=A*.65;shapeAt(c,[0,2,4,1,3].map(i=>p(i)));c.stroke();c.beginPath();c.arc(x,y,q,0,TAU);c.stroke();c.lineWidth=2;c.beginPath();c.arc(x,y,q*1.09,0,TAU);c.stroke()}];
+let scn=0,scnWas=0,scnP=1,scnT=0;
+// Backdrops cross-fade over about the same two bars as the music.
+function drawLevel(c,w,h,b,pulse,t){const want=wiped?8:tier()+(more()?1:0),dt=Math.min(50,t-scnT);scnT=t;
+ if(scnP<1)scnP=Math.min(1,scnP+dt/(wiped?250:1500));
+ if(want!==scn&&(scnP===1||wiped)){scnWas=scn;scn=want;scnP=0}
+ for(const[i,a]of[[scnWas,1-scnP],[scn,scnP]])if(SCENES[i]&&a>0)SCENES[i](c,w,h,b,pulse,a*(juice>1?1:.6));
+ c.globalAlpha=1}
 function drawBg(t,pulse,k,sx,sy2){
  const w=bg.width,h=bg.height,c=bx;c.setTransform(1,0,0,1,0,0);c.fillStyle=C.bg;c.fillRect(0,0,w,h);if(!juice)return;
  const cx=w/2,cy=h*.6,pwr=Math.max(k-.5,0)*.8+stk;
- if(pwr>0){const b=beat(t),n=stk>2?stk:6,big=Math.hypot(w,h)*.7,f=Math.min(4,(t-(drawBg.t||t))/16.7);drawBg.t=t;const dir=hexDir*(Math.floor(b/16)%2?-1:1);hexV+=(dir*(.0028+.0022*pwr)*(1+pulse*1.6+hexP*3)*SHK[juice]-hexV)*.07;hexR+=hexV*f;
+ drawLevel(c,w,h,beat(t),pulse,t);
+ if(stk&&pwr>0){const b=beat(t),n=stk>2?stk:6,big=Math.hypot(w,h)*.7,f=Math.min(4,(t-(drawBg.t||t))/16.7);drawBg.t=t;const dir=hexDir*(Math.floor(b/(sup?8:16))%2?-1:1);hexV+=(dir*(.0028+.0022*pwr)*(sup?1.5:1)*(1+pulse*1.6+hexP*3)*SHK[juice]-hexV)*.07;hexR+=hexV*f;
   const sq=.8+.12*Math.sin(b*.2),core=(13+pwr*2)*(1+pulse*.35+hexP*.9),pt=(q,r)=>[cx+Math.cos(q)*r,cy+Math.sin(q)*r*sq],al=Math.min(1,.2+pwr*.13);
   for(let i=0;i<n;i++){const q=hexR+i*TAU/n;c.globalAlpha=al*(i%2?.34:n%2&&i===n-1?.22:.1);c.fillStyle=i%2?C.alt:C.fill;c.beginPath();c.moveTo(cx,cy);c.lineTo(...pt(q,big));c.lineTo(...pt(q+TAU/n,big));c.fill()}
   // walls close in, one ring per two beats, always leaving a gap
-  if(stk>2||k>1.4){c.fillStyle=C.fill;const N=6,o=b/2;for(let j=0;j<N;j++){const u=(j+1-(o%1))/N,id=Math.floor(o)+j,r=core*1.25+Math.pow(u,1.5)*big*.85,th=5+u*20;c.globalAlpha=Math.min(1,(1-u)*2.2)*Math.min(.6,.1+pwr*.07);const gap=(id*7+(id>>2)*3)%n;for(let i=0;i<n;i++){if(i===gap||(stk<5&&(id+i)%2))continue;const q=hexR+i*TAU/n,q2=q+TAU/n;c.beginPath();c.moveTo(...pt(q,r));c.lineTo(...pt(q2,r));c.lineTo(...pt(q2,r+th));c.lineTo(...pt(q,r+th));c.fill()}}}
+  if(stk>2||k>1.4){c.fillStyle=C.fill;const N=6,o=b/2;for(let j=0;j<N;j++){const u=(j+1-(o%1))/N,id=Math.floor(o)+j,r=core*1.25+Math.pow(u,1.5)*big*.85,th=5+u*20;c.globalAlpha=Math.min(1,(1-u)*2.2)*(sup?.65:Math.min(.6,.1+pwr*.07));const gap=(id*7+(id>>2)*3)%n;for(let i=0;i<n;i++){if(i===gap||(stk<5&&(id+i)%2))continue;const q=hexR+i*TAU/n,q2=q+TAU/n;c.beginPath();c.moveTo(...pt(q,r));c.lineTo(...pt(q2,r));c.lineTo(...pt(q2,r+th));c.lineTo(...pt(q,r+th));c.fill()}}
+   drawPlayer(c,b,n,core*1.25,pt)}
   // the shape itself: one side per star
   c.globalAlpha=1;c.fillStyle=C.bg;c.strokeStyle=C.fill;c.lineWidth=3;c.beginPath();const sd=stk||6;if(sd===1)c.arc(cx,cy,core*.5,0,TAU);else for(let i=0;i<=sd;i++)c.lineTo(...pt(hexR+i*TAU/sd,core));c.fill();c.stroke()}
  c.globalAlpha=(.05+.06*k)*(.35+pulse);c.drawImage(glow,cx-w*.8,cy-h*1.1,w*1.6,h*2.2);
- if(k){c.strokeStyle=C.fill;const m=Math.hypot(w,h)*.62,num=k*30;for(let i=0;i<num;i++){const l=LN[i];l.z+=.004*l.s*(k+pulse*2)*SHK[juice];if(l.z>1){l.z=.12;l.a=R()*TAU}const r=l.z*l.z*m+30,q=r+l.z*l.z*30*k;c.globalAlpha=l.z*.17*k*SHK[juice];c.lineWidth=l.z*1.6;c.beginPath();c.moveTo(cx+Math.cos(l.a)*r,cy+Math.sin(l.a)*r);c.lineTo(cx+Math.cos(l.a)*q,cy+Math.sin(l.a)*q);c.stroke()}}
+ if(k){c.strokeStyle=C.fill;const m=Math.hypot(w,h)*.62,num=k*12;for(let i=0;i<num;i++){const l=LN[i];l.z+=.004*l.s*(k+pulse*2)*SHK[juice];if(l.z>1){l.z=.12;l.a=R()*TAU}const r=l.z*l.z*m+30,q=r+l.z*l.z*30*k;c.globalAlpha=l.z*.17*k*SHK[juice];c.lineWidth=l.z*1.6;c.beginPath();c.moveTo(cx+Math.cos(l.a)*r,cy+Math.sin(l.a)*r);c.lineTo(cx+Math.cos(l.a)*q,cy+Math.sin(l.a)*q);c.stroke()}}
  c.globalAlpha=1;
 }
 function drawBar(t,pulse,k){
  const live=M&&ac.state==='running'&&soundOn;if(live)M.an.getByteFrequencyData(eq);
  const ez=1-Math.pow(1-flood,3),F=BH+ez*(H+190-BH),ov=30,sl=phone?8:16;
  const path=(x0,x1)=>{g.beginPath();g.moveTo(x0+sl,-ov);g.lineTo(x1+sl,-ov);const bot=x=>F+edge(x)*(1+flood*1.5);g.lineTo(x1,bot(x1));for(let x=x1;x>x0;x-=8)g.lineTo(x,bot(x));g.lineTo(x0,bot(x0));g.closePath()};
- for(let i=0;i<3;i++){
-  const s=segs[i],[a0,b0]=segX(i),gp=finale?-sl*4:2,a=i?a0+gp:-60,b=i<2?b0-gp:W+60,full=s.clear||finale,fr=clamp(s.shown/s.total,0,1),xf=full?b:a0+(b0-a0)*fr;
+ for(let i=0;i<segs.length;i++){
+  const s=segs[i],[a0,b0]=segX(i),gp=finale?-sl*4:2,a=i?a0+gp:-60,b=i<segs.length-1?b0-gp:W+60,full=s.clear||finale,fr=clamp(s.shown/s.total,0,1),xf=full?b:a0+(b0-a0)*fr;
   g.save();path(a,b);g.clip();g.fillStyle='#1c1206';g.fillRect(a-20,-ov,b-a+40,F+100);
   // meter behind the empty part
   g.fillStyle='#50360f';for(let x=a0+6;x<b0;x+=12){const v=live?Math.pow(eq[Math.min(200,2+Math.pow(x/W,1.9)*190)|0]/255,1.6):Math.abs(Math.sin(x*.053+t*.0021)+Math.sin(x*.021-t*.0033))*.5,hh=live?BH*(.05+v*.8):BH*(.08+v*(.14+.4*pulse+.1*k));g.fillRect(x,F-hh+edge(x)*.6,7,hh+60)}
-  const txt=(c1,c2)=>{const big=Math.round(clamp(BH*.5,40,77)/11)*11,x=a0+(phone?12:20),y=BH-(phone?18:20)+edge(x+40)*.45,left=s.total-s.pre-n(i);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=c1;g.font=(phone?33:big)+'px Departure,monospace';const T=full?(phone?'0':'CLEAR'):String(left);g.fillText(T,x,y);const w=g.measureText(T).width;g.font=`600 ${phone?12:16}px Inter,sans-serif`;g.fillStyle=c2;if(phone)g.fillText(ACC[i].n,x,y-36);else if(full)g.fillText(ACC[i].n+', '+s.total+' done',x,y-big*.72-8);else{g.fillText(ACC[i].n,x+w+14,y-21);g.font='500 14px Inter,sans-serif';g.fillText((s.total-left)+' of '+s.total+' done',x+w+14,y-1)}};
+  const txt=(c1,c2)=>{const big=Math.round(clamp(BH*.5,40,77)/11)*11,x=a0+(phone?12:20),y=BH-(phone?18:20)+edge(x+40)*.45,left=s.total-s.pre-n(i);room=b0-x-(phone?4:10),name=`600 ${phone?12:16}px Inter,sans-serif`,done=(s.total-left)+' of '+s.total+' done';g.textBaseline='alphabetic';g.textAlign='left';
+   // number with the name beside it, or above it when the bar is narrow
+   let z=phone?33:big;const put=q=>{g.font=q+'px Departure,monospace';return g.measureText(T).width};let T=full&&!phone?'CLEAR':String(left),w=put(z);g.font=name;const side=!full&&!phone&&w+14+Math.max(g.measureText(bars[i].n).width,110)<=room;if(full&&w>room)T='0';while((w=put(z))>room&&z>22)z-=11;
+   g.fillStyle=c1;g.fillText(T,x,y);g.font=name;g.fillStyle=c2;
+   if(side){g.fillText(bars[i].n,x+w+14,y-21);g.font='500 14px Inter,sans-serif';g.fillText(done,x+w+14,y-1)}
+   else{let q=bars[i].n+(full&&!phone&&room>200?', '+s.total+' done':'');if(g.measureText(q).width>room){while(q.length>1&&g.measureText(q+'…').width>room)q=q.slice(0,-1);q=q.trim()+'…'}g.fillText(q,x,phone?y-36:y-z*.72-8)}};
   if(!finale)txt(C.hi,C.mut);
   // molten part
   const am=2+(s.heat||0)*7+pulse*2+Math.abs(s.v)*8;g.beginPath();g.moveTo(a-20,-ov);const wob=y=>full?80:Math.sin(y*.09+t*.008)*am+Math.sin(y*.21-t*.013)*am*.5+sl*(1-y/BH);for(let y=-ov;y<=F+80;y+=6)g.lineTo(xf+wob(y),y);g.lineTo(a-20,F+80);g.closePath();
@@ -741,6 +882,7 @@ function drawBar(t,pulse,k){
   if(!finale||flood<1){g.fillStyle='rgba(110,40,0,.15)';const o=(t*.045*(1+k*.6))%28;g.beginPath();for(let x=a-160+o;x<xf+100;x+=28){g.moveTo(x+90,-ov);g.lineTo(x+102,-ov);g.lineTo(x+12-F*.35,F+80);g.lineTo(x-F*.35,F+80)}if(!full||finale)g.fill()}
   g.globalAlpha=clamp(s.flash*.8+(full?pulse*.18:0),0,.85);g.fillStyle='#fff6da';g.fillRect(a-20,-ov,b-a+140,F+120);g.globalAlpha=1;
   if(!finale)txt(C.on,C.on);g.restore();
+  if(s.dim>.01&&!finale){g.globalAlpha=s.dim;g.fillStyle=C.bg;g.fillRect(a-20,-ov,b-a+140,F+120);g.globalAlpha=1}
   if(!full){g.strokeStyle='#fff3cf';g.lineWidth=3+(s.heat||0)*3;g.beginPath();for(let y=-ov;y<=F+60;y+=6)g.lineTo(xf+wob(y),y);g.stroke();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.4*(s.heat||0)+.2*pulse;g.drawImage(glow,xf-70,-30,140,BH+60);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(juice&&R()<.12+k*.2)add({x:xf,y:BH+edge(xf),vx:rnd(-.1,.1),vy:rnd(0,.2),g:.0009,life:rnd(300,900),s:rnd(1,2.4),c:R()<.5?C.hot:C.fill})}
   g.restore();
  }
@@ -771,6 +913,101 @@ function drawParticles(dt){
  for(let i=pops.length;i--;){const p=pops[i];p.l+=dt;if(p.l>p.life){pops.splice(i,1);continue}const u=p.l/p.life,s=juice?1+(p.arena?2.6:1.5)*Math.exp(-p.l/(p.arena?60:45))+(p.arena?u*.08:0):1;p.y+=p.vy*dt;g.save();g.globalAlpha=Math.min(1,(1-u)*3);g.font=p.s+'px Departure,monospace';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(p.t).width/2*1.02;g.translate(tw>W/2-16?W/2:clamp(p.x,tw+12,W-tw-12),p.y);if(tw>W/2-16){const z=(W/2-16)/tw;g.scale(z,z)}g.rotate(p.r);g.scale(s,s);g.lineJoin='round';g.lineWidth=p.s*.24;g.strokeStyle=C.bg;g.strokeText(p.t,0,0);if(p.arena){const e=p.s*.05;g.fillStyle=C.alt;for(let j=3;j;j--)g.fillText(p.t,e*j*.6,e*j);g.fillStyle=C.fill;g.fillText(p.t,e*.4,e*.5)}g.fillStyle=p.c;g.fillText(p.t,0,0);g.restore()}
  g.globalAlpha=1;
 }
+// ---------- real mail. Off until you connect Gmail. Everything happens between this browser and Google: sign-ins live in memory
+// only, no mail is stored, and there is no server of ours in between. Every change made here has an exact reverse, so Undo works.
+const CLIENT='486431078116-d1rnf40iga1q3cgk3dnjuk0nh9jpckrn.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/gmail.modify';
+const ROUND=250; // conversations per round: about what Gmail lets one person load in a minute
+// What each key adds to and removes from an email. Undo swaps the two. Later has no entry: it only reorders the list.
+const OPS={e:[[],['INBOX']],trash:[['TRASH'],['INBOX']],spam:[['SPAM'],['INBOX']],star:[['STARRED'],[]],unstar:[[],['STARRED']]};
+let accts=[],queue=[],pumping=false,loading=false,rest=0,oops='';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=h=>new DOMParser().parseFromString(h,'text/html').documentElement.textContent.replace(/[\u00ad\u034f\u200b-\u200f\u2060\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const lost=()=>accts.find(a=>!a.token);
+function sync2(t){
+ const n=queue.reduce((s,o)=>s+o.ms.length,0),l=lost();
+ $('sync').textContent=t||(l?'Google signed you out'+(n?`. ${n} not saved yet`:''):n?`Saving ${n} to Gmail`:oops||(live?'Saved to Gmail':''));
+ $('gmail').firstChild.textContent=l?'Sign in again':live?'Add account':'Connect Gmail';$('gmail').classList.toggle('beat',!!l);
+ $('gmail').disabled=loading;$('leave').style.display=live?'':'none';$('auto').style.display=live?'none':''}
+// One call to Gmail. Waits and tries again when Gmail says slow down or the network drops.
+async function api(a,path,body){
+ for(let i=0;;i++){
+  if(!a.token)throw{out:true};
+  const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+a.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  if(r?.ok)return body?null:r.json();
+  if(r?.status===401){a.token=null;throw{out:true}}
+  const why=r?(await r.json().catch(()=>({}))).error?.errors?.[0]?.reason||'':'';
+  if(r&&r.status!==429&&r.status<500&&!/ateLimit|quota/.test(why))throw{no:true,why};
+  if(i>5)throw{later:true};
+  await wait(1000*2**i+R()*500)}}
+// Changes go out one at a time and in order, so an undo can never overtake the thing it undoes.
+function tell(ms,kind,back){const op=OPS[kind];if(!op)return;const add=op[back?1:0],del=op[back?0:1],key=kind+!!back;oops='';
+ for(const a of accts){const mine=ms.filter(m=>accts[m.acc]===a);
+  for(const m of mine){const q=queue[queue.length-1];if(q&&!q.sent&&q.a===a&&q.key===key&&q.ids.length+m.ids.length<=1000){q.ids.push(...m.ids);q.ms.push(m)}else queue.push({a,key,add,del,ids:[...m.ids],ms:[m]})}}
+ sync2();pump()}
+async function pump(){
+ if(pumping)return;pumping=true;
+ while(queue.length){const o=queue[0];
+  if(!o.a.token)break;
+  await wait(120);o.sent=true; // a moment for quick keys to join the same call
+  try{for(let i=0;i<o.ids.length;i+=1000)await api(o.a,'messages/batchModify',{ids:o.ids.slice(i,i+1000),addLabelIds:o.add,removeLabelIds:o.del});queue.shift()}
+  catch(e){if(e.out)break;if(e.later){sync2('Can’t reach Gmail. Trying again');await wait(10000);continue}queue.shift();oops=`Gmail refused ${o.ms.length} change${o.ms.length>1?'s':''}`}
+  sync2();await wait(600)}
+ pumping=false;sync2()}
+const drained=async()=>{pump();while(queue.length){if(lost())return false;await wait(100)}return true};
+// Everything in the inbox, grouped into conversations, then the newest ROUND of them with sender, subject and preview.
+async function fetchInbox(a){
+ const by=new Map();let page='';
+ for(let i=0;i<10;i++){const r=await api(a,'messages?labelIds=INBOX&maxResults=500'+(page&&'&pageToken='+encodeURIComponent(page)));
+  for(const m of r.messages||[]){if(!by.has(m.threadId))by.set(m.threadId,[]);by.get(m.threadId).push(m.id)}
+  if(!(page=r.nextPageToken))break}
+ const names={};for(const l of (await api(a,'labels')).labels||[])if(l.type==='user')names[l.id]=l.name.replace(/,/g,' ');
+ return{a,names,all:[...by.values()]}}
+async function fill(box,ids,step){
+ const m=await api(box.a,`messages/${ids[0]}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`),h=k=>(m.payload?.headers||[]).find(x=>x.name.toLowerCase()===k)?.value||'';
+ const from=h('from'),L=new Set(m.labelIds||[]),date=+m.internalDate;step();
+ return{acc:0,box,ids,date,who:from.replace(/\s*<[^>]*>\s*$/,'').replace(/^"(.*)"$/,'$1').replace(/\\(.)/g,'$1').trim()||from.replace(/[<>]/g,'')||'Unknown sender',sub:h('subject')||'(no subject)',txt:plain(m.snippet||''),label:[...L].map(l=>box.names[l]).filter(Boolean).join(', '),age:Math.max(0,Math.round((Date.now()-date)/60000)),un:+L.has('UNREAD'),star:L.has('STARRED')}}
+// Loads every account in `from` and starts a round with it. Until it succeeds, the game on screen stays as it was.
+async function loadMail(from){
+ let next=0;
+ if(loading)return;loading=true;oops='';
+ try{
+  if(!await drained())return;
+  sync2('Reading your inbox');const boxes=await Promise.all(from.map(fetchInbox)),todo=[],each=Math.ceil(ROUND/boxes.length);
+  for(const b of boxes)for(const ids of b.all.slice(0,each))todo.push([b,ids]);
+  const total=boxes.reduce((s,b)=>s+b.all.length,0);
+  if(!todo.length){oops='Your inbox is already empty';return}
+  let done=0;const out=[],step=()=>{if(++done%10===0||done===todo.length)sync2(`Loading ${done} of ${todo.length}`)};
+  await Promise.all(Array.from({length:8},async()=>{while(next<todo.length){const i=next++;try{out.push(await fill(...todo[i],step))}catch(e){if(!e.no)throw e;step()}}})); // an email deleted meanwhile is skipped
+  if(!out.length){oops='Couldn’t read your inbox';return}
+  accts=from;out.forEach(m=>{m.acc=boxes.indexOf(m.box)});out.sort((x,y)=>y.date-x.date);
+  rest=total-out.length;ACC=accts.map(a=>({n:a.email,a:a.email,pre:0}));source=out;live=true;
+  reset();size();render(true);list.focus()
+ }catch(e){next=1e9;oops=e.out?'Google signed you out. Connect again':'Couldn’t load your mail. Try again'}
+ finally{loading=false;sync2()}}
+let gis=null;const google_=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gis=null;s.remove();no()};document.head.append(s)}));
+// Opens Google's sign-in window. `again` signs an account back in after its hour is up and keeps the round going.
+async function connect(){
+ if(loading)return;const again=lost();
+ try{await google_()}catch{oops='Couldn’t reach Google';sync2();return}
+ const fail=t=>{oops=t;sync2()};
+ google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:SCOPE,
+  error_callback:e=>fail(e.type==='popup_failed_to_open'?'Your browser blocked Google’s window':'Sign-in was closed'),
+  callback:async r=>{
+   if(r.error)return fail('Google didn’t allow the sign-in');
+   if(!(r.scope||'').split(' ').includes(SCOPE))return fail('Combox needs the Gmail box ticked');
+   const a={token:r.access_token,email:''};try{a.email=(await api(a,'profile')).emailAddress}catch{return fail('Couldn’t reach Gmail')}
+   const old=accts.find(x=>x.email===a.email);
+   if(old){old.token=a.token;oops='';sync2();pump();return}
+   if(again)return fail('That was a different account. Sign in to '+again.email);
+   loadMail([...accts,a])}
+ }).requestAccessToken(again?{prompt:'',login_hint:again.email}:{})}
+async function leave(){if(loading)return;if(!await drained()&&$('leave').firstChild.textContent!=='Leave without saving?'){$('leave').firstChild.textContent='Leave without saving?';return}
+ $('leave').firstChild.textContent='Leave Gmail';queue=[];accts=[];oops='';source=null;live=false;rest=0;ACC=DEMO;reset();size();render(true);sync2();list.focus()}
+const restart=()=>{if(live)loadMail(accts);else{reset();size();render(true);say('again',2);list.focus()}};
+// Only testers can sign in for now, so the button stays hidden until someone opens the page with #gmail once.
+if(location.origin==='https://combox.email'||location.hostname==='localhost'){if(location.hash==='#gmail')setting('gmail',true);if(mem.settings?.gmail){$('gmail').style.display='';google_().catch(()=>{})}}
+$('gmail').onclick=()=>{if(composing)reply(false);connect()};$('leave').onclick=leave;
+addEventListener('beforeunload',e=>{if(queue.length)e.preventDefault()});
 size();reset();size();render(true);curY=mail.find(m=>m.id===cur).ty;addEventListener('resize',()=>{size();render(!composing)});document.fonts?.ready.then(()=>{size();render(true)});
 list.focus();requestAnimationFrame(frame);
 }
