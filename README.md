@@ -1,4 +1,4 @@
-# Combox
+# Combo
 
 An arcade game about clearing email. Made-up mail, real keyboard flow, a trance track that builds with your combo.
 
