@@ -47,8 +47,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 #pow,#cbar{display:none}.reply #pow{display:block;height:8px;margin-top:8px;border:1px solid var(--line)}#pow i{display:block;height:100%;width:100%;background:var(--fill);transform:scaleX(0);transform-origin:0 0}
 .reply #cbar{display:flex;align-items:center;gap:8px;margin-top:10px}#cbar button{height:34px;padding:0 12px;border:1px solid var(--mut);color:var(--hi);border-radius:2px;font-weight:500;white-space:nowrap}#cbar kbd{margin:0 0 0 8px;display:inline-block}#cbar #sendb{background:var(--fill);border-color:var(--fill);color:var(--on);font-weight:600}#cbar #sendb kbd{color:var(--on);border-color:var(--on)}
 #wpm{margin-left:auto;font:12px var(--mono);color:var(--mut);white-space:nowrap}
-#keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:0 16px;flex:none}
-#keys button{display:flex;align-items:center;height:26px;color:var(--mut)}#keys button:hover{color:var(--hi)}
+#keys{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:2px 4px;font-size:12px;padding:0 16px;flex:none}
+#keys button{display:flex;align-items:center;height:22px;color:var(--mut)}#keys button:hover{color:var(--hi)}#keys kbd{margin-right:6px}
 kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;border:1px solid var(--line);border-radius:2px;color:var(--hi);padding:0 4px;transition:.18s;margin-right:8px}
 #keys button.hit kbd{background:var(--fill);color:var(--on);transform:scale(1.5);transition:0s}
 #list.chroma .row span{text-shadow:-3px 0 #ff2e88,3px 0 #21d4ff}.row.prime.prime.prime{background:var(--fill);color:var(--on)}#list.hot{border-color:var(--fill)}
@@ -502,10 +502,10 @@ function render(snap){
  $('cur').style.display=m?'':'none';
  $('foot').innerHTML=phone?'Swipe right for done, left for trash.<br>Select a few, then Done, for a chain reaction.':started?`<span><b>${left}</b> left</span>${pl?`<span><b>${pl}</b> for later</span>`:''}${sentTo?`<span><b>Reply sent to ${sentTo.replace(/[&<>]/g,'')}.</b></span>`:ns>1?`<span><b>${ns} wired together.</b> Press E to set them off.</span>`:'<span>Deal with an email to relight the fuse. Select several with X or ⇧J, then E, for a chain reaction.</span>'}`:'<span><b>Press E to light the fuse, then keep moving.</b> Select several with ⇧J for a chain reaction.</span>';
 }
-$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['l','L','Later'],['x','X','Select'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
+$('keys').innerHTML=[['e','E','Done'],['#','#','Trash'],['!','!','Spam'],['h','H','Later'],['x','X','Select'],['r','R','Reply'],['s','S','Star'],['z','Z','Undo'],['j','J K','Move',1]].map(([k,c,t,p])=>`<button type="button" data-k="${k}"${p?' class="pc"':''}><kbd>${c}</kbd>${t}</button>`).join('');
 function press(k,shift){
  const b=document.querySelector(`#keys [data-k="${k==='k'?'j':k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),70)}
- if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='l')later();else if(k==='s')star();else if(k==='x')select();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
+ if(k==='e')act('e');else if(k==='#')act('trash');else if(k==='!')act('spam');else if(k==='h')later();else if(k==='s')star();else if(k==='x')select();else if(k==='z')undo();else if(k==='r')reply(true);else if(k==='j')move(1,shift);else if(k==='k')move(-1,shift);else return false;return true}
 // ---------- input
 addEventListener('keydown',e=>{
  audio();
@@ -517,7 +517,7 @@ addEventListener('keydown',e=>{
  if(e.repeat&&k!=='j'&&k!=='k')return;
  if(k==='escape'){mail.forEach(m=>m.sel=false);render();return}
  if(e.target.closest?.('button')&&(k==='enter'||k===' '))return;
- if('esxzrjkl#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
+ if('esxzrjkh#!'.includes(k)&&k.length===1){stopAuto();press(k,e.shiftKey);e.preventDefault()}
 });
 $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};$('cancb').onclick=()=>reply(false);
 $('chips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(composing)reply(false);setView(+b.dataset.v)}};
