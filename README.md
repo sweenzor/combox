@@ -1,6 +1,6 @@
 # Combox
 
-An arcade game about clearing email. Made-up mail, real keyboard flow, a trance track that builds with your combo.
+An arcade game about clearing email. Made-up mail, real keyboard flow, and music that gets faster and harder with your combo.
 
 Open `index.html` in a browser. It is one self-contained page with a made-up inbox: no server, no account, no network. You can also [play with your real Gmail](#real-gmail), which is off until you connect it.
 
@@ -61,6 +61,9 @@ Only accounts listed as testers in the Combox Google project can sign in. Open `
 - Emails cleared in one blast, or within 1.5 seconds of each other, are a multi-kill. Double starts at 2 emails. Holy Shit takes 25% of the inbox, or 8 emails if that is more.
 - **Total wipeout:** select everything that is left (`Cmd+A`) and clear it in one blast. Those emails pay double, and it gets the loudest finish in the game. It needs at least 20% of the inbox, or 10 emails if that is more.
 - **Speed bonus:** reaching inbox zero adds up to double your points. It shrinks with time and is gone at 2 seconds per email (at least 40 seconds). The clock runs from your first key to your last one, so explosions are free.
+- The music starts at 130 BPM and gains 10 with each combo level, up to 190 at Wicked Sick. It keeps climbing past that, to 220. A total wipeout goes straight to 220.
+- The track changes as it speeds up: trance, drum & bass from Dominating, hardcore from Godlike, breakcore past Wicked Sick, and metal for a total wipeout. Tracks share one clock and one set of chords, so each blends into the next over two bars. A big blast cuts straight to the new track on the drop.
+- Every level has its own backdrop.
 
 ## Scores and settings
 

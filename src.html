@@ -58,7 +58,7 @@ kbd{font:11px/16px var(--mono);min-width:18px;height:18px;text-align:center;bord
 #cn{display:flex;align-items:flex-end;gap:12px;font-family:var(--pix);color:var(--fill);line-height:.8}
 #cnum{font-size:88px;display:inline-block;transform-origin:0 100%}#cx{font-size:33px;color:var(--mut)}
 #cl{display:flex;justify-content:space-between;margin-top:12px;color:var(--mut);font-variant-numeric:tabular-nums}#cl b{font:500 13px var(--mono);color:var(--hi)}
-#deck{display:flex;gap:12px;margin-top:8px;height:18px;font:12px/18px var(--mono);color:var(--mut);white-space:nowrap}#deck b{font-weight:500;color:var(--hi)}#fxn{background:var(--fill);color:var(--on);padding:0 6px}#fxn:empty{display:none}#stk{margin-left:auto;color:var(--hi)}
+#deck{display:flex;gap:12px;margin-top:8px;height:18px;font:12px/18px var(--mono);color:var(--mut);white-space:nowrap}#deck b{font-weight:500;color:var(--hi)}#bpm{min-width:0;overflow:hidden;text-overflow:ellipsis}#fxn,#stk{flex:none}#fxn{background:var(--fill);color:var(--on);padding:0 6px}#fxn:empty{display:none}#stk{margin-left:auto;color:var(--hi)}
 #heat{height:6px;margin-top:6px;border:1px solid var(--line)}#heat i{display:block;height:100%;background:var(--fill);transform-origin:0 0}
 #end{position:fixed;inset:0;z-index:8;display:none;place-content:center;justify-items:center;text-align:center;color:var(--on);padding:20px}
 #end.on{display:grid}.wiped #end h1{line-height:1.12}#end p{font:400 clamp(20px,3.4vw,44px)/1.2 var(--pix);margin:20px 0 0}#end h1{font:400 clamp(44px,12vw,176px)/.86 var(--pix);margin:0}
@@ -235,14 +235,20 @@ function reset(){
  thresholds();wiped=holdOff=false;t0=tEnd=bonus=0;arming=null;document.body.classList.remove('wiped');
  view=-1;group();
  runId=Date.now();demo=false;
- cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
+ cur=mail[Math.min(4,mail.length-1)].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0,true);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
  rowsY=0;render(true);
 }
 // ---------- beat
 // The beat is only the soundtrack: it speeds up with the combo and never judges a key press.
 let SPB=60000/130,T0=now();
-const tempo=k=>{const b=beat();SPB=60000/[130,132,134,136,138,140,142][k];T0=now()-b*SPB;sync()};
+// 130 BPM at rest, 10 more per level, then 5 for every shout past Wicked Sick. A total wipeout goes straight to the top.
+const TOPBPM=220,bpm=k=>wiped?TOPBPM:Math.min(TOPBPM,130+k*10+(k>5?more()*5:0));
+// The tempo glides to its new speed in about two seconds, like a pitch fader. `snap` jumps, for a drop or a new run.
+let tempoTo=SPB,glide=0,ticks=0;
+const setSPB=v=>{const b=beat();SPB=v;T0=now()-b*SPB};
+const tempo=(k,snap)=>{tempoTo=60000/bpm(k);glide=Math.abs(Math.log(tempoTo/SPB))/70;if(snap){setSPB(tempoTo);sync()}};
+function slide(){if(SPB===tempoTo||build||hold)return;const x=Math.log(tempoTo/SPB);if(Math.abs(x)<=glide+1e-6){setSPB(tempoTo);sync()}else{setSPB(SPB*Math.exp(Math.sign(x)*glide));if(++ticks%8===0)sync()}}
 // The fuse: 5 s to decide, plus the time it takes to read this email at 240 words a minute.
 const readMs=m=>m?5000+(m.sub+' '+m.txt).split(/\s+/).length*250:8000;
 const relight=m=>{fuse=fuseMax=readMs(m)};
@@ -260,6 +266,12 @@ function recolour(t,f){const k=finale?0:tier(),h=t*.06%360,kk=stk>4&&!finale?6:k
 const VOICE=__VOICE__;
 let vox={},voxEnd=0,voxQ=null,ac,master,soundOn=mem.settings?.sound!==false,step=0,noise,echo,M=null,eq=new Uint8Array(256);
 // Music graph: drums and synths meet in `mix`, then pass a DJ-style effects chain. Every effect starts on the next sixteenth.
+// Two decks, like a DJ. The track that is playing and the one coming in share one clock, one tempo and one set of chords.
+let decks=[],deck=null,mix=null,X=null;
+const MIXLEN=32; // sixteenths: two bars
+// vol is the fader, cut is the low-cut knob
+const fader=(d,vol,cut,t)=>{for(const n of[d.fade,d.dfade,d.hall,d.echo])n.gain.setTargetAtTime(vol,t,.03);for(const f of[d.cut,d.dcut])f.frequency.setTargetAtTime(cut,t,.04)};
+function cutTo(name,t){if(mix){fader(mix.deck,0,20,t);mix=null}deck.name=name;fader(deck,1,20,t)}
 function audio(){
  if(ac){if(ac.state==='suspended')ac.resume();return}
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
@@ -286,6 +298,9 @@ function audio(){
  for(const k in VOICE){const b=atob(VOICE[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);ac.decodeAudioData(u.buffer).then(a=>vox[k]=a).catch(()=>{})}
  // the guitar amp: far too much gain into a small speaker
  M.amp=G(1);link(M.amp,F('highpass',110),shape(x=>Math.tanh(x*14)),F('peaking',900,.8),F('lowpass',3600,.9),G(.34),M.mix);
+ decks=[0,1].map(i=>{const d={name:'Trance',synth:G(1),pump:G(1),drums:G(1),hard:G(1),cut:F('highpass',20),dcut:F('highpass',20),fade:G(i?0:1),dfade:G(i?0:1),hall:G(i?0:1),echo:G(i?0:1)};link(d.synth,d.pump,d.cut,d.fade,M.synth);link(d.drums,d.dcut,d.dfade,M.drums);d.hall.connect(M.hall);d.echo.connect(echo);
+  // an amp for kick drums that should not be this loud
+  link(d.hard,shape(x=>Math.tanh(x*7)),F('lowpass',4200),G(.4),d.drums);return d});deck=decks[0];mix=null;
  sync();step=Math.ceil(beat()*4);
 }
 function sync(){if(!M)return;const t=ac.currentTime,b=SPB/1000;M.eL.delayTime.setTargetAtTime(b*.75,t,.05);M.eR.delayTime.setTargetAtTime(b*.75,t,.05);M.flL.frequency.setTargetAtTime(1/(b*4),t,.05)}
@@ -293,9 +308,9 @@ function sync(){if(!M)return;const t=ac.currentTime,b=SPB/1000;M.eL.delayTime.se
 let clk=null,lat=0;
 const at=t=>{const d=ac.currentTime-now()/1000,l=ac.outputLatency||0;if(clk==null||d>clk||d<clk-.1)clk=d;else clk-=2e-7;if(Math.abs(l-lat)>.025)lat=l;return Math.max(ac.currentTime,clk+t/1000-lat)};
 const hz=n=>440*Math.pow(2,(n-69)/12);
-function tone(t,f,d,type,g,o={}){const v=ac.createOscillator(),e=ac.createGain();v.type=type;v.frequency.setValueAtTime(f,t);if(o.to)v.frequency.exponentialRampToValueAtTime(o.to,t+(o.td||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.003));e.gain.exponentialRampToValueAtTime(.0001,t+d);if(o.lp){const q=ac.createBiquadFilter();q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.lp,t);q.frequency.exponentialRampToValueAtTime(o.lpTo||200,t+d);v.connect(q);q.connect(e)}else v.connect(e);e.connect(o.bus||master);if(o.echo)e.connect(echo);v.start(t);v.stop(t+d+.03)}
-function hiss(t,d,g,f,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;s.loop=true;q.type=o.type||'highpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);q.Q.value=o.q||.8;if(o.rise){e.gain.setValueAtTime(.001,t);e.gain.exponentialRampToValueAtTime(g,t+d);e.gain.setTargetAtTime(0,t+d,.01)}else{e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0001,t+d)}s.connect(q);q.connect(e);e.connect(o.bus||master);if(o.hall)e.connect(M.hall);s.start(t,R()*.4);s.stop(t+d+.06)}
-function saw(t,n,d,g,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=M.saw;s.playbackRate.value=Math.pow(2,(n-60)/12);q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||9000,t);if(o.fTo)q.frequency.exponentialRampToValueAtTime(o.fTo,t+(o.fd||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.004));if(o.hold)e.gain.setValueAtTime(g,t+d*o.hold);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(e);e.connect(o.bus||M.synth);if(o.hall)e.connect(M.hall);if(o.echo)e.connect(echo);s.start(t,R()*.05);s.stop(t+d+.03)}
+function tone(t,f,d,type,g,o={}){const v=ac.createOscillator(),e=ac.createGain();v.type=type;v.frequency.setValueAtTime(f,t);if(o.to)v.frequency.exponentialRampToValueAtTime(o.to,t+(o.td||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.003));e.gain.exponentialRampToValueAtTime(.0001,t+d);if(o.lp){const q=ac.createBiquadFilter();q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.lp,t);q.frequency.exponentialRampToValueAtTime(o.lpTo||200,t+d);v.connect(q);q.connect(e)}else v.connect(e);e.connect(o.bus||master);if(o.echo)e.connect(X?X.echo:echo);v.start(t);v.stop(t+d+.03)}
+function hiss(t,d,g,f,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=noise;s.loop=true;q.type=o.type||'highpass';q.frequency.setValueAtTime(f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+d);q.Q.value=o.q||.8;if(o.rise){e.gain.setValueAtTime(.001,t);e.gain.exponentialRampToValueAtTime(g,t+d);e.gain.setTargetAtTime(0,t+d,.01)}else{e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.0001,t+d)}s.connect(q);q.connect(e);e.connect(o.bus||master);if(o.hall)e.connect(X?X.hall:M.hall);s.start(t,R()*.4);s.stop(t+d+.06)}
+function saw(t,n,d,g,o={}){const s=ac.createBufferSource(),e=ac.createGain(),q=ac.createBiquadFilter();s.buffer=M.saw;s.playbackRate.value=Math.pow(2,(n-60)/12);q.type='lowpass';q.Q.value=o.q||1;q.frequency.setValueAtTime(o.f||9000,t);if(o.fTo)q.frequency.exponentialRampToValueAtTime(o.fTo,t+(o.fd||d));e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(g,t+(o.a||.004));if(o.hold)e.gain.setValueAtTime(g,t+d*o.hold);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(q);q.connect(e);e.connect(o.bus||(X||M).synth);if(o.hall)e.connect(X?X.hall:M.hall);if(o.echo)e.connect(X?X.echo:echo);s.start(t,R()*.05);s.stop(t+d+.03)}
 // The announcer never talks over himself: a bigger call waits its turn, a smaller one is dropped.
 function say(k,p=1){if(!ac||!soundOn||ac.state!=='running'||!vox[k])return;const t=ac.currentTime;if(voxEnd>t+.1){if(!voxQ||p>=voxQ.p)voxQ={k,p,by:now()+2600};return}
  const s=ac.createBufferSource(),v=ac.createGain(),e=ac.createGain();s.buffer=vox[k];v.gain.value=.95;e.gain.value=.22;s.connect(v);v.connect(master);v.connect(e);e.connect(echo);s.start();voxEnd=t+s.buffer.duration*.72;
@@ -315,7 +330,29 @@ function fx1(kind,div=.25,beats=1){
 // ---------- the track: A minor, four bars, F C G. Layers join as the combo climbs.
 const BASS=[45,41,48,43],VO=[[57,60,64],[57,60,65],[55,60,64],[55,59,62]],THIRD=[3,4,4,4];
 const LEAD=[[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,79,0],[74,0,0,74,0,0,71,0,74,0,0,76,0,0,74,0],[76,0,0,76,0,0,74,0,72,0,0,74,0,0,76,0],[72,0,0,72,0,0,69,0,72,0,0,74,0,0,72,0],[79,0,0,79,0,0,76,0,79,0,0,81,0,0,84,0],[83,0,0,83,0,0,79,0,81,0,0,79,0,0,74,0]];
-let songOff=0,build=null,breakTo=0;
+const TRACKS={'Trance':trance,'Drum & bass':dnb,'Hardcore':hardcore,'Breakcore':breakcore};
+function play(d,name,...a){X=d;TRACKS[name](...a);X=null}
+function trance(t,q,s,bar,k,br){const b=q*4,c=bar%4,r=BASS[c],V=VO[c];
+if(!br){
+ if(s%4===0){tone(t,190,.26,'sine',.95,{to:44,td:.075,bus:X.drums});hiss(t,.012,.3,3000,{bus:X.drums});X.pump.gain.cancelScheduledValues(t);X.pump.gain.setValueAtTime(.16,t);X.pump.gain.linearRampToValueAtTime(1,t+b*.72)}
+ if(s%4===2)hiss(t,k?.13:.05,k?.2:.1,7500,{bus:X.drums});
+ if(k&&s%8===4)hiss(t,.17,.34,1500,{type:'bandpass',q:.6,bus:X.drums,hall:true});
+ if(k>1&&s%4)hiss(t,.03,s%2?.05:.08,10000,{bus:X.drums});
+ if(k>3&&s%4===0)hiss(t,.12,.08,6000,{type:'bandpass',q:3,bus:X.drums});
+ if(bar%4===3&&s>11&&k)hiss(t,.08,.12+.06*(s-11),1900,{type:'bandpass',bus:X.drums});
+ if(k?s%4:s%4===2)tone(t,hz(r-12),q*1.1,'sawtooth',s%4===2?.42:.32,{bus:X.synth,lp:k?1500:600,lpTo:180,q:4})}
+else X.pump.gain.setTargetAtTime(1,t,.05);
+// plucked arpeggio
+{const ar=[0,12,7,12,12+THIRD[c],12,7,19][s&7];if(k>2||s%2===0||s%8===3)saw(t,r+12+ar,k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3})}
+// pad, chopped by a sixteenth-note gate from Rampage up
+if((k>1||br)&&s===0)for(const n of V)saw(t,n,b*4*.99,.085,{f:br?1100:2600,a:.02,hold:.96,hall:true});
+if(k>1&&!br&&[0,3,6,8,11,14].includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
+// acid line
+if(k>3&&!br){const f=900+700*Math.sin((bar*16+s)*.098);tone(t,hz(r+[0,0,12,0,THIRD[c],0,12,7,0,12,0,0,THIRD[c],12,7,0][s]),q*.9,'sawtooth',.1,{bus:X.synth,lp:f*2.6,lpTo:f*.4,q:13})}
+// the tune
+if(k>4&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,.2,{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
+}
+let metalOn=false,songOff=0,build=null,breakTo=0;
 const barNow=()=>((Math.floor((beat()*4-songOff)/16)%4)+4)%4;
 // ---------- a total wipeout is not trance. Power chords, palm mutes and double kick, in E.
 const RIFF=[[40,1,1,40,1,1,43,0,40,1,1,46,0,45,43,0],[40,1,1,40,1,1,43,0,40,1,1,41,0,41,43,0]];
@@ -323,44 +360,71 @@ function chord(t,n,d,mute){for(const[i,g]of[[0,.5],[7,.34],[12,.26]])for(const q
 const kick=(t,g=.9)=>{tone(t,170,.16,'sine',g,{to:46,td:.05,bus:M.drums});hiss(t,.012,.4,4000,{bus:M.drums})},snare=t=>{hiss(t,.16,.5,1800,{type:'bandpass',q:.5,bus:M.drums,hall:true});tone(t,230,.1,'triangle',.4,{to:150,bus:M.drums})};
 function metal(t,q,s,bar){const n=RIFF[bar%2][s];kick(t,s%4?.55:.95);if(s%8===4)snare(t);if(s%4===0)hiss(t,.3,.12,6500,{type:'bandpass',q:1.5,bus:M.drums});if(s===0&&bar%4===0)crash(t,.3);
  if(n===1)chord(t,28+12,q*.85,true);else if(n)chord(t,n,q*2.3)}
+// ---------- the faster tracks. Same four chords as the trance, so the notes your clears play still fit.
+const track=()=>{const k=tier();return k<3?'Trance':k<5?'Drum & bass':more()?'Breakcore':'Hardcore'};
+const duck=(t,to,d)=>{X.pump.gain.cancelScheduledValues(t);X.pump.gain.setValueAtTime(to,t);X.pump.gain.linearRampToValueAtTime(1,t+d)};
+const boom=(t,g=.9,d=.2)=>{tone(t,180,d,'sine',g,{to:45,td:.06,bus:X.drums});hiss(t,.012,g*.35,3500,{bus:X.drums})},gabber=(t,g=.7)=>tone(t,260,.24,'sine',g,{to:48,td:.09,bus:X.hard});
+const crack=(t,g=.5,f=1700,d=.13)=>{hiss(t,d,g,f,{type:'bandpass',q:.55,bus:X.drums,hall:g>.4});tone(t,235,.08,'triangle',g*.8,{to:160,bus:X.drums})},hat=(t,g=.1,d=.03)=>hiss(t,d,g,9000,{bus:X.drums});
+// Drum & bass: two-step break, a growling bass that bends between two filters, long pads and a slow tune. Half-time feel over a fast beat.
+const DNB=[[76,0,0,0,0,0,79,0,0,0,76,0,0,0,72,0],[77,0,0,0,0,0,76,0,0,0,72,0,0,0,69,0],[79,0,0,0,0,0,84,0,0,0,83,0,0,0,79,0],[74,0,0,0,0,0,79,0,0,0,83,0,86,0,83,0]];
+function dnb(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c],fill=c===3;
+ if(s===0||s===10||(fill&&s===13)||(c===1&&s===6)){boom(t);duck(t,.45,q*3)}
+ if(s===4||s===12)crack(t,.62);else if(s===7||s===9||(fill&&s>13))crack(t,.17,2300,.06);
+ hat(t,s%4===2?.17:s%2?.05:.1,s%8===6?.09:.03);
+ const L={0:6,6:3,10:5}[s];if(L)for(const d of[-.16,.16])tone(t,hz(r-12+(s===10&&c%2?12:0)+d),q*L*.96,'sawtooth',.24,{bus:X.synth,lp:s===6?2400:500,lpTo:s===6?260:1900,q:6,a:.01});
+ if(L)tone(t,hz(r-12),q*L*.9,'sine',.34,{bus:X.synth,a:.008});
+ if(s===0)for(const n of V)saw(t,n+12,q*15.5,.055,{f:3200,a:.05,hold:.9,hall:true});
+ if([3,6,11,14].includes(s))for(const n of V)saw(t,n+12,q*.9,.07,{f:4200,fTo:900,echo:s===14});
+ const n=DNB[c][s];if(n&&(k>3||bar>3)){saw(t,n,q*4.5,.17,{f:7000,fTo:2200,hold:.5,hall:true,echo:true});if(k>3)saw(t,n-12,q*4,.08,{f:3000,hall:true})}}
+// Hardcore: a distorted kick on every beat, the bass in the gaps, rave stabs and a big singalong tune.
+const HARD=[[81,0,81,0,79,0,76,0,81,0,81,0,84,0,83,0],[81,0,81,0,79,0,77,0,81,0,84,0,83,0,81,0],[79,0,79,0,76,0,79,0,84,0,84,0,86,0,84,0],[83,0,83,0,79,0,83,0,86,0,83,0,79,0,80,0]];
+function hardcore(t,q,s,bar,k){const c=bar%4,r=BASS[c],V=VO[c];
+ if(s%4===0){gabber(t);duck(t,.12,q*3)}if(bar===7&&s>11&&s%2)gabber(t,.45);
+ if(s%8===4)crack(t,.5,1500);if(s%4===2)hat(t,.2,.1);else if(s%2)hat(t,.06);
+ if(s%4===2){tone(t,hz(r),q*1.7,'sawtooth',.4,{bus:X.synth,lp:2600,lpTo:300,q:3});tone(t,hz(r-12),q*1.7,'square',.16,{bus:X.synth,lp:500,lpTo:150})}
+ if([0,3,6,10,13].includes(s))for(const n of V)saw(t,n+12,q*1.3,.095,{f:8500,fTo:1600,hall:true});
+ const n=HARD[c][s];if(n){saw(t,n,q*1.8,.2,{f:12000,fTo:4000,hold:.5,echo:true,hall:true});saw(t,n-12,q*1.8,.1,{f:6000,hold:.5});if(k>5)tone(t,hz(n+12),q*1.5,'square',.035,{bus:X.synth})}
+ if(bar>3&&s%2)saw(t,V[s%3]+24,q*.8,.07,{f:9000,fTo:2000})}
+// Breakcore: a chopped-up break that never repeats a bar, distorted kicks and a chip tune running at full speed.
+const AMEN=['k','','k','','s','','','g','','g','k','k','s','','','g'];let chop=[];
+function breakcore(t,q,s,bar){const c=bar%4,r=BASS[c],V=VO[c];
+ if(s===0||!chop.length)chop=AMEN.map((v,i)=>R()<.28?AMEN[(i+[4,8,12][R()*3|0])%16]:v);
+ const h=s===0?'k':s===4||s===12?'s':chop[s];
+ if(h==='k'){s%8?boom(t,.8,.13):gabber(t,.62);duck(t,.35,q*2)}else if(h==='s')crack(t,.6,1700+R()*900,.11);else if(h==='g')crack(t,.22,2600,.05);
+ if(c%2&&s>11){const g=.2+.07*(s-12);crack(t,g,1800+(s-12)*700,.05);crack(t+q/2,g*.8,2100+(s-12)*700,.05)}
+ hat(t,s%2?.06:.12,s%4===2?.07:.025);
+ const a=[...V,V[0]+12];tone(t,hz(a[(s*(bar%2?3:1))&3]+12+(s>7?12:0)),q*.8,'square',.075,{bus:X.synth,echo:s%4===3});
+ if(s%4!==0)tone(t,hz(r-12+(s%8===6?12:0)),q*.95,'square',.24,{bus:X.synth,lp:1300,lpTo:260,q:5});
+ const n=LEAD[bar][s];if(n){tone(t,hz(n+12),q*2.4,'square',.07,{bus:X.synth,echo:true});saw(t,n,q*2.5,.15,{f:11000,fTo:3000,hold:.5,hall:true})}
+ if(s===0||s===6)for(const n of V)saw(t,n+12,q*(s?4:3),.08,{f:7000,fTo:1200,hall:true})}
 function crash(t,g=.4){hiss(t,1.9,g,4200,{hall:true});hiss(t,.5,g*.6,1800,{type:'bandpass'})}
 function schedule(){
- if(voxQ&&ac&&ac.currentTime>voxEnd){const q=voxQ;voxQ=null;if(now()<q.by)say(q.k,q.p)}
+ slide();if(voxQ&&ac&&ac.currentTime>voxEnd){const q=voxQ;voxQ=null;if(now()<q.by)say(q.k,q.p)}
  if(!ac||ac.state!=='running'||document.hidden)return;if(beat()*4-step>8)step=Math.ceil(beat()*4);
  const b=SPB/1000,q=b/4;
  while(T0+step*SPB/4<now()+190){
   const t=at(T0+step*SPB/4),k=finale?6:tier(),st=step++;
   if(build&&build.metal&&st>=build.from&&st<build.drop){ // count-in: double kick and chugging that climbs, then one beat of nothing
    const i=st-build.from,left=build.drop-st;if(i===0)M.lp.frequency.setTargetAtTime(18000,t,.02);
-   if(left>3){kick(t,.8);if(left<16)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
+   if(left>3){kick(t,.8);if(left<16&&SPB>300)kick(t+q/2,.6);if(i%8===4||left<8)snare(t);chord(t,40+(i>>3),q*.8,i%8>0)}
    continue}
   if(build&&st>=build.from&&st<build.drop){ // build-up: no kick, the snare roll doubles and doubles, everything climbs, then one beat of nothing
    const n=build.drop-build.from,p=(st-build.from)/n,left=build.drop-st;
    if(st===build.from){const d=(n-3)*q;hiss(t,d,.5,300,{type:'bandpass',to:9000,q:1.4,rise:true});M.hp.frequency.cancelScheduledValues(t);M.hp.frequency.setValueAtTime(40,t);M.hp.frequency.exponentialRampToValueAtTime(1800,t+d);M.hp.frequency.setValueAtTime(30,t+n*q-.01);for(let i=0;i<3;i++)saw(t,57+i*12,Math.min(5,d),.1,{f:400,fTo:9000,a:d*.8,bus:M.mix})}
    if(left>3){const sn=(x,g)=>{hiss(x,.09,g,1700,{type:'bandpass',bus:M.drums});tone(x,210+p*220,.07,'triangle',g*.6,{bus:M.drums})},g=.25+p*.4;if(p<.3?st%2===0:true)sn(t,g);if(p>.6)sn(t+q/2,g*.8)}
    continue}
-  if(build&&st===build.drop){const mt=build.metal;songOff=st+(mt?8:0);build=null;crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,28,3.4);chord(t,40,3.4);crash(t,.5)}}
-  const pos=st-songOff,s=((pos%16)+16)%16,bar=((Math.floor(pos/16)%8)+8)%8,c=bar%4,r=BASS[c],V=VO[c],br=st<breakTo;
+  if(build&&st===build.drop){const mt=build.metal;songOff=st+(mt?8:0);build=null;if(!mt)cutTo(track(),t); // the drop is the mix
+   crash(t,.6);tone(t,110,1.4,'sine',.9,{to:27});if(mt){chord(t,28,3.4);chord(t,40,3.4);crash(t,.5)}}
+  if(metalOn&&!wiped){metalOn=false;cutTo(track(),t)}
+  const pos=st-songOff,s=((pos%16)+16)%16,bar=((Math.floor(pos/16)%8)+8)%8,br=st<breakTo;
   if(wiped&&st<songOff)continue;
-  if(wiped&&!build){metal(t,q,s,bar);continue}
-  if(!br){
-   if(s%4===0){tone(t,190,.26,'sine',.95,{to:44,td:.075,bus:M.drums});hiss(t,.012,.3,3000,{bus:M.drums});M.pump.gain.cancelScheduledValues(t);M.pump.gain.setValueAtTime(.16,t);M.pump.gain.linearRampToValueAtTime(1,t+b*.72)}
-   if(s%4===2)hiss(t,k?.13:.05,k?.2:.1,7500,{bus:M.drums});
-   if(k&&s%8===4)hiss(t,.17,.34,1500,{type:'bandpass',q:.6,bus:M.drums,hall:true});
-   if(k>1&&s%4)hiss(t,.03,s%2?.05:.08,10000,{bus:M.drums});
-   if(k>3&&s%4===0)hiss(t,.12,.08,6000,{type:'bandpass',q:3,bus:M.drums});
-   if(bar%4===3&&s>11&&k)hiss(t,.08,.12+.06*(s-11),1900,{type:'bandpass',bus:M.drums});
-   if(k?s%4:s%4===2)tone(t,hz(r-12),q*1.1,'sawtooth',s%4===2?.42:.32,{bus:M.synth,lp:k?1500:600,lpTo:180,q:4})}
-  else M.pump.gain.setTargetAtTime(1,t,.05);
-  // plucked arpeggio
-  {const ar=[0,12,7,12,12+THIRD[c],12,7,19][pos&7];if(k>2||s%2===0||s%8===3)saw(t,r+12+ar,k>2?.2:.26,k>2?.17:.2,{f:k>2?6500:3200,fTo:500,echo:s%4===3})}
-  // pad, chopped by a sixteenth-note gate from Rampage up
-  if((k>1||br)&&s===0)for(const n of V)saw(t,n,b*4*.99,.085,{f:br?1100:2600,a:.02,hold:.96,hall:true});
-  if(k>1&&!br&&[0,3,6,8,11,14].includes(s))for(const n of V)saw(t,n+12,q*.95,.075,{f:5200,hold:.7});
-  // acid line
-  if(k>3&&!br){const f=900+700*Math.sin(st*.098);tone(t,hz(r+[0,0,12,0,THIRD[c],0,12,7,0,12,0,0,THIRD[c],12,7,0][s]),q*.9,'sawtooth',.1,{bus:M.synth,lp:f*2.6,lpTo:f*.4,q:13})}
-  // the tune
-  if(k>4&&!br){const n=LEAD[bar][s];if(n){saw(t,n,q*2.7,.2,{f:11000,fTo:3500,hold:.6,hall:true,echo:true});if(k>5)saw(t,n+12,q*2.4,.09,{f:12000,fTo:5000,hold:.6,hall:true})}}
+  if(wiped&&!build){metalOn=true;metal(t,q,s,bar);continue}
+  if(br){play(deck,'Trance',t,q,s,bar,k,true);continue}
+  // the mix: fade in without its bass, swap the basslines half way, then let the old track go
+  const want=finale?deck.name:track();
+  if(!mix&&want!==deck.name&&st%8===0){const d=decks[deck===decks[0]?1:0];d.name=want;mix={deck:d,from:st};hiss(t,q*16,.1,500,{type:'bandpass',to:7000,q:1.5,rise:true})}
+  if(mix){const p=(st-mix.from)/MIXLEN;if(p>=1){fader(deck,0,20,t);deck=mix.deck;fader(deck,1,20,t);mix=null}else{const lo=p<.5;fader(mix.deck,Math.sin((.12+.88*p)*Math.PI/2),lo?320:20,t);fader(deck,Math.cos(p*p*Math.PI/2),lo?20:320,t);if(p===.5)crash(t,.3)}}
+  play(deck,deck.name,t,q,s,bar,k);if(mix)play(mix.deck,mix.deck.name,t,q,s,bar,k)
  }
  // the filter follows the fuse: stall and the track sinks under water, clear something and it opens up again
  const u=combo&&!finale?clamp(fuse/fuseMax,0,1):1,cf=[1100,2200,3600,6000,9000,13000,18000][finale||wiped?6:tier()]*(u>.5?1:.07+.93*Math.pow(u*2,1.4));
@@ -443,7 +507,7 @@ function clearOne(m,kind,t){
  const q=tier()>2||hold?2:1,gain=kind==='send'?3:1;
  m.gone=kind;const x=laneR(),y=clamp(yOf(m),L.y,L.y+L.h);
  if(!started)started=now();hits++;
- const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(tier()!==tb&&!hold)tempo(tier());topTier=Math.max(topTier,tier());
+ const tb=tier();combo+=gain;breakTo=0;best=Math.max(best,combo);score+=100*mult()*gain*(wiped?2:1);if(!hold&&(tier()!==tb||more()!==more(combo-gain)))tempo(tier());topTier=Math.max(topTier,tier());
  if(yOf(m)>L.y-RH&&yOf(m)<L.y+L.h+RH)shatter(m,kind,q);else if(!hold||R()<dens*3)for(let i=0;i<6;i++)add({x:rnd(L.x,L.x+L.w),y,vx:rnd(-.5,.5),vy:-rnd(.2,.9),home:bit(m),seek:rnd(60,300),life:2000,s:3});rockRows(m,.5+q*.35);
  if(!hold){if(kind==='trash')fx1('crush',0,1);else if(kind==='spam')fx1('roll',.125,1);else if(kind==='send')fx1('gate',.125,2);else{const n=now()-lastClear<QUICK?multi+1:1;n<3?fx1('echo',0,1):n===3?fx1('gate',.25,2):n===4?fx1('roll',.5,1):n===5?fx1('flange',0,4):n===6?fx1('roll',.25,1):n===7?fx1('crush',0,1):n%4?fx1('echo',0,1):fx1('roll',n%8?.25:.125,1)}}
  const pw=.8+q*.3+tier()*.12;fire(x-60,y,5+tier(),46+tier()*9);if(tier()>2)chroma(90);if(tier()>3)for(let i=0;i<tier()-2;i++)bolt(x,y,rnd(0,W),rnd(BH,H),2.5,rnd(120,260));
@@ -474,8 +538,9 @@ function chain(set,kind){
  const order=[...set].sort((a,b)=>Math.abs(list.indexOf(a)-ci)-Math.abs(list.indexOf(b)-ci));
  const after=list.slice(ci).find(m=>!m.sel)||list.slice(0,ci).reverse().find(m=>!m.sel);
  busy=true;hold=true;bestChain=Math.max(bestChain,n0);cur=null;dens=Math.min(1,14/n0);set.forEach(m=>{m.prime=true});render();
+ if(wiped)tempo(6,true);
  // detonations land on eighths, then sixteenths, then thirty-seconds; the shock wave is the drop, always on a beat
- const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1];if(end>7)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*5});
+ const nb=beat(),b0=Math.ceil(nb+.55),off=order.map((_,i)=>i<2?i*.5:i<6?1+(i-2)*.25:2+(i-6)*.125),end=off[n0-1],len=5*bpm(tier())/140;if(end>2+len)off.forEach((v,i)=>{if(i>5)off[i]=2+(i-6)/(n0-7)*len}); // the same seconds of explosions at any tempo
  const drop=Math.ceil(b0+off[n0-1]+.9),ms=b=>(b-nb)*SPB;build={from:b0*4,drop:drop*4,metal:wiped};fxName=wiped?'Metal':'Build-up';fxEnd=now()+ms(drop);S.charge(.42);
  const py=m=>clamp(yOf(m),L.y+6,L.y+L.h-6);
  order.forEach((m,i)=>{setTimeout(()=>{if(!ok())return;const y=py(m),next=order[i+1],c=i+1;
@@ -486,7 +551,7 @@ function chain(set,kind){
  // everything is sucked into one point, then the shock wave
  const cx=L.x+L.w/2,cy=H*.52;
  setTimeout(()=>{if(!ok())return;S.charge(.3);for(let i=num(160/dens);i--;){const a=R()*TAU,d=rnd(120,W*.5);add({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d*.7,to:[cx,cy],seek:0,life:420,s:rnd(1.5,3.5),c:R()<.5?C.alt:C.hot})}},Math.max(0,ms(drop)-440));
- setTimeout(()=>{if(!ok())return;hold=false;busy=false;dens=1;tempo(tier());fxName='Drop';fxEnd=now()+900;multi=n0;lastClear=now();cur=after&&!after.gone?after.id:alive()[0]?.id??null;const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
+ setTimeout(()=>{if(!ok())return;hold=false;busy=false;dens=1;tempo(tier(),true);fxName='Drop';fxEnd=now()+900;multi=n0;lastClear=now();cur=after&&!after.gone?after.id:alive()[0]?.id??null;const c=mail.find(m=>m.id===cur);if(c)c.seen=true;relight(c);render();
   S.shock();shake(1,0,20);doFlash(.4);chroma(420);zoom+=.035*SHK[juice];stop=juice?80:0;const p=Math.min(1,.4+n0/12);
   for(let i=0;i<4;i++)ring(cx,cy,W*(.35+i*.2)*p,26-i*5,i%2?C.fill:C.alt,600+i*200);fire(cx,cy,26,220*p);burst(cx,cy,260*p,2.2,{g:.0004});for(let i=0;i<10*p;i++)bolt(cx,cy,cx+Math.cos(i)*W*.6,cy+Math.sin(i)*H*.7,5,420);
   for(const o of alive()){o.vx+=rnd(-46,46)*SHK[juice]*p;o.vy+=rnd(-5,5)*SHK[juice]*p}pluck(W/2,40*p,26);
@@ -652,12 +717,13 @@ function frame(){
  requestAnimationFrame(frame);const t=now(),raw=Math.min(50,t-last);last=t;avg+=(raw-avg)*.02;if(avg>30&&!slow&&t>5000){slow=true;size()}
  if(auto)autoplay();
  let dt=raw;if(stop>0){stop-=raw;dt=raw*.08}
- const b=beat(t),ph=b-Math.floor(b),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
+ // the picture pulses on every beat; with juice on calm it skips every other one above 170 BPM
+ const b=beat(t),pb=!juice&&SPB<353?b/2:b,ph=pb-Math.floor(pb),pulse=Math.exp(-ph*5),k=tier()/2;recolour(t,raw/16.7);$('list').classList.toggle('hot',k>1);
  // a burnt-out fuse costs one level, not the whole combo
  if(combo&&!finale&&!busy&&!board.open){const was=fuse;fuse-=raw;if(fuse<3000&&fuse>0&&Math.floor(was/500)!==Math.floor(fuse/500))S.tick(fuse);
   if(fuse<=0){slips++;const d=tier()-1;combo=d>=0?STEP[d]:0;stk=Math.max(0,stk-1);tempo(tier());fuse=fuseMax;S.lost();breakTo=step+32;shake(.3,0,10);pop(combo?'SLIPPED TO ×'+mult():'FUSE OUT',W/2,H*.5,phone?28:55,{c:C.ember,life:1100});burst(laneR()-LW,L.y+curY-rowsY+RH/2,50,.5,{p:{c:C.ember}})}}
  trauma=Math.max(0,trauma-raw*.0019);kx*=Math.pow(.86,raw/16.7);ky*=Math.pow(.86,raw/16.7);zoom*=Math.pow(.88,raw/16.7);flash*=Math.pow(.84,raw/16.7);
- const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(.82-(juice?stk*.055:0)).toFixed(3));
+ const tt=trauma*trauma,no=(a)=>Math.sin(t*.061*a+a*9)*.6+Math.sin(t*.097*a+a*31)*.4,sx=tt*30*no(1)+kx*.55,syy=tt*26*no(1.3)+ky*.55,rot=tt*.016*no(.8)+tilt;hexP*=Math.pow(.9,raw/16.7);tilt+=((stk>3&&!finale&&!phone?Math.sin(b*Math.PI/4)*.0055*(stk-3)*SHK[juice]*(composing?.4:1):0)-tilt)*.12;document.documentElement.style.setProperty('--lo',(juice?Math.max(.45,.82-stk*.055-tier()*.035):.82).toFixed(3));
  const sc=1+zoom+(juice&&!finale?pulse*.0016*(k+1)*SHK[juice]:0);
  $('app').style.transform=`translate(${sx.toFixed(2)}px,${syy.toFixed(2)}px) rotate(${rot.toFixed(5)}rad) scale(${sc.toFixed(5)})`;$('lights').style.transform=`translate(${sx*.7}px,${syy*.7}px)`;$('lights').style.opacity=finale?0:1;
  // rows
@@ -669,7 +735,7 @@ function frame(){
  for(const m of a){m.vy+=((m.ty-m.y)*.2-m.vy*.34)*h;m.y+=m.vy*h;if(!(drag&&drag.m===m)){m.vx+=(-m.x*.17-m.vx*.2)*h;m.x+=m.vx*h}
   const vis=m.y-rowsY>-RH*2&&m.y-rowsY<L.h+RH;m.el.style.visibility=vis?'':'hidden';if(vis)m.el.style.transform=`translate(${m.x.toFixed(2)}px,${(m.y-rowsY).toFixed(2)}px)`}
  if(ci>=0){const m=a[ci],ty=m.y;curV+=((ty-curY)*.42-curV*.52)*h;curY+=curV*h;const st=clamp(Math.abs(curV)*.03,0,.5);$('cur').style.transform=`translate(${m.x.toFixed(2)}px,${(curY-rowsY).toFixed(2)}px) scaleY(${(1+st+pulse*.05*SHK[juice]).toFixed(3)})`}
- shownScore+=(score-shownScore)*.2;$('cnum').textContent=combo;$('cx').textContent='×'+mult();$('bpm').textContent=Math.round(60000/SPB)+' BPM';$('fxn').textContent=fxName;$('stk').textContent=stk?'★'.repeat(stk):'';$('rank').textContent=NAMES[tier()]||'Combo';$('score').textContent=Math.round(shownScore).toLocaleString('en-US');$('heat').firstChild.style.transform=`scaleX(${combo?Math.max(0,fuse/fuseMax):0})`;$('heat').firstChild.style.background=fuse<3000?C.ember:C.fill;
+ shownScore+=(score-shownScore)*.2;$('cnum').textContent=combo;$('cx').textContent='×'+mult();$('bpm').textContent=Math.round(60000/SPB)+' BPM'+(fxName?'':' '+(wiped?'Metal':mix?'→ '+mix.deck.name:deck?.name||'Trance'));$('fxn').textContent=fxName;$('stk').textContent=stk?'★'.repeat(stk):'';$('rank').textContent=NAMES[tier()]||'Combo';$('score').textContent=Math.round(shownScore).toLocaleString('en-US');$('heat').firstChild.style.transform=`scaleX(${combo?Math.max(0,fuse/fuseMax):0})`;$('heat').firstChild.style.background=fuse<3000?C.ember:C.fill;
  drawLane(t,b,pulse,a,k);drawBg(t,pulse,k,sx,syy);
  // bar physics
  shares().forEach((w,i)=>{const s=segs[i],e=juice?1-Math.pow(.84,h):1;s.w+=(w-s.w)*e;s.dim+=((view>=0&&view!==i?.62:0)-s.dim)*e;const[a,b]=segX(i),q=$('bars').children[i],k=`${a|0}px`,z=`${b-a|0}px`;if(q.style.left!==k)q.style.left=k;if(q.style.width!==z)q.style.width=z});$('bars').hidden=!!finale;
@@ -704,10 +770,38 @@ function drawLane(t,b,pulse,a,k){
  c.fillStyle=C.hi;c.globalAlpha=.5+.5*pulse;const cy=curY-rowsY;c.fillRect(w-1,0,2,cy);c.fillRect(w-1,cy+RH,2,H2);c.globalAlpha=1;
 }
 const LN=Array.from({length:90},()=>({a:R()*TAU,z:R(),s:rnd(.5,1.4)}));
+// ---------- a backdrop for every level. Each one draws with the level's two colours, at alpha A, and moves with the beat b.
+const line=(c,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()},shapeAt=(c,p)=>{c.beginPath();for(const q of p)c.lineTo(q[0],q[1]);c.closePath()};
+const hash=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+const SCENES=[null,
+ // Killing Spree: sparks raining sideways
+ (c,w,h,b,u,A)=>{c.strokeStyle=C.fill;for(let i=0;i<46;i++){const v=.12+hash(i)*.2,x=(1.2-((hash(i+50)+b*v)%1)*1.4)*w,y=((hash(i+90)+b*v*.6)%1)*h,l=26+hash(i)*50;c.globalAlpha=A*(.2+.3*u);c.lineWidth=1+hash(i+7)*2;line(c,x,y,x+l,y-l*.45)}},
+ // Rampage: a road to a setting sun
+ (c,w,h,b,u,A)=>{const y0=h*.5,x0=w*.5,R0=h*(.25+.02*u);c.fillStyle=C.alt;c.globalAlpha=A*.4;for(let i=0;i<9;i++){const a=y0-R0+i*R0/9,z=R0*Math.sqrt(1-((y0-a)/R0)**2);c.fillRect(x0-z,a,z*2,R0/9*(.95-i*.07))}c.strokeStyle=C.fill;c.lineWidth=1.5;for(let i=0;i<12;i++){const z=((i+b%1)/12)**2.2;c.globalAlpha=A*(.12+z*.6);line(c,0,y0+z*(h-y0),w,y0+z*(h-y0))}c.globalAlpha=A*.28;for(let i=-14;i<15;i++)line(c,x0+i*w*.02,y0,x0+i*w*.16,h)},
+ // Dominating: long rolling waves, for the slow half of drum & bass
+ (c,w,h,b,u,A)=>{for(let j=0;j<9;j++){c.strokeStyle=j%2?C.alt:C.fill;c.lineWidth=2+j*.7;c.globalAlpha=A*(.14+j*.035);const y0=h*(.2+j*.095),am=h*(.03+.012*j)*(1+u*.7);c.beginPath();for(let x=0;x<=w;x+=10)c.lineTo(x,y0+Math.sin(x*.012+b*.7+j*.6)*am+Math.sin(x*.031-b*.5+j)*am*.4);c.stroke()}},
+ // Unstoppable: laser fans from both corners
+ (c,w,h,b,u,A)=>{const l=Math.hypot(w,h);for(const sd of[0,1])for(let i=0;i<9;i++){const a=.12+i*.165+Math.sin(b*Math.PI/8+i*.25*(sd?1:-1))*.2,dx=Math.cos(a)*(sd?-1:1),dy=Math.sin(a),x=sd?w:0;c.fillStyle=(i+Math.floor(b))%2?C.alt:C.fill;c.globalAlpha=A*((i+Math.floor(b))%3?.1:.2+.25*u);shapeAt(c,[[x,0],[x+dx*l-dy*9,dy*l+dx*9],[x+dx*l+dy*9,dy*l-dx*9]]);c.fill()}},
+ // Godlike: a tunnel of squares, one per kick
+ (c,w,h,b,u,A)=>{const n=11,f=Math.floor(b),o=b-f,m=Math.hypot(w,h)*.8;for(let j=n;j>=0;j--){const z=(j+o)/n,q=(z**1.9)*m,a=b*.05+z*.9;c.fillStyle=(j-f)&1?C.fill:C.bg;c.globalAlpha=A*((j-f)&1?.24+.1*u:.75);shapeAt(c,[0,1,2,3].map(i=>[w/2+Math.cos(a+i*TAU/4)*q,h*.55+Math.sin(a+i*TAU/4)*q*.8]));c.fill()}},
+ // Wicked Sick: a kaleidoscope
+ (c,w,h,b,u,A)=>{const m=Math.hypot(w,h)*.6,x=w/2,y=h*.55;for(let k=0;k<4;k++){const r0=m*(.08+k*.2),r1=r0+m*(.24+.04*u),rot=b*(k%2?-.09:.11)*(1+k*.2);for(let i=0;i<12;i++){const a=rot+i*TAU/12,p=(q,r)=>[x+Math.cos(q)*r,y+Math.sin(q)*r];c.fillStyle=(i+k)%2?C.alt:C.fill;c.globalAlpha=A*((i+k)%2?.16:.26)*(1+u*.4);shapeAt(c,[p(a,r0),p(a+TAU/24,r1),p(a+TAU/12,r0)]);c.fill()}}},
+ // Past Wicked Sick: the picture breaks up as badly as the beat
+ (c,w,h,b,u,A)=>{const n=Math.floor(b*4);for(let i=0;i<34;i++){const e=n-(i%4),q=i*13+e*7.3,y=Math.floor(hash(q)*24)/24*h,x=(hash(q+1)*1.3-.2)*w,l=w*(.04+hash(q+2)*.35);c.fillStyle=[C.fill,C.alt,C.hot][i%3];c.globalAlpha=A*(.1+.26*hash(q+3));c.fillRect(x,y,l,h/24*(hash(q+4)<.3?2:.6))}c.strokeStyle=C.fill;c.lineWidth=2;for(let i=0;i<5;i++){c.globalAlpha=A*.35;const y=hash(n+i*9)*h;line(c,0,y,w*hash(n+i),y,w*hash(n+i),y+h*.08,w,y+h*.08)}},
+ // Total wipeout: you know what this is
+ (c,w,h,b,u,A)=>{const x=w/2,y=h*.55,q=Math.min(w,h)*(.5+.05*u),p=(i,r=q)=>{const a=TAU/4+b*.03+i*TAU/5;return[x+Math.cos(a)*r,y+Math.sin(a)*r]};c.fillStyle=C.fill;for(let i=0;i<20;i++){const a=i*TAU/20-b*.04,l=w;c.globalAlpha=A*(i%2?.05:.16+.14*u);shapeAt(c,[[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l],[x+Math.cos(a+.16)*l,y+Math.sin(a+.16)*l]]);c.fill()}c.strokeStyle=C.hot;c.lineJoin='miter';c.lineWidth=6+5*u;c.globalAlpha=A*.65;shapeAt(c,[0,2,4,1,3].map(i=>p(i)));c.stroke();c.beginPath();c.arc(x,y,q,0,TAU);c.stroke();c.lineWidth=2;c.beginPath();c.arc(x,y,q*1.09,0,TAU);c.stroke()}];
+let scn=0,scnWas=0,scnP=1,scnT=0;
+// Backdrops cross-fade over about the same two bars as the music.
+function drawLevel(c,w,h,b,pulse,t){const want=wiped?8:tier()+(more()?1:0),dt=Math.min(50,t-scnT);scnT=t;
+ if(scnP<1)scnP=Math.min(1,scnP+dt/(wiped?250:1500));
+ if(want!==scn&&(scnP===1||wiped)){scnWas=scn;scn=want;scnP=0}
+ for(const[i,a]of[[scnWas,1-scnP],[scn,scnP]])if(SCENES[i]&&a>0)SCENES[i](c,w,h,b,pulse,a*(juice>1?1:.6));
+ c.globalAlpha=1}
 function drawBg(t,pulse,k,sx,sy2){
  const w=bg.width,h=bg.height,c=bx;c.setTransform(1,0,0,1,0,0);c.fillStyle=C.bg;c.fillRect(0,0,w,h);if(!juice)return;
  const cx=w/2,cy=h*.6,pwr=Math.max(k-.5,0)*.8+stk;
- if(pwr>0){const b=beat(t),n=stk>2?stk:6,big=Math.hypot(w,h)*.7,f=Math.min(4,(t-(drawBg.t||t))/16.7);drawBg.t=t;const dir=hexDir*(Math.floor(b/16)%2?-1:1);hexV+=(dir*(.0028+.0022*pwr)*(1+pulse*1.6+hexP*3)*SHK[juice]-hexV)*.07;hexR+=hexV*f;
+ drawLevel(c,w,h,beat(t),pulse,t);
+ if(stk&&pwr>0){const b=beat(t),n=stk>2?stk:6,big=Math.hypot(w,h)*.7,f=Math.min(4,(t-(drawBg.t||t))/16.7);drawBg.t=t;const dir=hexDir*(Math.floor(b/16)%2?-1:1);hexV+=(dir*(.0028+.0022*pwr)*(1+pulse*1.6+hexP*3)*SHK[juice]-hexV)*.07;hexR+=hexV*f;
   const sq=.8+.12*Math.sin(b*.2),core=(13+pwr*2)*(1+pulse*.35+hexP*.9),pt=(q,r)=>[cx+Math.cos(q)*r,cy+Math.sin(q)*r*sq],al=Math.min(1,.2+pwr*.13);
   for(let i=0;i<n;i++){const q=hexR+i*TAU/n;c.globalAlpha=al*(i%2?.34:n%2&&i===n-1?.22:.1);c.fillStyle=i%2?C.alt:C.fill;c.beginPath();c.moveTo(cx,cy);c.lineTo(...pt(q,big));c.lineTo(...pt(q+TAU/n,big));c.fill()}
   // walls close in, one ring per two beats, always leaving a gap
@@ -715,7 +809,7 @@ function drawBg(t,pulse,k,sx,sy2){
   // the shape itself: one side per star
   c.globalAlpha=1;c.fillStyle=C.bg;c.strokeStyle=C.fill;c.lineWidth=3;c.beginPath();const sd=stk||6;if(sd===1)c.arc(cx,cy,core*.5,0,TAU);else for(let i=0;i<=sd;i++)c.lineTo(...pt(hexR+i*TAU/sd,core));c.fill();c.stroke()}
  c.globalAlpha=(.05+.06*k)*(.35+pulse);c.drawImage(glow,cx-w*.8,cy-h*1.1,w*1.6,h*2.2);
- if(k){c.strokeStyle=C.fill;const m=Math.hypot(w,h)*.62,num=k*30;for(let i=0;i<num;i++){const l=LN[i];l.z+=.004*l.s*(k+pulse*2)*SHK[juice];if(l.z>1){l.z=.12;l.a=R()*TAU}const r=l.z*l.z*m+30,q=r+l.z*l.z*30*k;c.globalAlpha=l.z*.17*k*SHK[juice];c.lineWidth=l.z*1.6;c.beginPath();c.moveTo(cx+Math.cos(l.a)*r,cy+Math.sin(l.a)*r);c.lineTo(cx+Math.cos(l.a)*q,cy+Math.sin(l.a)*q);c.stroke()}}
+ if(k){c.strokeStyle=C.fill;const m=Math.hypot(w,h)*.62,num=k*12;for(let i=0;i<num;i++){const l=LN[i];l.z+=.004*l.s*(k+pulse*2)*SHK[juice];if(l.z>1){l.z=.12;l.a=R()*TAU}const r=l.z*l.z*m+30,q=r+l.z*l.z*30*k;c.globalAlpha=l.z*.17*k*SHK[juice];c.lineWidth=l.z*1.6;c.beginPath();c.moveTo(cx+Math.cos(l.a)*r,cy+Math.sin(l.a)*r);c.lineTo(cx+Math.cos(l.a)*q,cy+Math.sin(l.a)*q);c.stroke()}}
  c.globalAlpha=1;
 }
 function drawBar(t,pulse,k){
