@@ -27,6 +27,10 @@ Open `index.html` in a browser. It is one self-contained page: no server, no acc
 Edit `src.html`, then run `python3 build.py` (Python standard library only) to rebuild `index.html`.
 
 - `voice/`: announcer clips, generated with the Kokoro text-to-speech model. `tools/make_voice.py` makes them again.
-- `fonts/`: Departure Mono, with its license.
+- `fonts/`: Departure Mono, Inter and Geist Mono, each with its license.
 
 The combo names come from Unreal Tournament 2004 and the shape names from Super Hexagon. The sounds and voices are our own; nothing is copied from either game.
+
+## License
+
+[MIT](LICENSE). The fonts keep their own licenses, in `fonts/`.
