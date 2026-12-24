@@ -194,9 +194,9 @@ const MULTI=['','','DOUBLE KILL','MULTI KILL','MEGA KILL','ULTRA KILL','MONSTER 
 const QUICK=1500;
 const tier=()=>Math.min(6,combo/5|0),mult=()=>[1,2,3,4,6,8,10][tier()];
 function reset(){
- bank();runId=Date.now();demo=false;
  round++;mail=ALL.map((l,i)=>{const[a,who,sub,txt,label,age,un]=l.split('|');return{id:i,acc:+a,who,sub,txt,label,age:+age,un:+un,star:false,sel:false,gone:false,marks:Array.from({length:who.includes(',')?2+i%3:1},(_,k)=>k?.12+((i*37+k*29)%60)/100:0),el:null,y:0,vy:0,x:0,vx:0}});
  segs=ACC.map((a,i)=>{const n=mail.filter(m=>m.acc===i).length;return{total:n+a.pre,pre:a.pre,landed:0,shown:a.pre,v:0,flash:0,clear:false}});
+ bank();runId=Date.now();demo=false;
  view=-1;cur=mail[4].id;hist=[];combo=best=score=shownScore=hits=slips=bestChain=topTier=multi=0;lastClear=-1e9;stk=0;sending=false;replyId=null;sentTo='';hold=busy=false;dens=1;build=null;breakTo=0;tempo(0);bolts.length=0;started=0;fuse=fuseMax=1;auto=false;composing=false;finale=0;flood=0;
  $('rows').textContent='';$('end').classList.remove('on');document.body.classList.remove('reply');P.length=pops.length=rings.length=0;
  rowsY=0;render(true);
