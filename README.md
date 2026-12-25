@@ -19,7 +19,7 @@ The page may run one script: its own. Each build, `tools/stamp.mjs` writes that 
 
 ## Real Gmail
 
-The first screen offers **Add your Gmail account** or **Play demo**. Only accounts listed as testers in the Combox Google project can sign in, and only at combox.email. The screen tells everyone else to text for an invite.
+The first screen offers **Add your Gmail account** or **Play demo**. Any Google account can sign in, but only at combox.email. Until Google finishes reviewing the Gmail permission, it shows an "unverified app" warning first and allows 100 people in total.
 
 - **Private:** your browser talks straight to Google. Sign-ins stay in memory and are gone when the tab closes, and no mail is stored or sent anywhere else.
 - **Undo after the round:** the browser keeps a record of every change made in Gmail (`localStorage`, key `combox-log`): the account, the action, the time, and Gmail's IDs for the conversations and messages. It never holds a sender, subject or any text. `Z` on the end screen, or with nothing left to undo in the round, reverses the newest change in it and loads the round again. Entries last 30 days, which is how long Gmail keeps Trash and Spam, and **Leave Gmail** deletes the record. If you change what it stores, update `hosting/privacy.html`.
