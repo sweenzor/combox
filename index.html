@@ -9,6 +9,7 @@
 :root{color-scheme:dark;--bg:#0b0805;--line:#46300f;--hi:#ffd267;--tx:#efb044;--mut:#c98a30;--faint:#a4742d;--fill:#ffc23d;--on:#160d02;--read:#f6d9a0;--bh:120px;--rh:40px;--mono:"Geist Mono",ui-monospace,monospace;--pix:Departure,"Geist Mono",monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
+html,button{touch-action:manipulation} /* quick taps must not zoom the page; pinching still can */
 body{color:var(--tx);font:13px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
@@ -675,6 +676,8 @@ $('ta').addEventListener('input',typed);$('sendb').onclick=()=>{audio();send()};
 $('chips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(composing)reply(false);setView(+b.dataset.v)}};
 $('bars').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;audio();if(composing)reply(false);setView(+b.dataset.v===view?-1:+b.dataset.v);if(e.detail)$('list').focus()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b){audio();stopAuto();if(composing&&b.dataset.k!=='r')reply(false);press(b.dataset.k);if(!composing)$('list').focus();else $('ta').focus()}};
+// iPhones can still read quick taps on one button as a double-tap zoom, so press it as the finger lifts and skip the browser's own tap
+$('keys').addEventListener('touchend',e=>{const b=e.target.closest('[data-k]'),t=e.changedTouches[0];if(!b||!e.cancelable)return;e.preventDefault();if(b.contains(document.elementFromPoint(t.clientX,t.clientY)))b.click()},{passive:false});
 let drag=null;const list=$('list');
 list.addEventListener('pointerdown',e=>{audio();const r=e.target.closest('.row');if(!r)return;const m=mail[r.dataset.id];if(busy||sending)return;stopAuto();if(composing)reply(false);if(e.shiftKey){const a=alive(),i=a.findIndex(q=>q.id===cur),j=a.indexOf(m);a.slice(Math.min(i,j),Math.max(i,j)+1).forEach(q=>q.sel=true);S.arm(a.filter(q=>q.sel).length)}cur=m.id;render();drag={m,x:e.clientX,id:e.pointerId}});
 list.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){const d=e.clientX-drag.x;if(Math.abs(d)>8){try{list.setPointerCapture(e.pointerId)}catch{}drag.on=true}if(drag.on){drag.m.x=d;drag.m.vx=0}}});
